@@ -1,5 +1,11 @@
 # @link-foundation/ui-themes
 
+## 0.2.2
+
+### Patch Changes
+
+- 1f10ea7: Load the shipped theme and mapping data in Vite production builds without custom asset handling.
+
 ## 0.2.1
 
 ### Patch Changes
