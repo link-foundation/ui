@@ -53,6 +53,8 @@ export function ensureContrast(
 ): { color: string; adjusted: boolean; ratio: number };
 export interface ThemeCssOptions {
   channels?: boolean;
+  /** Wrap the stylesheet in a named CSS cascade layer, e.g. `theme` or `app.theme`. */
+  layer?: string;
   selector?: string;
   paletteSelector?: (palette: string) => string;
   transparency?: 'on' | 'off';
