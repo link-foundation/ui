@@ -46,12 +46,12 @@ for (const [label, selector] of [
   });
 }
 
-test('every localized site page hydrates with the client theme registry', async ({
-  page,
-}) => {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  for (const language of ['en', 'ru']) {
+for (const language of ['en', 'ru']) {
+  test(`every ${language} site page hydrates with the client theme registry`, async ({
+    page,
+  }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
     for (const route of [
       '',
       'getting-started/',
@@ -65,9 +65,9 @@ test('every localized site page hydrates with the client theme registry', async 
       await ready(page);
       await expect(page.locator('main h1')).toBeVisible();
     }
-  }
-  expect(errors).toEqual([]);
-});
+    expect(errors).toEqual([]);
+  });
+}
 
 for (const language of ['en', 'ru']) {
   for (const scheme of ['light', 'dark']) {
