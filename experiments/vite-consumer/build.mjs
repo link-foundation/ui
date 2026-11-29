@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import {
   mkdir,
   mkdtemp,
@@ -60,11 +61,19 @@ export async function buildConsumer({
     for (const dependency of Object.keys(manifest.dependencies ?? {})) {
       if (dependency.startsWith('@link-foundation/ui-')) {
         await pack(dependency);
+      } else {
+        const installed = path.join(dir, 'node_modules', dependency);
+        if (existsSync(installed)) {
+          const nested = path.join(target, 'node_modules', dependency);
+          await mkdir(path.dirname(nested), { recursive: true });
+          await symlink(installed, nested, 'junction');
+        }
       }
     }
   }
   await pack('@link-foundation/ui-devmode');
   await pack('@link-foundation/ui-i18n');
+  await pack('@link-foundation/ui-themes');
   // Reuse installed third-party dependencies; every UI package is unpacked, never linked.
   for (const name of await readdir(path.join(repo, 'node_modules'))) {
     if (
@@ -101,6 +110,17 @@ globalThis.mountedStore = mounted.store;
 import { createLocalizer as rootLocalizer } from '@link-foundation/ui-i18n';
 import { importDom } from '@link-foundation/ui-convert/browser';
 import { createLocalizer, message, loadUiCatalogs } from '@link-foundation/ui-i18n/browser';
+import { getMuiMapping, getSwiftuiMapping, loadTheme } from '@link-foundation/ui-themes';
+globalThis.loadConsumerThemes = async () => {
+  const [glass, material] = await Promise.all([loadTheme('glass'), loadTheme('material3')]);
+  const [mui, swiftui] = await Promise.all([getMuiMapping(), getSwiftuiMapping()]);
+  return {
+    glassOpacity: glass.tokens.get('surface.opacity').value,
+    materialType: material.tokens.get('type.body.medium').type,
+    muiButton: mui.find((row) => row.component === 'Button')?.kind,
+    swiftuiButton: swiftui.find((row) => row.name === 'Button')?.kind,
+  };
+};
 globalThis.openInspector = async () => {
   try {
     if (rootLocalizer !== createLocalizer) throw new Error('Browser condition was not selected');
@@ -145,6 +165,7 @@ document.querySelector('#open').onclick = globalThis.openInspector;
         root,
         configFile: false,
         base: '/consumer/',
+        appType: 'mpa',
         logLevel: 'silent',
         preview: { host: '127.0.0.1', port: 0 },
       });

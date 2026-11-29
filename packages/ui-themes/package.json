@@ -50,5 +50,8 @@
     "links-notation": "^0.31.8",
     "prettier": "^3.6.2",
     "@fluentui/tokens": "1.0.0-alpha.24"
+  },
+  "browser": {
+    "./src/read-theme-asset.js": "./src/read-theme-asset.browser.js"
   }
 }
