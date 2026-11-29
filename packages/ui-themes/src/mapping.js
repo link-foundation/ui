@@ -1,16 +1,13 @@
-/* global URL */
 import { parseNested } from '@link-foundation/ui-core';
+import { readThemeAsset } from './read-theme-asset.js';
+import { themeFileUrls } from './theme-file-urls.js';
+
 /** Read package data in browsers and Node without a build. */
 export async function readThemeFile(path) {
-  const url = new URL(`../themes/${path}`, import.meta.url);
-  if (url.protocol === 'file:') {
-    return (await import('node:fs/promises')).readFile(url, 'utf8');
+  if (!Object.hasOwn(themeFileUrls, path)) {
+    throw new RangeError(`Unknown theme file: ${path}`);
   }
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Cannot load theme data: ${response.status} ${path}`);
-  }
-  return response.text();
+  return await readThemeAsset(themeFileUrls[path](), path);
 }
 const raw = (link) => (link.values.length ? link.values.map(raw) : link.id);
 

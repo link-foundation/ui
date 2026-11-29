@@ -12,9 +12,12 @@ const base = await loadTheme('base');
 const css = compileThemeCss(base);
 ```
 
-`loadTheme(id)` asynchronously reads the shipped `.lino` file in Node or
-fetches it relative to this module in the browser. Unknown IDs reject with a
-`RangeError`. No build step or separate dark stylesheet is needed.
+`loadTheme(id)` reads the shipped `.lino` data in Node or fetches it relative to
+the package in an unbundled browser. Vite production builds include the data
+automatically. Unknown IDs reject with a `RangeError`.
+
+After adding, moving or removing a shipped `.lino` file, regenerate its static
+URL map with `node packages/ui-themes/scripts/generate-theme-file-urls.mjs`.
 
 Pass `{ themes: [base] }` to `mountDocument` from `@link-foundation/ui-dom`.
 The native button from `@link-foundation/ui-components/controls` consumes the

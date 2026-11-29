@@ -11,26 +11,48 @@ test.describe('external packed Vite consumer', () => {
     { inline: false, withDoubletsWeb: true },
     { inline: true, withDoubletsWeb: true },
   ]) {
-    test(`opens the inspector with ${inline ? 'inlined' : 'emitted'} assets and doublets-web ${withDoubletsWeb ? 'installed' : 'absent'}`, async ({
+    test(`loads themes and opens the inspector with ${inline ? 'inlined' : 'emitted'} assets and doublets-web ${withDoubletsWeb ? 'installed' : 'absent'}`, async ({
       page,
     }) => {
       const consumer = await buildConsumer({ inline, withDoubletsWeb });
       let server;
       try {
-        expect(consumer.warnings).toEqual([]);
         server = await consumer.serve();
         const errors = [];
         const failures = [];
+        const themeAssets = [];
         page.on('pageerror', (error) => errors.push(error.message));
         page.on('response', (response) => {
           if (response.status() >= 400) {
             failures.push(response.url());
+          }
+          if (response.url().endsWith('.lino')) {
+            themeAssets.push(response.url());
           }
         });
         await page.goto(server.resolvedUrls.local[0]);
         await expect(page.locator('#rendered ui-text')).toHaveText(
           'Mounted document'
         );
+        expect(
+          await page.evaluate(() => globalThis.loadConsumerThemes())
+        ).toEqual({
+          glassOpacity: 0.78,
+          materialType: 'typography',
+          muiButton: 'button',
+          swiftuiButton: 'button',
+        });
+        if (inline) {
+          expect(themeAssets).toEqual([]);
+        } else {
+          expect(themeAssets).toEqual(
+            expect.arrayContaining([
+              expect.stringMatching(/\/consumer\/assets\/glass-[^/]+\.lino$/),
+              expect.stringMatching(/\/consumer\/assets\/colors-[^/]+\.lino$/),
+            ])
+          );
+        }
+        expect(consumer.warnings).toEqual([]);
         await page.evaluate(() =>
           globalThis.mountedStore.setPositional('greeting', [
             'Updated document',
