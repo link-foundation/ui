@@ -328,7 +328,12 @@
   display: grid;
   min-inline-size: 0;
   block-size: var(--ui-shell-block-size, 100vh);
-  block-size: var(--ui-shell-block-size, 100dvh);
+}
+
+@supports (block-size: 100dvh) {
+  :where(ui-app-shell) {
+    block-size: var(--ui-shell-block-size, 100dvh);
+  }
 }
 
 :where(ui-app-shell) > [data-slot='content'] {

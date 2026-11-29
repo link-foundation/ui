@@ -280,6 +280,25 @@ test.describe('layout gallery: viewport and accessibility', () => {
     });
   }
 
+  test('the app shell fills the viewport without dynamic viewport units', async ({
+    page,
+  }) => {
+    // An unknown unit makes the browser follow the same CSS parsing path.
+    await page.route(
+      '**/ui-components/src/layout/layout.css',
+      async (route) => {
+        const response = await route.fetch();
+        const css = await response.text();
+        await route.fulfill({
+          response,
+          body: css.replaceAll('100dvh', '100unsupported'),
+        });
+      }
+    );
+    await openGallery(page, 600);
+    await expect(page.locator('ui-app-shell')).toHaveCSS('height', '800px');
+  });
+
   test('the app shell adapts to an embedded pane while keeping shared navigation focused', async ({
     page,
   }) => {
