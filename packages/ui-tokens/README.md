@@ -313,4 +313,4 @@ dot-separated path such as `app.theme`. Invalid names throw `TypeError`.
 When `layer` is omitted, the compiler emits unlayered CSS. Keep competing
 host palette declarations inside `app-defaults` when you opt in because normal
 unlayered declarations outrank both named layers. See the
-[CSS cascade layer rules](https://www.w3.org/TR/css-cascade-5/#layer-order).
+[CSS cascade layer rules](https://www.w3.org/TR/css-cascade-5/#layer-ordering).
