@@ -61,7 +61,7 @@
   },
   "devDependencies": {
     "@link-foundation/ui-react": "^0.1.0",
-    "@link-foundation/ui-tokens": "^0.1.0",
+    "@link-foundation/ui-tokens": "^0.2.0",
     "@link-foundation/ui-vue": "^0.1.0",
     "@lottie-animation-community/lottie-specs": "^0.3.2",
     "@vitejs/plugin-vue": "^6.0.10",

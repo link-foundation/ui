@@ -1,5 +1,13 @@
 # @link-foundation/ui-dom
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [394d8c8]
+  - @link-foundation/ui-tokens@0.2.0
+  - @link-foundation/ui-style@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
