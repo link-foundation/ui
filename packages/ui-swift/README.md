@@ -105,6 +105,9 @@ points, as in ui-tokens' Swift output. Relative units (`%`, `vw`, `vh`) are
 an `unsupported-value` diagnostic. The other properties of the vocabulary
 (for example `variant` of a button) are not drawn in v0.
 
+On iOS, the native button uses a 44-point minimum touch target by default.
+The active theme can set it with `size.target.minimum`.
+
 `renderHead` in `UiSwiftCore` decides what each element becomes. The SwiftUI
 views draw exactly that `RenderNode`, so the views and the snapshot tests
 cannot disagree.

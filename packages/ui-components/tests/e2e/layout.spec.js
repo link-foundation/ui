@@ -280,6 +280,33 @@ test.describe('layout gallery: viewport and accessibility', () => {
     });
   }
 
+  test('the app shell adapts to an embedded pane while keeping shared navigation focused', async ({
+    page,
+  }) => {
+    await openGallery(page);
+    const shell = page.locator('ui-app-shell');
+    const nav = page.getByRole('navigation');
+    const action = nav.getByRole('button').first();
+    await action.focus();
+    await expect(action).toBeFocused();
+    await expect(shell).toHaveAttribute('mode', 'drawer');
+
+    for (const [width, mode] of [
+      [800, 'rail'],
+      [320, 'bottom-bar'],
+      [1100, 'drawer'],
+    ]) {
+      await shell.evaluate((node, next) => {
+        node.parentElement.style.inlineSize = `${next}px`;
+        node.style.setProperty('--ui-shell-block-size', '360px');
+      }, width);
+      await expect(shell).toHaveAttribute('mode', mode);
+      await expect(shell).toHaveCSS('height', '360px');
+      await expect(action).toBeFocused();
+      await expect(nav).toHaveCount(1);
+    }
+  });
+
   test('has no axe violations', async ({ page }) => {
     await openGallery(page);
     await expectAccessible(page);
