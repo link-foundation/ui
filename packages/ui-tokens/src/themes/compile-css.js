@@ -115,21 +115,46 @@ const axis = (name, normal, active, feature, queryValue) => [
 // Each query nests separately: conjunctions of `not all` are not valid CSS media lists.
 const media = (css, queries) =>
   queries.reduceRight((body, query) => `@media ${query} {\n${body}\n}`, css);
+const layerIdentifier = /^(?:-?[a-zA-Z_]|--)[\w-]*$/u;
+const reservedLayerIdentifier =
+  /^(?:inherit|initial|revert|revert-layer|unset)$/iu;
+
+/** Compile a theme or palette pack, optionally inside a named cascade layer. */
+export function compileThemeCss(theme, options = {}) {
+  const { layer } = options;
+  if (
+    layer !== undefined &&
+    (typeof layer !== 'string' ||
+      layer
+        .split('.')
+        .some(
+          (part) =>
+            !layerIdentifier.test(part) || reservedLayerIdentifier.test(part)
+        ))
+  ) {
+    throw new TypeError(
+      'layer must be a CSS layer name with ASCII identifiers'
+    );
+  }
+  const css = Array.isArray(theme)
+    ? theme
+        .map((entry) =>
+          compileTheme(entry, {
+            ...options,
+            palettePack: true,
+            selector:
+              options.paletteSelector?.(entry.id) ?? attr('palette', entry.id),
+          })
+        )
+        .join('\n')
+    : compileTheme(theme, options);
+  return layer === undefined || css === ''
+    ? css
+    : `@layer ${layer} {\n${css}\n}`;
+}
 
 /** Scoped tokens for every explicit/system combination. No inherited dark residue. */
-export function compileThemeCss(theme, options = {}) {
-  if (Array.isArray(theme)) {
-    return theme
-      .map((entry) =>
-        compileThemeCss(entry, {
-          ...options,
-          palettePack: true,
-          selector:
-            options.paletteSelector?.(entry.id) ?? attr('palette', entry.id),
-        })
-      )
-      .join('\n');
-  }
+function compileTheme(theme, options) {
   const root = options.selector ?? attr('theme', theme.id);
   const axes = [
     axis('scheme', 'light', 'dark', 'prefers-color-scheme', 'dark'),

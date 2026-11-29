@@ -253,3 +253,64 @@ usage.
 Material 3 theme tokens may include `m3 md.sys.color.primary` metadata. The
 loader preserves this original source name as `token.m3` for reverse exporters;
 it does not participate in value typing or alias resolution.
+
+### Combining a theme with a host palette
+
+The default theme selector gets its specificity from `[data-theme]`. Its
+scheme, contrast and motion conditions are inside `:where()`. A host dark-mode
+rule such as `:root:not([data-scheme='light'])` has higher specificity and can
+override theme custom properties even when the theme stylesheet loads later.
+
+Scope the host palette to the unthemed root and the host's own theme ID. This
+keeps the fallback available when `data-theme` is absent or set to `app`.
+
+```css
+:root:not([data-theme]),
+:root[data-theme='app'] {
+  --color-surface: #f6f7f4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-scheme='light']),
+  :root[data-theme='app']:not([data-scheme='light']) {
+    --color-surface: #141a18;
+  }
+}
+```
+
+If both stylesheets use unlayered declarations, you can keep the host rules
+matching the themed root by wrapping the entire host selectors in `:where()`,
+for example `:where(:root)` and `:where(:root:not([data-scheme='light']))`.
+The default compiled selector then wins on specificity regardless of load order.
+
+You can also put host defaults in a lower cascade layer. Unlayered theme rules
+already outrank normal declarations in named layers. To give both stylesheets
+an explicit order, declare the order before either layer is first used.
+
+```css
+@layer app-defaults, theme;
+
+@layer app-defaults {
+  :root {
+    --color-surface: #f6f7f4;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme='light']) {
+      --color-surface: #141a18;
+    }
+  }
+}
+```
+
+```js
+const css = compileThemeCss(theme, { layer: 'theme' });
+```
+
+`layer` wraps the entire stylesheet in one named `@layer` block, including all
+palettes when compiling an array. It accepts an ASCII CSS identifier or a
+dot-separated path such as `app.theme`. Invalid names throw `TypeError`.
+When `layer` is omitted, the compiler emits unlayered CSS. Keep competing
+host palette declarations inside `app-defaults` when you opt in because normal
+unlayered declarations outrank both named layers. See the
+[CSS cascade layer rules](https://www.w3.org/TR/css-cascade-5/#layer-order).
