@@ -57,6 +57,10 @@ export function registerSiteKinds() {
             ? `h${Math.min(6, Math.max(1, Number(value(el, 'level')) || 1))}`
             : semantic;
         const node = ctx.document.createElement(tag);
+        if (kind === 'main') {
+          node.setAttribute('id', 'main-content');
+          node.setAttribute('tabindex', '-1');
+        }
         if (text) {
           const target =
             kind === 'code-block' ? ctx.document.createElement('code') : node;
