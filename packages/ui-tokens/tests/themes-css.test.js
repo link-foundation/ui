@@ -28,6 +28,38 @@ it('matches the base CSS snapshot with every preference, scoped styles and no im
   }
   assert.ok(!css.includes('!important'));
 });
+
+it('wraps the complete stylesheet or palette pack in one named layer', async () => {
+  const base = await loadTheme('base');
+  const hig = await loadTheme('hig');
+  assert.equal(
+    compileThemeCss(hig, { layer: 'theme' }),
+    `@layer theme {\n${compileThemeCss(hig)}\n}`
+  );
+  const options = { paletteSelector: (id) => `[data-skin="${id}"]` };
+  assert.equal(
+    compileThemeCss([base, hig], { ...options, layer: 'app.theme' }),
+    `@layer app.theme {\n${compileThemeCss([base, hig], options)}\n}`
+  );
+  assert.equal(compileThemeCss([], { layer: 'theme' }), '');
+});
+
+it('rejects invalid CSS layer names', async () => {
+  const theme = await loadTheme('base');
+  for (const layer of [
+    '',
+    null,
+    ' app',
+    'app.',
+    'app.INHERIT',
+    '1theme',
+    'first, second',
+    'theme {}</style>',
+  ]) {
+    assert.throws(() => compileThemeCss(theme, { layer }), TypeError);
+  }
+});
+
 it('inherits validated system-color mappings for namespaced aliases', async () => {
   const { loadThemes, resolveTheme } = await import('../src/themes/model.js');
   const { themes, diagnostics } = loadThemes(`parent: theme

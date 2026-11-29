@@ -16,6 +16,10 @@ const css = compileThemeCss(base);
 fetches it relative to this module in the browser. Unknown IDs reject with a
 `RangeError`. No build step or separate dark stylesheet is needed.
 
+When the host app supplies its own palette, scope the fallback to the host,
+lower its selector specificity, or order it below the theme in a cascade layer.
+See the [host palette guide](../ui-tokens/README.md#combining-a-theme-with-a-host-palette).
+
 Pass `{ themes: [base] }` to `mountDocument` from `@link-foundation/ui-dom`.
 The native button from `@link-foundation/ui-components/controls` consumes the
 template at mount time. See [the theme contract](../../docs/spec/themes.md)
