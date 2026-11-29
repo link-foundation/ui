@@ -19,6 +19,10 @@ automatically. Unknown IDs reject with a `RangeError`.
 After adding, moving or removing a shipped `.lino` file, regenerate its static
 URL map with `node packages/ui-themes/scripts/generate-theme-file-urls.mjs`.
 
+When the host app supplies its own palette, scope the fallback to the host,
+lower its selector specificity, or order it below the theme in a cascade layer.
+See the [host palette guide](../ui-tokens/README.md#combining-a-theme-with-a-host-palette).
+
 Pass `{ themes: [base] }` to `mountDocument` from `@link-foundation/ui-dom`.
 The native button from `@link-foundation/ui-components/controls` consumes the
 template at mount time. See [the theme contract](../../docs/spec/themes.md)
