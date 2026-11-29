@@ -1,5 +1,15 @@
 # @link-foundation/ui-tokens
 
+## 0.2.0
+
+### Minor Changes
+
+- 394d8c8: Add an optional `layer` to `compileThemeCss` so hosts can place compiled skins above their default palette in the CSS cascade in both light and dark mode.
+
+### Patch Changes
+
+- @link-foundation/ui-style@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
