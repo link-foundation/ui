@@ -136,6 +136,16 @@ public struct UiTheme: Equatable, Sendable {
         let resolved = walk(value, [])
         return UiResolution(value: resolved, diagnostics: diagnostics)
     }
+
+    /// The minimum label hit area for a SwiftUI button on iOS.
+    package var minimumButtonTargetPoints: Double {
+        let name = "size.target.minimum"
+        let value = resolve(.list([.atom("token"), .atom(name)]), element: nil, property: name).value
+        if let points = value?.atom.flatMap(uiPoints), points.isFinite, points > 0 {
+            return points
+        }
+        return 44
+    }
 }
 
 /// What `UiTheme.resolve` gives: the value, or `nil` and why.

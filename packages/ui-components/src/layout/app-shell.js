@@ -1,7 +1,7 @@
 /**
  * `app-shell`: the frame of an application whose navigation follows the
- * width of the viewport — a bottom bar on phones, a rail on tablets and a
- * drawer on wide screens.
+ * width available to the shell — a bottom bar in narrow panes, a rail in
+ * medium panes and a drawer in wide panes.
  *
  *   (app: app-shell (label Main) (breakpoints 640 1024)
  *     (bottom-bar tabs) (rail rail-nav) (drawer drawer-nav)
@@ -39,7 +39,7 @@ export const SHELL_MODES = Object.freeze(['bottom-bar', 'rail', 'drawer']);
 export const SHELL_BREAKPOINTS = Object.freeze([640, 1024]);
 
 /**
- * The mode of the shell at a viewport width: `bottom-bar` up to the first
+ * The mode of the shell at the given width: `bottom-bar` up to the first
  * breakpoint, `rail` below the second one, `drawer` from it on.
  * @param {number} width
  * @param {readonly number[]} [breakpoints]
@@ -102,7 +102,7 @@ function createShell(node, ctx) {
   const state = { el: null, mode: null };
 
   const refresh = () => {
-    const width = viewportOf(ctx.document).width;
+    const width = node.clientWidth || viewportOf(ctx.document).width;
     const mode = shellMode(width, breakpointsOf(state.el, ctx));
     assignSlots(node, state.el, mode);
     observer.takeRecords();
@@ -117,7 +117,12 @@ function createShell(node, ctx) {
   };
 
   const observer = watchChildren(node, refresh);
-  win.addEventListener('resize', refresh);
+  const resize = win.ResizeObserver ? new win.ResizeObserver(refresh) : null;
+  if (resize) {
+    resize.observe(node);
+  } else {
+    win.addEventListener('resize', refresh);
+  }
   return {
     state,
     update(el) {
@@ -126,7 +131,11 @@ function createShell(node, ctx) {
     },
     disconnect() {
       observer.disconnect();
-      win.removeEventListener('resize', refresh);
+      if (resize) {
+        resize.disconnect();
+      } else {
+        win.removeEventListener('resize', refresh);
+      }
     },
   };
 }

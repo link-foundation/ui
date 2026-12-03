@@ -96,6 +96,52 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('ui-components basic controls', () => {
+  test('a nested size token with long labels fits a narrow column', async ({
+    page,
+  }) => {
+    const panel = form(page).locator('ui-document');
+    await panel.evaluate((node) => {
+      node.style.setProperty('--size-target-minimum', '54px');
+      node.style.gridTemplateColumns = 'minmax(0, 9rem)';
+    });
+    const name = form(page).getByRole('textbox', { name: 'Name' });
+    const save = form(page).locator('[data-link-id=save] button');
+    const label = save.locator('[data-part=label]');
+    await label.evaluate((node) => {
+      node.textContent = 'Donaudampfschifffahrtsgesellschaft speichern';
+    });
+    for (const target of [name, save]) {
+      const box = await target.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(54);
+      expect(box.width).toBeLessThanOrEqual(144);
+    }
+    expect(await label.evaluate((node) => node.scrollWidth)).toBe(
+      await label.evaluate((node) => node.clientWidth)
+    );
+    await save.evaluate((node) => {
+      node.parentElement.style.setProperty('--ui-control-height', '70px');
+    });
+    await expect(save).toHaveCSS('min-height', '70px');
+    await page.keyboard.press('Tab');
+    await expect(save).toBeFocused();
+    await expect(save).toHaveCSS('outline-style', 'solid');
+  });
+
+  test('indeterminate progress remains static with reduced motion', async ({
+    page,
+  }) => {
+    const progress = form(page)
+      .locator('ui-progress[data-indeterminate]')
+      .locator('[data-part=indicator]');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(progress).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(progress).toHaveCSS(
+      'animation-name',
+      'ui-progress-indeterminate'
+    );
+  });
+
   test('the initial states are accessible and announced', async ({ page }) => {
     await expectAccessible(page);
     await expect(
@@ -117,6 +163,26 @@ test.describe('ui-components basic controls', () => {
     await expect(
       form(page).locator('ui-radio-group [tabindex="0"]')
     ).toHaveCount(1);
+  });
+});
+
+test.describe('ui-components on touch screens', () => {
+  test.use({ hasTouch: true });
+
+  test('unthemed controls get a larger target on a coarse pointer', async ({
+    page,
+  }) => {
+    const name = form(page).getByRole('textbox', { name: 'Name' });
+    await name.evaluate((input) => {
+      input.parentElement.style.setProperty('--size-target-minimum', 'initial');
+      input.parentElement.style.setProperty('--ui-control-height', 'initial');
+    });
+    expect(
+      await page.evaluate(
+        () => globalThis.matchMedia('(pointer: coarse)').matches
+      )
+    ).toBe(true);
+    await expect(name).toHaveCSS('min-height', '48px');
   });
 });
 

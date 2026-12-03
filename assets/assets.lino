@@ -223,3 +223,9 @@ fluent2-token-notice: asset
   copyright 'Microsoft Corporation'
   notice 'https://github.com/microsoft/fluentui/blob/master/LICENSE'
   attribution-text 'Fluent UI token data: Copyright (c) Microsoft Corporation. MIT licensed. Generated theme data retains the source token names and values.'
+
+issue-294-components-screenshots: asset
+  kind image
+  files 'assets/screenshots/issue-294/*.png'
+  license CC0-1.0
+  copyright none
