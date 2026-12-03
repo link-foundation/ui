@@ -1,6 +1,6 @@
 {
   "name": "@link-foundation/ui-react-native",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "React Native New Architecture renderer for Links Notation UI documents",
   "type": "module",
   "exports": {
