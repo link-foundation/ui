@@ -71,7 +71,7 @@
     "@link-foundation/link-cli-client": "0.5.0",
     "@playwright/test": "1.59.1",
     "axe-core": "4.14.0",
-    "command-stream": "2.6.1",
+    "command-stream": "2.4.0",
     "esbuild": "0.27.0",
     "eslint": "^10.13.0",
     "eslint-config-prettier": "^10.1.8",
@@ -101,5 +101,10 @@
     ".husky/*": [
       "pipx run --spec shellcheck-py==0.11.0.1 shellcheck"
     ]
+  },
+  "overrides": {
+    "command-stream": {
+      "cross-spawn": "^7.1.2"
+    }
   }
 }
