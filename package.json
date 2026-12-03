@@ -101,5 +101,10 @@
     ".husky/*": [
       "pipx run --spec shellcheck-py==0.11.0.1 shellcheck"
     ]
+  },
+  "overrides": {
+    "command-stream": {
+      "cross-spawn": "^7.1.2"
+    }
   }
 }
