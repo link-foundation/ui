@@ -46,7 +46,7 @@
     "serialize-error": "11.0.3",
     "subscriptions-transport-ws": "0.11.0",
     "universal-cookie": "7.2.2",
-    "ws": "7.5.13"
+    "ws": "7.5.14"
   },
   "name": "ui-links-deepcase-compatibility",
   "private": true,
