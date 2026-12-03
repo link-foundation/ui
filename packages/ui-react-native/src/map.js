@@ -57,7 +57,21 @@ function mapKind(node, first, p, props, children, { declarations, warn }) {
   return type;
 }
 
-function buttonTextStyle(style, children) {
+function styleButton(style, label, tokens) {
+  const { style: target } = toNativeStyle(
+    { minWidth: ['token', 'size.target.minimum'] },
+    tokens
+  );
+  const minimum =
+    Number.isFinite(target.minWidth) && target.minWidth > 0
+      ? target.minWidth
+      : 48;
+  if (style.width === undefined) {
+    style.minWidth ??= minimum;
+  }
+  if (style.height === undefined) {
+    style.minHeight ??= minimum;
+  }
   const labelStyle = {};
   for (const key of ['color', 'fontSize', 'fontWeight', 'lineHeight']) {
     if (key in style) {
@@ -66,7 +80,7 @@ function buttonTextStyle(style, children) {
     }
   }
   if (Object.keys(labelStyle).length) {
-    children[0].props.style = labelStyle;
+    label.props.style = labelStyle;
   }
 }
 
@@ -85,7 +99,7 @@ export function mapElement(node, ctx = {}) {
   const { style, warnings } = toNativeStyle(declarations, ctx.tokens);
   warnings.forEach(warn);
   if (node.kind === 'button') {
-    buttonTextStyle(style, children);
+    styleButton(style, children[0], ctx.tokens);
   }
   if (Object.keys(style).length) {
     props.style = style;

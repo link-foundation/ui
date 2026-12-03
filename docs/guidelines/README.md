@@ -6,6 +6,10 @@ framework. Component work (#34–#37), the token package (#19), the themes
 (#48, #49, #50), behaviour acceptance criteria (#33) and the MUI migration
 guide (#65) build against it.
 
+The [issue #294 case study](../case-studies/issue-294/README.md) applies this
+catalogue to control, block, page and application defaults, with a source
+audit and a verification checklist for compositions.
+
 | File                                               | Contents                                                    |
 | -------------------------------------------------- | ----------------------------------------------------------- |
 | [`component-catalogue.md`](component-catalogue.md) | One row per framework component kind, mapped to each system |

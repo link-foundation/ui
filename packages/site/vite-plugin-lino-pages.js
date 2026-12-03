@@ -67,7 +67,7 @@ export function linoPages({ contentDir, layout, languages = ['en', 'ru'] }) {
         );
       }
       const html = `<!doctype html><html lang="${page.language}"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="text-scale" content="scale">
 <link rel="icon" href="data:,"><title>${escapeHtml(page.title)}</title>
 <link rel="stylesheet" href="/site.css"></head><body>
 <div id="app">${body}</div>
