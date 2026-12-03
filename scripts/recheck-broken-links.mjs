@@ -366,7 +366,7 @@ async function main() {
     allFailuresRecovered({
       finalFailureCount: finalFailures.length,
       stillBrokenCount: result.stillBroken.length,
-      unansweredCount: unanswered.length,
+      unansweredCount: new Set(unanswered).size,
       recoveredCount: result.recovered.length,
     })
   ) {
