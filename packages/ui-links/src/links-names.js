@@ -7,9 +7,18 @@
  * `(p: data text)` marked `(n: r p)` is a name. Shared text nodes are kept
  * after removal, just like other unreferenced data in a doublets storage.
  */
-import { encodingParts } from '@link-foundation/ui-core';
-import { allLinks, getLink, isAddress, LinksError, search } from './links.js';
+import { documentConstraint, encodingParts } from '@link-foundation/ui-core';
+import {
+  allLinks,
+  compareAddresses,
+  getLink,
+  isAddress,
+  LinksError,
+  search,
+} from './links.js';
 import { isName } from './names.js';
+
+const bitConstraint = documentConstraint('names.bits');
 
 /** Decode a finite bit list; malformed, hidden or cyclic lists have no name. */
 function readText(links, at, m) {
@@ -18,7 +27,7 @@ function readText(links, at, m) {
   let text = '';
   let unit = 0;
   let bits = 0;
-  while (at !== m.root && !seen.has(at)) {
+  while (at !== m.root && !(bitConstraint && seen.has(at))) {
     seen.add(at);
     const node = getLink(links, at);
     if (!node || (node.from_id !== m.zero && node.from_id !== m.one)) {
@@ -169,7 +178,7 @@ function namesView(links, base) {
     entries: () =>
       records()
         .map(({ id, text }) => [id, text])
-        .sort((a, b) => a[0] - b[0]),
+        .sort((a, b) => compareAddresses(a[0], b[0])),
     /** Rebind reads/writes to a permission or transaction view. */
     withLinks: (view) => namesView(view, base),
     /** The name marks, excluding shared immutable text nodes. */

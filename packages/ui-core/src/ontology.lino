@@ -21,3 +21,5 @@ deep.record: triplet kind owner text
 token.references: acyclic reference-cycle error
 element.children: acyclic cycle error
 document.links: acyclic bad-doublets error
+names.bits: acyclic bad-reference error
+deep.bits: acyclic bad-request error

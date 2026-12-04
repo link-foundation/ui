@@ -5,10 +5,16 @@
  * row is (row: kind owner text). Every reference participates in cascades.
  * Multiple namespaces are readable; independent writers may create one each.
  */
-import { encodingKinds, encodingParts } from '@link-foundation/ui-core';
+import {
+  documentConstraint,
+  encodingKinds,
+  encodingParts,
+} from '@link-foundation/ui-core';
 import { badDeepQuery } from './deep-query.js';
+import { LinksError } from './links.js';
 
 const kinds = encodingKinds('deep');
+const bitConstraint = documentConstraint('deep.bits');
 export const deepValueKinds = () => [...kinds];
 
 export function deepValueText(kind, value) {
@@ -48,8 +54,8 @@ function readText(synced, ns, tail) {
   const bits = [],
     seen = new Set();
   while (tail !== ns.root) {
-    if (seen.has(tail)) {
-      throw badDeepQuery('Cyclic Deep value');
+    if (bitConstraint && seen.has(tail)) {
+      throw new LinksError(bitConstraint.code, 'Cyclic Deep value');
     }
     seen.add(tail);
     const node = synced.getTriplet(tail);
