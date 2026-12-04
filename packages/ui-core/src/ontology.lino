@@ -1,0 +1,23 @@
+type.root: marker Type
+type.extends: marker Extends
+triplet.pair: marker Pair
+triplet.nothing: marker Nothing
+value.kind: marker ValueKind
+
+names.root: pair empty root
+names.zero: pair root root
+names.one: pair root zero
+names.bit: pair bit tail
+names.binding: pair owner text
+names.record: pair root binding
+
+deep.root: triplet root root root
+deep.string: triplet root root empty
+deep.number: triplet root root root
+deep.object: triplet root empty root
+deep.bit: triplet root tail bit
+deep.record: triplet kind owner text
+
+token.references: acyclic reference-cycle error
+element.children: acyclic cycle error
+document.links: acyclic bad-doublets error

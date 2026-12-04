@@ -2,7 +2,7 @@
 import { formatLinks, parseLinks } from '@link-foundation/ui-core';
 import { MAX_ADDRESS } from './constants.js';
 import { group, named } from './lino.js';
-import { LinksError } from './links.js';
+import { LinksError, referenceOf } from './links.js';
 
 const linkValue = (link) =>
   link === null
@@ -12,9 +12,9 @@ const readLink = (value) =>
   value === 'none'
     ? null
     : {
-        id: Number(value[0]),
-        from_id: Number(value[1]),
-        to_id: Number(value[2]),
+        id: referenceOf(value[0]),
+        from_id: referenceOf(value[1]),
+        to_id: referenceOf(value[2]),
       };
 
 export const emptyClientState = () => ({
@@ -80,18 +80,18 @@ export function readClientState(text) {
     nextTemp: Number(fields.get('next')[0]),
     nextSubscription: Number(fields.get('subscription-counter')[0]),
     real: fields.get('remaps').map((v) => v.map(Number)),
-    refused: (fields.get('refused') ?? []).map(Number),
+    refused: (fields.get('refused') ?? []).map(referenceOf),
     subscriptions: fields
       .get('subscriptions')
       .map((v) => [
         Number(typeof v === 'string' ? v : v.id),
-        (v.values ?? []).map((p) => (p === '*' ? null : Number(p))),
+        (v.values ?? []).map((p) => (p === '*' ? null : referenceOf(p))),
       ]),
     queue: fields.get('outbox').map((v) => ({
       kind: v.id,
-      id: Number(v.values[0]),
-      source: Number(v.values[1]),
-      target: Number(v.values[2]),
+      id: referenceOf(v.values[0]),
+      source: referenceOf(v.values[1]),
+      target: referenceOf(v.values[2]),
       changes: v.values.slice(3).map((c) => ({
         before: readLink(c.values[0]),
         after: readLink(c.values[1]),

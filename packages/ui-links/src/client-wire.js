@@ -3,7 +3,7 @@
  * writes that wait for the server.
  */
 
-import { LinksError } from './links.js';
+import { isAddress, LinksError, referenceOf } from './links.js';
 import { group, named, parseLino } from './lino.js';
 
 /**
@@ -19,6 +19,15 @@ export function numberOf(text) {
     throw new LinksError('bad-reply', `Expected a number, found ${text}`);
   }
   return Number(text);
+}
+
+/** Read a numeric or named link reference in a response. */
+export function addressOf(text) {
+  const address = typeof text === 'string' ? referenceOf(text) : null;
+  if (address !== 0 && !isAddress(address)) {
+    throw new LinksError('bad-reply', `Expected an address, found ${text}`);
+  }
+  return address;
 }
 
 /** Throw the error of a reply document, if it is one. */
@@ -49,19 +58,19 @@ export const op = (name, ...values) => [
 ];
 
 /** The addresses of the names in a reply document, asked from the server. */
-export async function addressesOf(request, document) {
+export async function addressesOf(request, document, namedAddresses) {
   const found = new Map();
   const visit = async (value) => {
     if (typeof value === 'string') {
       if (!/^[0-9]+$/.test(value) && !found.has(value)) {
         const [link] = await request(op('get-by-name', value));
-        if (!link) {
+        if (!link && !namedAddresses) {
           throw new LinksError(
             'bad-reply',
             `Unknown name in a reply: ${value}`
           );
         }
-        found.set(value, numberOf(link.values[0]));
+        found.set(value, addressOf(link?.values[0] ?? value));
       }
       return;
     }

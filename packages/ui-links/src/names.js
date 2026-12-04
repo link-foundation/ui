@@ -4,18 +4,14 @@
  * query: not empty, not a number, not `*` and not a `$variable`.
  */
 
-import { isAddress, LinksError } from './links.js';
+import {
+  compareAddresses,
+  isAddress,
+  isNamedAddress,
+  LinksError,
+} from './links.js';
 
-/** Whether `name` can be a name. */
-export function isName(name) {
-  return (
-    typeof name === 'string' &&
-    name !== '' &&
-    name !== '*' &&
-    !name.startsWith('$') &&
-    !/^[0-9]+$/.test(name)
-  );
-}
+export const isName = isNamedAddress;
 
 /**
  * An empty names store.
@@ -60,7 +56,8 @@ export function createNames(entries = []) {
       return true;
     },
     /** `[id, name]` pairs by address. */
-    entries: () => [...nameOf.entries()].sort((a, b) => a[0] - b[0]),
+    entries: () =>
+      [...nameOf.entries()].sort((a, b) => compareAddresses(a[0], b[0])),
   };
   for (const [id, name] of entries) {
     names.setName(id, name);

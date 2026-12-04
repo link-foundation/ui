@@ -5,13 +5,15 @@
  * row is (row: kind owner text). Every reference participates in cascades.
  * Multiple namespaces are readable; independent writers may create one each.
  */
+import { encodingKinds, encodingParts } from '@link-foundation/ui-core';
 import { badDeepQuery } from './deep-query.js';
 
-export const deepValueKinds = () => ['string', 'number', 'object'];
+const kinds = encodingKinds('deep');
+export const deepValueKinds = () => [...kinds];
 
 export function deepValueText(kind, value) {
   if (
-    !deepValueKinds().includes(kind) ||
+    !kinds.includes(kind) ||
     (kind === 'number' && !Number.isFinite(value)) ||
     (kind === 'string' && typeof value !== 'string')
   ) {
@@ -29,18 +31,17 @@ function namespaces(synced) {
     .eachTriplet()
     .filter((t) => t.type === t.index && t.from === t.index && t.to === t.index)
     .map((root) => {
-      const r = root.index;
-      const find = (from, to) =>
-        synced.eachTriplet({ type: r, from, to }).find((t) => t.index !== r)
-          ?.index;
-      return {
-        root: r,
-        string: find(r, 0),
-        number: find(r, r),
-        object: find(0, r),
-      };
+      const refs = { root: root.index };
+      const markers = kinds.map((kind) => {
+        const [type, from, to] = encodingParts(`deep.${kind}`, refs);
+        const marker = synced
+          .eachTriplet({ type, from, to })
+          .find((t) => t.index !== root.index);
+        return [kind, marker?.index];
+      });
+      return { ...refs, ...Object.fromEntries(markers) };
     })
-    .filter((ns) => ns.string && ns.number && ns.object);
+    .filter((ns) => kinds.every((kind) => ns[kind] !== undefined));
 }
 
 function readText(synced, ns, tail) {
@@ -82,17 +83,17 @@ export function createDeepValues(synced) {
       return known;
     }
     const root = synced.createTripletPoint();
-    synced.updateTriplet(root, root, root, root);
-    return {
-      root,
-      string: synced.createTriplet(root, root, 0),
-      number: synced.createTriplet(root, root, root),
-      object: synced.createTriplet(root, 0, root),
-    };
+    const refs = { root };
+    synced.updateTriplet(root, ...encodingParts('deep.root', refs));
+    const markers = kinds.map((kind) => [
+      kind,
+      synced.createTriplet(...encodingParts(`deep.${kind}`, refs)),
+    ]);
+    return { ...refs, ...Object.fromEntries(markers) };
   };
   const valueRows = () =>
     namespaces(synced).flatMap((ns) =>
-      deepValueKinds().flatMap((kind) =>
+      kinds.flatMap((kind) =>
         synced.eachTriplet({ type: ns[kind] }).map((row) => ({ row, ns, kind }))
       )
     );
@@ -134,19 +135,22 @@ export function createDeepValues(synced) {
             synced
               .eachTriplet({ type: ns.root, from: tail, to })
               .find((t) => t.index !== ns.root && t.index !== ns.number)
-              ?.index ?? synced.createTriplet(ns.root, tail, to);
+              ?.index ??
+            synced.createTriplet(
+              ...encodingParts('deep.bit', { root: ns.root, tail, bit: to })
+            );
         }
       }
+      const parts = encodingParts('deep.record', {
+        kind: ns[kind],
+        owner,
+        text: tail,
+      });
       if (existing) {
-        synced.updateTriplet(
-          existing.row.index,
-          existing.ns[kind],
-          owner,
-          tail
-        );
+        synced.updateTriplet(existing.row.index, ...parts);
         return existing.row.index;
       }
-      return synced.createTriplet(ns[kind], owner, tail);
+      return synced.createTriplet(...parts);
     },
     remove(owner, kind) {
       for (const entry of valueRows().filter(

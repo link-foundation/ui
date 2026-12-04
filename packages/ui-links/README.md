@@ -57,7 +57,7 @@ integers (0 is "none"). A storage has the interface of doublets-web's
 | `delete(id)`              | removes the link (not the links that use it)             |
 | `count(query?)`           | how many links match                                     |
 | `each(handler, query?)`   | calls `handler(link)` per match until it returns `BREAK` |
-| `createAt(id)` (optional) | a new link at a free address (memory, its decorators)    |
+| `createAt(id)` (optional) | a new link at a free address on supporting providers     |
 
 A query is `{ id, from_id, to_id }` or `[id, source, target]`; a missing
 part, `*` or `ANY` matches anything. The constants are those of doublets
@@ -67,6 +67,21 @@ part, `*` or `ANY` matches anything. The constants are those of doublets
 
 Helpers over any storage: `allLinks(links, query?)`, `getLink(links, id)`,
 `exists`, `search(links, source, target)`, `ensureCreated(links, id)`.
+
+Memory and SQLite accept numeric, named and structural addresses in every
+link position. Reserve a named link with `createAt('note')` and update it
+through that address. `pairAddress(source, target)` gives the canonical
+address of an ordered pair. Reserving it creates the pair with those ends.
+`create()` still allocates a numeric link. Queries, persistence and LiNo
+exchange preserve public addresses.
+
+```js
+const links = createMemoryLinks();
+links.createAt('note');
+links.update('note', 'note', 'note');
+const id = pairAddress('note', 0);
+links.createAt(id);
+```
 
 ## Storages
 
@@ -80,6 +95,9 @@ Helpers over any storage: `allLinks(links, query?)`, `getLink(links, id)`,
 - `openDoubletsWebLinks()` / `fromDoubletsWeb(module, unitedLinks)`: the
   doublets-web WebAssembly store (an optional peer dependency, loaded only
   when called). Bun 1.4 cannot load its module; Node.js and Deno can.
+  Pass `{ namedAddresses: true }` as the second or third argument,
+  respectively, to index public addresses over private integer slots. The
+  index belongs to the in-memory `UnitedLinks` instance.
 - `persistLinks(links, adapter)`: loads what an adapter keeps into a storage
   (usually the memory one), then writes every change through; `flush()`
   waits for the writes. The adapters are
@@ -182,6 +200,13 @@ the same way.
 
 ## Types
 
+`typeMarkers(links)` on a named storage installs the
+[LiNo bootstrap](../ui-core/src/ontology-bootstrap.lino), including `Type`,
+`Extends`, `Pair`, `Nothing` and the value kinds. Pass a names store to
+`typeMarkers(links, names)` to retain numeric type markers. Legacy name and
+Deep value encoding patterns are declared in the
+[LiNo ontology](../ui-core/src/ontology.lino).
+
 `typeSystem(links, typeMarkers(links, names))` keeps types in the style of
 link-cli's pinned types, extended to a hierarchy of any depth:
 
@@ -248,6 +273,12 @@ it does not hide, are in
 [the case study](../../docs/case-studies/issue-119/README.md).
 
 ## The links server
+
+Set `namedAddresses: true` on a doublet server and its synced clients to
+use named addresses for requests, queries, subscriptions and offline writes.
+`createAt(name)` keeps its address through synchronization. Structural
+addresses use settled endpoints. Numeric and alias-based link-cli sessions
+continue to use the default mode.
 
 `createLinksServer({ links, names?, policy?, authenticate?, autoCreate? })`
 answers the LinksOperation protocol of `clink --serve` (link-cli's

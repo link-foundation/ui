@@ -5,6 +5,7 @@
  * vocabulary that knows only the kinds `kind`, `action` and `dialect`.
  */
 
+import { valueKindNames } from './ontology.js';
 import { parseNested } from './links.js';
 import { projectLinks } from './project.js';
 import { VOCABULARY_TEXT } from './vocabulary-text.js';
@@ -84,6 +85,7 @@ export function loadVocabulary(text) {
     kinds: new Map(),
     actions: new Map(),
     multiValued: new Set(),
+    valueKinds: new Set(valueKindNames),
   };
   const common = [];
   for (const element of roots) {

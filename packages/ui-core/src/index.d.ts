@@ -70,6 +70,7 @@ export interface Vocabulary {
   kinds: Map<string, KindSpec>;
   actions: Map<string, RawValue[][]>;
   multiValued: Set<string>;
+  valueKinds?: Set<string>;
 }
 
 export interface ParseOptions {
@@ -138,6 +139,7 @@ export function parseLinks(
  * indented under a line as values of its link (the nested form). Throws the
  * errors of the parser.
  */
+export function linkKey(link: import('links-notation').Link): string;
 export function parseNested(
   text: string,
   options?: { maxDepth?: number; maxInputSize?: number }
@@ -398,3 +400,21 @@ export namespace values {
     units: readonly string[]
   ): { value: number; unit: string } | null;
 }
+
+/** One declared ontology row's ordered values, if present. */
+export function ontologyDefinition(id: string): readonly string[] | undefined;
+export const valueKindNames: readonly string[];
+export function encodingKinds(encoding: string): string[];
+export function encodingParts<T>(
+  name: string,
+  references: Record<string, T>
+): (T | 0)[];
+export function documentConstraint(
+  relation: string
+): { code: string; severity: 'error' | 'warning' } | null;
+export function closesDocumentCycle<T>(
+  rule: ReturnType<typeof documentConstraint>,
+  start: T,
+  targets: Iterable<T>,
+  edges: (id: T) => Iterable<T>
+): boolean;

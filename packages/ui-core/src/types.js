@@ -71,6 +71,7 @@
  * @property {'indented'|'multiline'|'inline'} [style]  default `indented`,
  *   the nested form with as few parentheses as possible
  * @property {string} [indent]           default two spaces
+ * @property {Set<string>} [valueKinds] Declared primitive value kinds
  */
 
 export {};

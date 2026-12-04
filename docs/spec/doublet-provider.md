@@ -35,8 +35,11 @@ const glyph = doubletToSvg(frame, {
 // element.presentation = presentation;
 ```
 
-Pairs have sequential 1-based ids; `0` means free, and an end equal to the
-link's own id means self-reference. Both ends must be integers in `0..n`.
+The geometry provider indexes its input pairs in sequential 1-based slots.
+`0` means free and an end equal to the link's own slot means self-reference.
+Both ends must be integers in `0..n`. The general links storage and
+`linoToNetwork` structural mode use public named or structural addresses
+independently of these slots.
 The provider also accepts the bridge's `{id, source, target}` records, in
 sequential order, with numeric ids or their decimal strings. The empty network
 is valid. No endpoint nodes are invented.

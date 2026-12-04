@@ -7,6 +7,7 @@
  * `(p: data text)` marked `(n: r p)` is a name. Shared text nodes are kept
  * after removal, just like other unreferenced data in a doublets storage.
  */
+import { encodingParts } from '@link-foundation/ui-core';
 import { allLinks, getLink, isAddress, LinksError, search } from './links.js';
 import { isName } from './names.js';
 
@@ -58,9 +59,11 @@ function namesView(links, base) {
         continue;
       }
       const root = candidate.id;
-      const zero = search(links, root, root)?.id;
+      const zero = search(links, ...encodingParts('names.zero', { root }))?.id;
       const one =
-        zero === undefined ? undefined : search(links, root, zero)?.id;
+        zero === undefined
+          ? undefined
+          : search(links, ...encodingParts('names.one', { root, zero }))?.id;
       if (one !== undefined) {
         return { root, zero, one };
       }
@@ -69,9 +72,13 @@ function namesView(links, base) {
       return null;
     }
     const root = links.create();
-    links.update(root, 0, root);
-    const zero = pair(root, root);
-    return { root, zero, one: pair(root, zero) };
+    links.update(root, ...encodingParts('names.root', { root }));
+    const zero = pair(...encodingParts('names.zero', { root }));
+    return {
+      root,
+      zero,
+      one: pair(...encodingParts('names.one', { root, zero })),
+    };
   };
   const records = () => {
     const m = markers();
@@ -135,7 +142,8 @@ function namesView(links, base) {
       for (let i = text.length - 1; i >= 0; i--) {
         const unit = text.charCodeAt(i);
         for (let bit = 0; bit < 16; bit++) {
-          tail = pair(unit & (1 << bit) ? m.one : m.zero, tail);
+          const value = unit & (1 << bit) ? m.one : m.zero;
+          tail = pair(...encodingParts('names.bit', { bit: value, tail }));
         }
       }
       for (const record of records()) {
@@ -143,7 +151,10 @@ function namesView(links, base) {
           links.delete(record.mark.id);
         }
       }
-      pair(m.root, pair(id, tail));
+      const binding = pair(
+        ...encodingParts('names.binding', { owner: id, text: tail })
+      );
+      pair(...encodingParts('names.record', { root: m.root, binding }));
       return id;
     },
     getName: (id) => records().find((record) => record.id === id)?.text ?? null,

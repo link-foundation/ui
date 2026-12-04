@@ -24,6 +24,7 @@ import {
   writeClientState,
 } from './client-state.js';
 import {
+  addressOf,
   addressesOf,
   checkReply,
   createListeners,
@@ -39,7 +40,15 @@ import {
 import { persistLinks } from './persist.js';
 import { createCacheWriter } from './client-cache.js';
 import { deleteCascade } from './decorators.js';
-import { decorate, getLink, linkOf, LinksError, notFound } from './links.js';
+import {
+  addressParts,
+  decorate,
+  getLink,
+  isNamedAddress,
+  linkOf,
+  LinksError,
+  notFound,
+} from './links.js';
 import { formatLino, group, parseLino } from './lino.js';
 import { createMemoryLinks } from './memory.js';
 import { createLinksNames } from './links-names.js';
@@ -51,7 +60,7 @@ import { createLinksNames } from './links-names.js';
  */
 
 /** `(i: s t)` as a link; `ref` reads an address. */
-function linkFromLino(value, ref = numberOf) {
+function linkFromLino(value, ref = addressOf) {
   if (
     typeof value === 'string' ||
     value.id === null ||
@@ -81,11 +90,10 @@ function sideFromLino(side, ref) {
 /**
  * The changes of a reply document: `(before) (after)` lines.
  * @param {any[]} document  parsed LiNo
- * @param {(text: string) => number} [ref]  reads an address (numbers only
- *   by default)
+ * @param {(text: string) => number | string} [ref] reads an address
  * @returns {{ before: Link | null, after: Link | null }[]}
  */
-export function changesFromLino(document, ref = numberOf) {
+export function changesFromLino(document, ref = addressOf) {
   return document.map((change) => {
     if (typeof change === 'string' || change.values.length !== 2) {
       throw new LinksError(
@@ -174,6 +182,11 @@ function createLinkSender({ writer, request, durable, remapped }) {
     const id = String(resolve(entry.id));
     if (entry.kind === 'create') {
       await sendCreate(entry);
+    } else if (entry.kind === 'create-at') {
+      writer.settled(
+        entry,
+        changesFromLino(await request(op('create-at', id)))
+      );
     } else if (entry.kind === 'update') {
       const s = String(resolve(entry.source));
       const t = String(resolve(entry.target));
@@ -190,9 +203,47 @@ function createLinkSender({ writer, request, durable, remapped }) {
 /** Optimistic writes keep their inverse changes with the durable outbox. */
 function createOptimisticStorage(
   cache,
-  { allocate, changed, emit, outbox, isTemporary, checkpoint }
+  {
+    allocate,
+    changed,
+    emit,
+    outbox,
+    isTemporary,
+    checkpoint,
+    namedAddresses,
+    refused,
+  }
 ) {
-  return decorate(cache, {
+  const storage = decorate(cache, {
+    namedAddresses,
+    createAt(id) {
+      if (!namedAddresses || !isNamedAddress(id)) {
+        throw new LinksError(
+          'bad-reference',
+          'Synced createAt needs a named address'
+        );
+      }
+      const [source, target] = addressParts(id);
+      if ([source, target].some(isTemporary)) {
+        throw new LinksError(
+          'bad-reference',
+          'Structural links require settled endpoints'
+        );
+      }
+      changed();
+      cache.createAt(id);
+      refused.delete(id);
+      const after = getLink(cache, id);
+      emit(null, after, 'local');
+      outbox.push({
+        kind: 'create-at',
+        id,
+        source,
+        target,
+        changes: [{ before: null, after }],
+      });
+      return id;
+    },
     create() {
       changed();
       const id = allocate();
@@ -234,6 +285,10 @@ function createOptimisticStorage(
       return id;
     },
   });
+  if (!namedAddresses) {
+    delete storage.createAt;
+  }
+  return storage;
 }
 
 /** A fresh snapshot replaces the cache, as far as it differs. */
@@ -253,6 +308,7 @@ function createRemoteMethods({
   allocateSubscription,
   ready,
   connected,
+  namedAddresses,
 }) {
   const methods = {
     /** Load the links of a restriction `[index, source, target]` into the cache. */
@@ -293,10 +349,10 @@ function createRemoteMethods({
       await ready();
       await outbox.flush();
       const document = await request(parseLino(text));
-      const addresses = await addressesOf(request, document);
+      const addresses = await addressesOf(request, document, namedAddresses);
       const changes = changesFromLino(
         document,
-        (value) => addresses.get(value) ?? numberOf(value)
+        (value) => addresses.get(value) ?? addressOf(value)
       );
       writer.learn(changes);
       const ids = changes.flatMap(({ after }) =>
@@ -358,6 +414,12 @@ async function loadLinks(request, writer, restriction) {
   return links;
 }
 
+function isTemporaryAddress(id, nextTemp, { real, refused }) {
+  return (
+    typeof id === 'number' && id > nextTemp && !real.has(id) && !refused.has(id)
+  );
+}
+
 /**
  * A synced copy of the links of a server.
  * @param {{ transport?: Transport | null, cache?: any }} [options]
@@ -367,6 +429,7 @@ async function loadLinks(request, writer, restriction) {
 export function createSyncedLinks({
   transport = null,
   cache = createMemoryLinks(),
+  namedAddresses = false,
   state = emptyClientState(),
   saveState = null,
   durable = async () => {},
@@ -396,8 +459,7 @@ export function createSyncedLinks({
   let current = null;
   let stopPush = null;
 
-  const isTemporary = (id) =>
-    id > nextTemp && !writer.real.has(id) && !writer.refused.has(id);
+  const isTemporary = (id) => isTemporaryAddress(id, nextTemp, writer);
   const disconnect = () => {
     stopPush?.();
     stopPush = null;
@@ -440,9 +502,9 @@ export function createSyncedLinks({
     outbox,
     isTemporary,
     checkpoint,
+    namedAddresses,
+    refused: writer.refused,
   });
-  delete storage.createAt;
-
   const synced = withProperties(storage, {
     cache,
     names: createLinksNames(storage),
@@ -511,6 +573,7 @@ export function createSyncedLinks({
       allocateSubscription: () => nextSubscription++,
       ready: () => connecting,
       connected: () => current !== null,
+      namedAddresses,
     }),
     /** Every change of the cache: `{ before, after, origin }`. */
     onChange: listenerSet(listeners.change),
@@ -530,6 +593,7 @@ export async function openSyncedLinks({
   adapter,
   transport = null,
   cache = createMemoryLinks(),
+  namedAddresses = false,
 }) {
   if (!adapter.loadState || !adapter.saveState) {
     throw new LinksError(
@@ -541,6 +605,7 @@ export async function openSyncedLinks({
   const state = readClientState(await adapter.loadState());
   const synced = createSyncedLinks({
     cache: persisted,
+    namedAddresses,
     state,
     saveState: (text) => adapter.saveState(text),
     durable: () => persisted.flush(),
