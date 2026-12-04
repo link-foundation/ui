@@ -84,7 +84,13 @@ async function loadSource(node, state) {
     }
     state.text = text;
     state.source.textContent = text;
-    const converted = linoToNetwork(text, state.options);
+    const converted = linoToNetwork(text, {
+      ...state.options,
+      identity:
+        node.getAttribute('identity') === 'structural'
+          ? 'structural'
+          : state.options.identity,
+    });
     state.sourceMap = converted.sourceMap;
     showDiagnostics(state, converted.diagnostics);
     state.view.items = converted.links;
@@ -124,7 +130,15 @@ export function defineLinoNetwork(win = globalThis.window, options = {}) {
   class LinoNetwork extends win.HTMLElement {
     #state;
     static get observedAttributes() {
-      return ['src', 'lino', 'layout', 'style-mode', 'theme', 'label'];
+      return [
+        'src',
+        'lino',
+        'identity',
+        'layout',
+        'style-mode',
+        'theme',
+        'label',
+      ];
     }
     constructor() {
       super();
@@ -180,7 +194,7 @@ export function defineLinoNetwork(win = globalThis.window, options = {}) {
       if (!this.#state.connected) {
         return;
       }
-      if (name === 'src' || name === 'lino') {
+      if (name === 'src' || name === 'lino' || name === 'identity') {
         this.#load();
       } else {
         this.#forward(name);

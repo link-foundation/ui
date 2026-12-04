@@ -1,3 +1,4 @@
+import { linkKey } from '@link-foundation/ui-core';
 import { Link, Parser } from 'links-notation';
 import { normalizeLink } from '@link-foundation/ui-core/source';
 import { annotateLinks, formatNetworkRoots } from './lino-network-source.js';
@@ -24,24 +25,20 @@ function freshId(used, preferred) {
   return id;
 }
 
-function mapper(roots, positions) {
+const structureId = (kind, ...parts) =>
+  `@structure:${JSON.stringify([kind, ...parts])}`;
+const nameId = (name) =>
+  name === '0' || name.startsWith('@structure:') || name.startsWith('@name:')
+    ? `@name:${JSON.stringify(name)}`
+    : name;
+
+function networkIdentities(roots, structural, warn) {
   const rootSet = new WeakSet(roots);
   const rootWord = (node) => rootSet.has(node) && loneWord(node);
   const used = new Set(['0']);
   const definitions = new Map();
   const ids = new WeakMap();
   const ignored = new WeakSet();
-  const diagnostics = [];
-  const sourceMap = new Map();
-  const links = [];
-  const points = new Map();
-  const warn = (code, node, message) =>
-    diagnostics.push({
-      code,
-      severity: 'warning',
-      ...positions.get(node),
-      message,
-    });
   const collect = (node) => {
     if (isDefinition(node)) {
       if (definitions.has(node.id)) {
@@ -62,8 +59,20 @@ function mapper(roots, positions) {
   };
   roots.forEach(collect);
   for (const [id, node] of definitions) {
-    ids.set(node, id === '0' ? freshId(used, '@id:0') : id);
+    ids.set(
+      node,
+      structural ? nameId(id) : id === '0' ? freshId(used, '@id:0') : id
+    );
   }
+  const keyLink = (node) =>
+    new Link(
+      node.quote && !definitions.has(node.id)
+        ? structureId('literal', node.id)
+        : node.id === null
+          ? null
+          : nameId(node.id),
+      node.values.map(keyLink)
+    );
   const allocate = (node, path) => {
     if (ignored.has(node) || isReference(node)) {
       return;
@@ -72,13 +81,39 @@ function mapper(roots, positions) {
       return;
     }
     if (!ids.has(node)) {
-      ids.set(node, freshId(used, path));
+      ids.set(
+        node,
+        structural
+          ? structureId('term', linkKey(keyLink(node)))
+          : freshId(used, path)
+      );
     }
     node.values.forEach((value, index) =>
       allocate(value, `${ids.get(node)}/${index}`)
     );
   };
   roots.forEach((node, index) => allocate(node, `@${index}`));
+  return { rootWord, used, definitions, ids, ignored };
+}
+
+function mapper(roots, positions, structural) {
+  const diagnostics = [];
+  const sourceMap = new Map();
+  const links = [];
+  const emitted = new Set();
+  const points = new Map();
+  const warn = (code, node, message) =>
+    diagnostics.push({
+      code,
+      severity: 'warning',
+      ...positions.get(node),
+      message,
+    });
+  const { rootWord, used, definitions, ids, ignored } = networkIdentities(
+    roots,
+    structural,
+    warn
+  );
   const locate = (id, node) => {
     if (!sourceMap.has(id)) {
       sourceMap.set(id, positions.get(node));
@@ -88,11 +123,15 @@ function mapper(roots, positions) {
   const point = (node) => {
     const key = node.quote ? `value:${node.id}` : `point:${node.id}`;
     if (!points.has(key)) {
-      const id = node.quote
-        ? freshId(used, `@value:${node.id}`)
-        : node.id === '0'
-          ? freshId(used, '@point:0')
-          : node.id;
+      const id = structural
+        ? node.quote
+          ? structureId('literal', node.id)
+          : nameId(node.id)
+        : node.quote
+          ? freshId(used, `@value:${node.id}`)
+          : node.id === '0'
+            ? freshId(used, '@point:0')
+            : node.id;
       points.set(key, {
         id,
         kind: node.quote ? 'value' : 'point',
@@ -102,12 +141,18 @@ function mapper(roots, positions) {
     return locate(points.get(key).id, node);
   };
   const reference = (node) => {
+    const definition = definitions.get(node.id);
+    if (structural && definition) {
+      return ids.get(definition);
+    }
     if (node.quote) {
       return point(node);
     }
-    const definition = definitions.get(node.id);
     if (definition) {
       return ids.get(definition);
+    }
+    if (structural && node.id === '0') {
+      return 0;
     }
     if (numeric(node.id)) {
       warn(
@@ -129,8 +174,17 @@ function mapper(roots, positions) {
       return reference(node.values[0]);
     }
     const id = locate(ids.get(node), node);
+    if (emitted.has(id)) {
+      return id;
+    }
+    emitted.add(id);
     // Reserve the parent's place before traversing nested values.
-    const link = { id, source: 0, target: 0, label: node.id ?? id };
+    const link = {
+      id,
+      source: 0,
+      target: 0,
+      label: node.id ?? (structural ? undefined : id),
+    };
     links.push(link);
     const values = node.values.map(visit);
     if (values.length === 2) {
@@ -139,12 +193,21 @@ function mapper(roots, positions) {
       link.source = id;
       link.target = values[0];
       for (let i = 1; i < values.length; i++) {
-        const chainId = locate(freshId(used, `${id}/${i}`), node.values[i]);
+        const chainId = locate(
+          structural
+            ? structureId('step', id, values[i - 1], values[i])
+            : freshId(used, `${id}/${i}`),
+          node.values[i]
+        );
+        if (emitted.has(chainId)) {
+          continue;
+        }
+        emitted.add(chainId);
         links.push({
           id: chainId,
           source: values[i - 1],
           target: values[i],
-          label: chainId,
+          label: structural ? undefined : chainId,
         });
       }
     }
@@ -180,11 +243,11 @@ function mapper(roots, positions) {
  * warn; ordinary words are valid labels (LiNo has no distinct reference syntax).
  *
  * @param {string} text
- * @param {{ maxInputSize?: number, maxDepth?: number }} [options]
+ * @param {{ maxInputSize?: number, maxDepth?: number, identity?: 'structural' }} [options]
  * @returns {{ links: import('./index.js').LinoNetworkInput[], diagnostics: object[], sourceMap: Map<string, {line:number,column:number}> }}
  */
 export function linoToNetwork(text, options = {}) {
-  const { maxInputSize = 1024 * 1024, maxDepth = 64 } = options;
+  const { maxInputSize = 1024 * 1024, maxDepth = 64, identity } = options;
   try {
     if (typeof text !== 'string') {
       throw new TypeError('Links Notation input must be a string');
@@ -207,7 +270,7 @@ export function linoToNetwork(text, options = {}) {
     const parser = new Parser({ maxInputSize, maxDepth });
     const links = parser.parseGroups(text).map(unindent).map(normalizeLink);
     const { roots, positions } = annotateLinks(links, text);
-    return mapper(roots, positions);
+    return mapper(roots, positions, identity === 'structural');
   } catch (error) {
     return {
       links: [],
