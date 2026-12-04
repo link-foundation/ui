@@ -58,19 +58,19 @@ export const op = (name, ...values) => [
 ];
 
 /** The addresses of the names in a reply document, asked from the server. */
-export async function addressesOf(request, document, namedAddresses) {
+export async function addressesOf(request, document) {
   const found = new Map();
   const visit = async (value) => {
     if (typeof value === 'string') {
       if (!/^[0-9]+$/.test(value) && !found.has(value)) {
         const [link] = await request(op('get-by-name', value));
-        if (!link && !namedAddresses) {
+        if (!link) {
           throw new LinksError(
             'bad-reply',
             `Unknown name in a reply: ${value}`
           );
         }
-        found.set(value, addressOf(link?.values[0] ?? value));
+        found.set(value, numberOf(link.values[0]));
       }
       return;
     }

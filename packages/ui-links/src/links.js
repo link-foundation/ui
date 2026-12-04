@@ -78,7 +78,8 @@ export const isNumericAddress = (id) =>
 
 const PAIR = '@pair:';
 
-const nameShape = (id) =>
+/** The spelling of a name in a query or a legacy aliases index. */
+export const isNameToken = (id) =>
   typeof id === 'string' &&
   id !== '' &&
   id !== '*' &&
@@ -87,7 +88,7 @@ const nameShape = (id) =>
 
 /** Named addresses are distinct from numbers, wildcards and variables. */
 export function isNamedAddress(id) {
-  if (!nameShape(id)) {
+  if (!isNameToken(id)) {
     return false;
   }
   const pending = [id];
@@ -150,7 +151,7 @@ function structuralParts(id) {
       Array.isArray(parts) &&
       parts.length === 2 &&
       parts.every(
-        (part) => part === 0 || isNumericAddress(part) || nameShape(part)
+        (part) => part === 0 || isNumericAddress(part) || isNameToken(part)
       ) &&
       id === PAIR + JSON.stringify(parts)
     ) {

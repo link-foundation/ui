@@ -7,11 +7,11 @@
 import {
   compareAddresses,
   isAddress,
-  isNamedAddress,
+  isNameToken,
   LinksError,
 } from './links.js';
 
-export const isName = isNamedAddress;
+export const isName = isNameToken;
 
 /**
  * An empty names store.

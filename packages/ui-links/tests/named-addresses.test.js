@@ -4,6 +4,7 @@ import {
   allLinks,
   connectInProcess,
   createLinksServer,
+  createNames,
   createSyncedLinks,
   fromDoubletsWeb,
   createMemoryLinks,
@@ -85,6 +86,14 @@ test('native names work in substitution and the Type bootstrap', () => {
   runQuery({ links, autoCreate: true }, '() ((Widget: Type Widget))');
   assert.equal(typeSystem(links, markers).isOf('Widget', 'Type'), true);
   assert.deepEqual(typeMarkers(links), markers);
+});
+
+test('legacy aliases can use the spelling reserved for structural addresses', () => {
+  const links = createMemoryLinks();
+  const names = createNames();
+  const [id] = linksFromLino(links, "'@pair:legacy': 0 0", { names });
+  assert.equal(typeof id, 'number');
+  assert.equal(names.getByName('@pair:legacy'), id);
 });
 
 test(

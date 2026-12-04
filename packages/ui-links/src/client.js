@@ -349,10 +349,12 @@ function createRemoteMethods({
       await ready();
       await outbox.flush();
       const document = await request(parseLino(text));
-      const addresses = await addressesOf(request, document, namedAddresses);
+      const aliases = namedAddresses
+        ? null
+        : await addressesOf(request, document);
       const changes = changesFromLino(
         document,
-        (value) => addresses.get(value) ?? addressOf(value)
+        aliases ? (value) => aliases.get(value) ?? numberOf(value) : addressOf
       );
       writer.learn(changes);
       const ids = changes.flatMap(({ after }) =>
