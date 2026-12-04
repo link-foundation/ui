@@ -212,24 +212,30 @@ export function snapshot<A extends LinkAddress>(
 
 // Names
 
-export interface NamesStore {
-  setName(id: number, name: string): number;
-  getName(id: number): string | null;
-  getByName(name: string): number | null;
-  removeName(id: number): boolean;
-  entries(): [number, string][];
+export interface NamesStore<A extends LinkAddress = number> {
+  setName(id: A, name: string): A;
+  getName(id: A): string | null;
+  getByName(name: string): A | null;
+  removeName(id: A): boolean;
+  entries(): [A, string][];
 }
 export function isName(name: unknown): name is string;
-export function createNames(entries?: Iterable<[number, string]>): NamesStore;
-export interface LinksNames extends NamesStore {
-  withLinks(links: LinksStorage<LinkAddress>): LinksNames;
-  dependencies(ids: Iterable<number>): Link[];
-  bindings(ids: Iterable<number>): Link[];
+export function createNames<A extends LinkAddress = number>(
+  entries?: Iterable<[A, string]>
+): NamesStore<A>;
+export interface LinksNames<
+  A extends LinkAddress = number,
+> extends NamesStore<A> {
+  withLinks(links: LinksStorage<A>): LinksNames<A>;
+  dependencies(ids: Iterable<A>): Link<A>[];
+  bindings(ids: Iterable<A>): Link<A>[];
   /** `bindings` and `dependencies` from one decoding pass. */
-  namesOf(ids: Iterable<number>): { bindings: Link[]; dependencies: Link[] };
+  namesOf(ids: Iterable<A>): { bindings: Link<A>[]; dependencies: Link<A>[] };
 }
 /** Names encoded as doublets in the same storage, without a sidecar. */
-export function createLinksNames(links: LinksStorage<LinkAddress>): LinksNames;
+export function createLinksNames<A extends LinkAddress>(
+  links: LinksStorage<A>
+): LinksNames<A>;
 
 // Links Notation
 
@@ -246,12 +252,12 @@ export function decodeBinary(
 export function encodeBinary(document: LinoValue[], options?: any): Uint8Array;
 export function linksToLino<A extends LinkAddress>(
   links: LinksStorage<A>,
-  options?: { names?: NamesStore }
+  options?: { names?: NamesStore<A> }
 ): string;
 export function linksFromLino<A extends LinkAddress>(
   links: LinksStorage<A>,
   text: string,
-  options?: { names?: NamesStore }
+  options?: { names?: NamesStore<A> }
 ): A[];
 export function namesToLino(names: NamesStore): string;
 export function namesFromLino(names: NamesStore, text: string): NamesStore;
@@ -265,7 +271,7 @@ export interface QueryContext<A extends LinkAddress = number> {
    * checked and failed writes undone there.
    */
   base?: LinksStorage<A>;
-  names?: NamesStore;
+  names?: NamesStore<A>;
   /** Create missing references as points `(x: x x)`. */
   autoCreate?: boolean;
 }
@@ -278,7 +284,7 @@ export function transact<A extends LinkAddress>(
     links: LinksStorage<A>,
     recorded: Change<A>[],
     named: A[],
-    names?: NamesStore
+    names?: NamesStore<A>
   ) => void
 ): Change<A>[];
 /** Run a substitution query (LiNo text or a parsed document). */
@@ -342,32 +348,32 @@ export interface PermissionMarkers {
   allowReference: number;
   anything: number;
 }
-export interface Policy {
+export interface Policy<A extends LinkAddress = number> {
   markers: PermissionMarkers;
   /** Optional server-local cache; permission views continue to read live rules. */
   watch?(): {
-    canRead(subject: number | null, link: Link): boolean;
+    canRead(subject: number | null, link: Link<A>): boolean;
     refresh(
-      changes: Change[],
-      storage: LinksStorage
+      changes: Change<A>[],
+      storage: LinksStorage<A>
     ): (subject: number | null) => boolean;
     forget(subject: number | null): boolean;
   };
-  canRead(subject: number | null, link: Link): boolean;
-  canWrite(subject: number | null, link: Link): boolean;
+  canRead(subject: number | null, link: Link<A>): boolean;
+  canWrite(subject: number | null, link: Link<A>): boolean;
   /**
    * Whether the subject may refer to the link without reading it. Without it
    * a view answers an unreadable address as a missing one.
    */
-  canReference?(subject: number | null, link: Link): boolean;
+  canReference?(subject: number | null, link: Link<A>): boolean;
   canCreate(subject: number | null): boolean;
 }
 export function forbidden(what: string): LinksError;
-export function createPolicy(options: {
-  rules: LinksStorage;
+export function createPolicy<A extends LinkAddress>(options: {
+  rules: LinksStorage<A>;
   markers: PermissionMarkers;
-  types: TypeSystem;
-}): Policy;
+  types: TypeSystem<A>;
+}): Policy<A>;
 /**
  * The storage as `subject` sees it. A link created through the view is the
  * subject's own while its source is 0; `forget(id)` drops that claim when
@@ -376,20 +382,23 @@ export function createPolicy(options: {
  */
 export function withPermissions<T extends LinksStorage<LinkAddress>>(
   links: T,
-  policy: Policy,
+  policy: Policy<ReturnType<T['delete']>>,
   subject: number | null | (() => number | null)
-): T & { forget(id: number): void; canReference(id: number): boolean };
+): T & {
+  forget(id: ReturnType<T['delete']>): void;
+  canReference(id: ReturnType<T['delete']>): boolean;
+};
 export function permissionMarkers(
   links: LinksStorage<LinkAddress>,
   names: NamesStore
 ): PermissionMarkers;
 /** Write a rule; the address of the rule pair. */
-export function allow(
-  rules: LinksStorage,
+export function allow<A extends LinkAddress>(
+  rules: LinksStorage<A>,
   markers: PermissionMarkers,
   access: 'read' | 'write' | 'reference',
   subject: number,
-  object: number
+  object: A
 ): number;
 
 // Persistence
@@ -466,8 +475,8 @@ export interface LinksSession<A extends LinkAddress = number> {
 }
 export interface LinksServer<A extends LinkAddress = number> {
   links: LinksStorage<A>;
-  names: NamesStore;
-  policy: Policy | null;
+  names: NamesStore<A>;
+  policy: Policy<A> | null;
   /** The triplets of `links`, when the server is in triplet mode. */
   triplets?: TripletsView;
   session(options?: {
@@ -478,8 +487,8 @@ export interface LinksServer<A extends LinkAddress = number> {
 }
 export function createLinksServer<A extends LinkAddress>(options: {
   links: LinksStorage<A>;
-  names?: NamesStore;
-  policy?: Policy | null;
+  names?: NamesStore<A>;
+  policy?: Policy<A> | null;
   authenticate?: ((token: string) => number | null) | null;
   autoCreate?: boolean;
   /** Speak triplets: link-cli's `docs/protocol/triplets.txt`. */
@@ -514,7 +523,7 @@ export interface SyncedLinks<
   A extends LinkAddress = number,
 > extends LinksStorage<A> {
   readonly cache: LinksStorage<A>;
-  readonly names: LinksNames;
+  readonly names: LinksNames<A>;
   connect(transport: Transport): Promise<void>;
   disconnect(): void;
   readonly connected: boolean;
@@ -558,7 +567,7 @@ export function openSyncedLinks(
 ): Promise<NamedSyncedLinks>;
 export function openSyncedLinks(
   options: SyncedLinksOptions & {
-    adapter: SyncPersistenceAdapter;
+    adapter: SyncPersistenceAdapter<LinkAddress>;
   }
 ): Promise<SyncedLinks>;
 export function connectInProcess<A extends LinkAddress>(
