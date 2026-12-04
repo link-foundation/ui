@@ -37,6 +37,10 @@
  * `prop`.
  */
 
+import {
+  closesDocumentCycle,
+  documentConstraint,
+} from '@link-foundation/ui-core';
 import { check } from './errors.js';
 import {
   addSubtree,
@@ -199,9 +203,14 @@ function move(model, op) {
   const node = record(model, id);
   const parentId = op.parentId ?? null;
   const target = siblingsOf(model, parentId);
-  for (let p = parentId; p !== null; p = model.nodes.get(p).parentId) {
-    check(p !== id, 'cycle', `Cannot move "${id}" into itself`);
-  }
+  const rule = documentConstraint('element.children');
+  const parents = (key) =>
+    key === null ? [] : [model.nodes.get(key).parentId];
+  check(
+    !closesDocumentCycle(rule, id, [parentId], parents),
+    rule?.code,
+    `Cannot move "${id}" into itself`
+  );
   const from = { parentId: node.parentId, index: indexOf(model, node) };
   const max = target.length - (from.parentId === parentId ? 1 : 0);
   const index = op.index ?? max;

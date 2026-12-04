@@ -11,6 +11,11 @@
 
 import { decodeDocument } from './encode.js';
 
+import {
+  isNamedDocument,
+  readNamedGraph,
+  writeNamedDocument,
+} from './named-document.js';
 import { storedName } from './string-names.js';
 import { documentWriter, readGraph } from './live-graph.js';
 
@@ -20,6 +25,9 @@ import { documentWriter, readGraph } from './live-graph.js';
  * @returns {{ names: Map<string, number>, roots: number[] }}
  */
 export function writeDocumentLinks(encoded, links, names = null) {
+  if ('roots' in encoded && !('links' in encoded)) {
+    return writeNamedDocument(encoded, links, names?.namespace);
+  }
   const document = decodeDocument(encoded);
   const at = new Map();
   const writer = documentWriter(links, {
@@ -41,5 +49,7 @@ export function writeDocumentLinks(encoded, links, names = null) {
 
 /** Read a live document or an older immutable document from its roots. */
 export function readDocumentLinks(links, where) {
-  return readGraph(links, where).document;
+  return isNamedDocument(where.roots)
+    ? readNamedGraph(links, where.roots).document
+    : readGraph(links, where).document;
 }

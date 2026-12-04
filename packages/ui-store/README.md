@@ -373,6 +373,11 @@ links.count(); // the number of doublets
 
 ### Any doublets storage
 
+`writeDocumentLinks(document, links, { namespace })` writes a projected document
+using named element links, property links and ordered sequences. It returns
+the roots for `readDocumentLinks` and `bindStoreLinks`. See the
+[named document links specification](../../docs/spec/named-document-links.md).
+
 `writeDocumentLinks(encoded, links, names?)` writes the document into any
 storage with `create()` and `update(id, source, target)`: the storages of
 [`@link-foundation/ui-links`](../ui-links/README.md) (memory, SQLite,

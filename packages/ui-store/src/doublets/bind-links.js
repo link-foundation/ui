@@ -3,6 +3,61 @@ import { bindingNames } from './string-names.js';
 import { applySnapshot } from './reconcile.js';
 import { check } from '../errors.js';
 import { documentWriter, linkAt, readGraph } from './live-graph.js';
+import {
+  documentNamespace,
+  isNamedDocument,
+  readNamedGraph,
+  writeNamedDocument,
+} from './named-document.js';
+
+function documentBinding(links, store, roots, names) {
+  if (isNamedDocument(roots)) {
+    return {
+      resolve: (id) => id,
+      read: () => readNamedGraph(links, roots),
+      write(handles) {
+        writeNamedDocument(store.toDocument(), links, documentNamespace(roots));
+        const snapshot = readNamedGraph(links, roots);
+        let index = 0;
+        const walk = (ids) =>
+          ids.forEach((id) => {
+            handles.set(id, snapshot.handles[index++]);
+            walk(store.children(id));
+          });
+        handles.clear();
+        walk(store.roots());
+        return snapshot.reachable;
+      },
+    };
+  }
+  const boundNames = bindingNames(links, names);
+  const writer = documentWriter(links, boundNames);
+  const read = () => readGraph(links, { roots, names: boundNames });
+  return {
+    resolve: writer.resolve,
+    read,
+    write(handles) {
+      const element = (id) => {
+        const node = store.get(id);
+        return writer.element(
+          { ...node, id: node.name },
+          id,
+          store.children(id).map(element),
+          handles
+        );
+      };
+      writer.handle(
+        writer.sequence(store.roots().map(element)),
+        writer.resolve(roots[0])
+      );
+      writer.handle(
+        writer.values(store.toDocument().unknown),
+        writer.resolve(roots[1])
+      );
+      return read().reachable;
+    },
+  };
+}
 
 /**
  * Follow a loaded/subscribed links graph. Links win the initial load.
@@ -29,8 +84,7 @@ export function bindStoreLinks(
     'bad-doublets',
     'Live binding requires stable roots from writeDocumentLinks'
   );
-  names = bindingNames(links, names);
-  const writer = documentWriter(links, names);
+  const { read, resolve, write } = documentBinding(links, store, roots, names);
   let handles = new Map();
   let stopped = false;
   let applying = false;
@@ -39,10 +93,9 @@ export function bindStoreLinks(
   let writeFailure = null;
   let reachable = new Set();
   let initial = true;
-  const resolve = writer.resolve;
 
   const receive = () => {
-    const snapshot = readGraph(links, { roots, names });
+    const snapshot = read();
     applying = true;
     try {
       const next = applySnapshot(store, snapshot, handles, initial, resolve);
@@ -93,25 +146,7 @@ export function bindStoreLinks(
     applying = true;
     writeFailure = null;
     try {
-      const element = (id) => {
-        const node = store.get(id);
-        return writer.element(
-          { ...node, id: node.name },
-          id,
-          store.children(id).map(element),
-          handles
-        );
-      };
-      const value = writer.sequence(store.roots().map(element));
-      const root = resolve(roots[0]);
-      // Existing documents written before live handles remain readable;
-      // live editing requires stable root handles from writeDocumentLinks.
-      writer.handle(value, root);
-      writer.handle(
-        writer.values(store.toDocument().unknown),
-        resolve(roots[1])
-      );
-      reachable = readGraph(links, { roots, names }).reachable;
+      reachable = write(handles);
     } catch (error) {
       writeFailure = error;
       onError(error);
