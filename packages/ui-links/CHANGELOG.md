@@ -1,5 +1,16 @@
 # @link-foundation/ui-links
 
+## 0.2.0
+
+### Minor Changes
+
+- 4305374: Add native named and structural doublet addresses, a LiNo ontology bootstrap and document constraints, named document storage with live binding, and structural identity in the LiNo network viewer.
+
+### Patch Changes
+
+- Updated dependencies [4305374]
+  - @link-foundation/ui-core@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @link-foundation/ui-settings
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [4305374]
+  - @link-foundation/ui-core@0.2.0
+  - @link-foundation/ui-config@0.1.1
+
 ## 0.2.0
 
 ### Minor Changes
