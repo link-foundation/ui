@@ -1,6 +1,13 @@
 /** Server observations beneath the doublets client's durable optimistic queue. */
 import { deleteCascade, sameLink } from './decorators.js';
-import { allLinks, decorate, ensureCreated, getLink, linkOf } from './links.js';
+import {
+  allLinks,
+  compareAddresses,
+  decorate,
+  ensureCreated,
+  getLink,
+  linkOf,
+} from './links.js';
 import { createLinksNames } from './links-names.js';
 import { createMemoryLinks } from './memory.js';
 
@@ -79,7 +86,7 @@ function createSettler({ base, cache, emit, queue }) {
     const ids = full
       ? new Set([...allLinks(cache), ...allLinks(base)].map((l) => l.id))
       : new Set([...dirty, ...saved.keys()]);
-    const order = [...ids].sort((x, y) => x - y);
+    const order = [...ids].sort(compareAddresses);
     // Deletions first, as a cache never holds a link a deletion would orphan.
     const gone = order.filter((id) => getLink(base, id) === null);
     const kept = order.filter((id) => getLink(base, id) !== null);
@@ -136,7 +143,9 @@ export function createCacheWriter(cache, emit, state, checkpoint) {
     }
   };
   const lost = (entry) =>
-    [entry.id, entry.source, entry.target].find((id) => refused.has(id));
+    [entry.id, entry.source, entry.target].find(
+      (id) => refused.has(id) && getLink(base, id) === null
+    );
   const replay = (links, entry) => {
     const id = resolve(entry.id);
     const before = getLink(links, id);
@@ -151,7 +160,11 @@ export function createCacheWriter(cache, emit, state, checkpoint) {
           after: null,
         }));
       }
-    } else if (entry.kind === 'create' || before !== null) {
+    } else if (
+      entry.kind === 'create' ||
+      entry.kind === 'create-at' ||
+      before !== null
+    ) {
       const after = linkOf(id, resolve(entry.source), resolve(entry.target));
       put(links, after);
       entry.changes = [{ before, after }];
@@ -228,7 +241,10 @@ export function createCacheWriter(cache, emit, state, checkpoint) {
     undo(changes) {
       const entry = queue.find((queued) => queued.changes === changes);
       entry.done = true;
-      if (entry.kind === 'create' && !real.has(entry.id)) {
+      if (
+        (entry.kind === 'create' && !real.has(entry.id)) ||
+        entry.kind === 'create-at'
+      ) {
         refused.add(entry.id);
       }
       settle('rollback');

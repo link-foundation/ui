@@ -22,6 +22,7 @@ import { ANY, NULL } from './constants.js';
 import { deleteCascade } from './decorators.js';
 import {
   allLinks,
+  compareAddresses,
   decorate,
   ensureCreated,
   exists,
@@ -33,7 +34,7 @@ import {
 } from './links.js';
 import { createLinksNames } from './links-names.js';
 import { forbidden, withPermissions } from './permissions.js';
-import { point } from './types.js';
+import { installMarkers } from './bootstrap.js';
 
 /**
  * @typedef {{ index: number, type: number, from: number, to: number }} Triplet
@@ -42,15 +43,12 @@ import { point } from './types.js';
 
 const refused = (message) => new LinksError('bad-request', message);
 
-/**
- * The markers of the encoding: the points named `Pair` and `Nothing`, created
- * when missing.
- * @returns {TripletMarkers}
- */
-export const tripletMarkers = (links, names) => ({
-  pair: point(links, names, 'Pair'),
-  nothing: point(links, names, 'Nothing'),
-});
+/** Install the triplet roles of the LiNo bootstrap. */
+export const tripletMarkers = (links, names) =>
+  installMarkers(links, names, {
+    pair: 'triplet.pair',
+    nothing: 'triplet.nothing',
+  });
 
 /** A restriction: `{ index, type, from, to }` or `[index, type, from, to]`. */
 function queryOf(query) {
@@ -78,8 +76,8 @@ export function matchesTriplet(triplet, query) {
 }
 
 const byIndex = (found) =>
-  [...new Map(found.map((t) => [t.index, t])).values()].sort(
-    (a, b) => a.index - b.index
+  [...new Map(found.map((t) => [t.index, t])).values()].sort((a, b) =>
+    compareAddresses(a.index, b.index)
   );
 
 const isAuxiliary = ({ kind }) =>

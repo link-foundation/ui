@@ -28,6 +28,7 @@ import { CONTINUE, NULL } from './constants.js';
 import { point } from './types.js';
 import { watchPolicy } from './policy-watch.js';
 import {
+  addressParts,
   decorate,
   ensureCreated,
   getLink,
@@ -232,12 +233,21 @@ export function withPermissions(
     if (isAddress(id) && !canReference(id)) {
       throw notFound(id);
     }
+    const [source, target] = addressParts(id);
+    if (
+      source !== NULL &&
+      !policy.canWrite(who(), linkOf(id, source, target))
+    ) {
+      throw forbidden(`create ${id}`);
+    }
+    checkReferences(linkOf(id, NULL, NULL), source, target);
     if (typeof links.createAt === 'function') {
       links.createAt(id);
     } else if (!ensureCreated(links, id)) {
       throw new LinksError('exists', `Link ${id} exists`);
     }
     created.add(id);
+    return id;
   };
   return decorate(links, methods);
 }

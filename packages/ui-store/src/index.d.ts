@@ -416,3 +416,50 @@ export function bindStoreLinks(
     onError?: (error: unknown) => void;
   }
 ): StoreLinksBinding;
+
+export interface NamedDocumentLinks {
+  roots: [string, string];
+  elements: Map<string, string>;
+  atoms: Map<string, string>;
+}
+
+export interface NamedDoubletsStorageLike {
+  namedAddresses: true;
+  createAt(id: string): unknown;
+  update(id: string, source: string | 0, target: string | 0): unknown;
+  each(
+    handler: (link: {
+      id: string | number;
+      from_id: string | number;
+      to_id: string | number;
+    }) => number,
+    query?: { id: string }
+  ): unknown;
+}
+
+export function writeDocumentLinks(
+  document: Pick<UiDocument, 'roots' | 'unknown'>,
+  links: NamedDoubletsStorageLike,
+  options: { namespace: string }
+): NamedDocumentLinks;
+export function readDocumentLinks(
+  links: NamedDoubletsStorageLike,
+  where: Pick<NamedDocumentLinks, 'roots'>
+): UiDocument;
+export function bindStoreLinks(
+  store: Store,
+  links: NamedDoubletsStorageLike & {
+    onChange(
+      listener: (change: {
+        before: { id: string | number } | null;
+        after: { id: string | number } | null;
+        origin?: string;
+      }) => void
+    ): () => unknown;
+    flush?(): Promise<void>;
+  },
+  options: {
+    roots: NamedDocumentLinks['roots'];
+    onError?: (error: unknown) => void;
+  }
+): StoreLinksBinding;

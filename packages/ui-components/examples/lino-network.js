@@ -16,9 +16,14 @@ const samples = new Map(
     `../../../docs/case-studies/issue-1/samples/${name}.lino`,
   ])
 );
+samples.set('ontology.lino', '../../ui-core/src/ontology-bootstrap.lino');
 document.getElementById('sample').addEventListener('change', (event) => {
   document.getElementById('selection').textContent =
     'Select a point to locate its source.';
+  network.setAttribute(
+    'identity',
+    event.target.value === 'ontology.lino' ? 'structural' : 'positional'
+  );
   if (event.target.value === 'syntax-error') {
     network.removeAttribute('src');
     network.lino = 'valid: hello world\nstage: rust: nextest';

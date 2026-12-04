@@ -3,7 +3,7 @@
  * writes that wait for the server.
  */
 
-import { LinksError } from './links.js';
+import { isAddress, LinksError, referenceOf } from './links.js';
 import { group, named, parseLino } from './lino.js';
 
 /**
@@ -19,6 +19,15 @@ export function numberOf(text) {
     throw new LinksError('bad-reply', `Expected a number, found ${text}`);
   }
   return Number(text);
+}
+
+/** Read a numeric or named link reference in a response. */
+export function addressOf(text) {
+  const address = typeof text === 'string' ? referenceOf(text) : null;
+  if (address !== 0 && !isAddress(address)) {
+    throw new LinksError('bad-reply', `Expected an address, found ${text}`);
+  }
+  return address;
 }
 
 /** Throw the error of a reply document, if it is one. */

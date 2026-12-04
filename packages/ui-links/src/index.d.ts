@@ -34,39 +34,49 @@ export const constants: Readonly<{
 
 // The storage interface
 
-/** A link: `(id: from_id to_id)`. */
-export interface Link {
-  readonly id: number;
-  readonly from_id: number;
-  readonly to_id: number;
+/** Public ids may be numeric, named, or structurally addressed with pairAddress. */
+export type LinkAddress = number | string;
+
+/** A link in the form `(id: from_id to_id)`. */
+export interface Link<A extends LinkAddress = number> {
+  readonly id: A;
+  readonly from_id: A | 0;
+  readonly to_id: A | 0;
 }
 
-/** A query: an object (a missing part is `ANY`), `[id, source, target]` or nothing. */
-export type LinksQuery =
-  | { id?: number | null; from_id?: number | null; to_id?: number | null }
-  | (number | null | undefined)[]
+type QueryPart<A extends LinkAddress> = A | typeof ANY | 0 | '*' | null;
+/** An object, an ordered restriction, or a request for all links. */
+export type LinksQuery<A extends LinkAddress = number> =
+  | { id?: QueryPart<A>; from_id?: QueryPart<A>; to_id?: QueryPart<A> }
+  | (QueryPart<A> | undefined)[]
   | null
   | undefined;
 
-/** The interface of every storage, the one of doublets-web's `UnitedLinks`. */
-export interface LinksStorage {
+/** The public doublet storage interface. */
+export interface LinksStorage<A extends LinkAddress = number> {
   constants?: typeof constants;
-  /** The address of a new link `(0 0)`. */
+  namedAddresses?: boolean;
+  /** Allocate a numeric address for an empty link. */
   create(): number;
-  update(id: number, source: number, target: number): number;
+  update(id: A, source: A | 0, target: A | 0): A;
   /** No cascade: see `withCascade`. */
-  delete(id: number): number;
-  count(query?: LinksQuery): number;
+  delete(id: A): A;
+  count(query?: LinksQuery<A>): number;
   /** `CONTINUE`, or `BREAK` when the handler returned `BREAK`. */
-  each(handler: (link: Link) => number, query?: LinksQuery): number;
+  each(handler: (link: Link<A>) => number, query?: LinksQuery<A>): number;
   /** Create the link at that free address (optional). */
-  createAt?(id: number): number;
+  createAt?(id: A): A;
 }
 
-/** A write and its result: `before` is `null` for a create, `after` for a delete. */
-export interface Change {
-  readonly before: Link | null;
-  readonly after: Link | null;
+export interface NamedLinksStorage extends LinksStorage<LinkAddress> {
+  namedAddresses: true;
+  createAt<A extends LinkAddress>(id: A): A;
+}
+
+/** A write and its result: `before` is null for a create, `after` for a delete. */
+export interface Change<A extends LinkAddress = number> {
+  readonly before: Link<A> | null;
+  readonly after: Link<A> | null;
 }
 
 export type LinksErrorCode =
@@ -87,42 +97,59 @@ export class LinksError extends Error {
   code: LinksErrorCode;
 }
 
-export function notFound(id: number): LinksError;
-export function normalizeQuery(query?: LinksQuery): {
-  id: number;
-  from_id: number;
-  to_id: number;
+export function notFound(id: LinkAddress): LinksError;
+export function normalizeQuery<A extends LinkAddress = number>(
+  query?: LinksQuery<A>
+): {
+  id: A | 0 | typeof ANY;
+  from_id: A | 0 | typeof ANY;
+  to_id: A | 0 | typeof ANY;
 };
-export function matches(
-  link: Link,
-  query: { id: number; from_id: number; to_id: number }
+export function matches<A extends LinkAddress>(
+  link: Link<A>,
+  query: ReturnType<typeof normalizeQuery<A>>
 ): boolean;
-export function linkOf(id: number, source: number, target: number): Link;
-export function isAddress(id: unknown): id is number;
-export function checkParts(source: number, target: number): void;
+export function linkOf<A extends LinkAddress>(
+  id: A,
+  source: A | 0,
+  target: A | 0
+): Link<A>;
+export function isAddress(id: unknown): id is LinkAddress;
+export function pairAddress(source: LinkAddress, target: LinkAddress): string;
+export function checkParts(source: LinkAddress, target: LinkAddress): void;
 /** Every link that matches `query`, by address. */
-export function allLinks(links: LinksStorage, query?: LinksQuery): Link[];
-export function getLink(links: LinksStorage, id: number): Link | null;
-export function exists(links: LinksStorage, id: number): boolean;
+export function allLinks<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  query?: LinksQuery<A>
+): Link<A>[];
+export function getLink<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  id: A
+): Link<A> | null;
+export function exists<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  id: A
+): boolean;
 /** The first link `(source target)` by address. */
-export function search(
-  links: LinksStorage,
-  source: number,
-  target: number
-): Link | null;
+export function search<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  source: A | 0,
+  target: A | 0
+): Link<A> | null;
 /** Make sure the link at `id` exists; whether it created it. */
-export function ensureCreated(links: LinksStorage, id: number): boolean;
+export function ensureCreated<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  id: A
+): boolean;
 /** A decorator: every method `methods` does not replace is forwarded. */
-export function decorate<T extends LinksStorage>(
+export function decorate<T extends LinksStorage<LinkAddress>>(
   inner: T,
-  methods: Partial<LinksStorage> & Record<string, unknown>
+  methods: Partial<T> & Record<string, unknown>
 ): T & { inner: T };
 
 // Storages
 
-export function createMemoryLinks(): LinksStorage & {
-  createAt(id: number): number;
-};
+export function createMemoryLinks(): NamedLinksStorage;
 
 /** The database shape of `node:sqlite`'s `DatabaseSync` and better-sqlite3. */
 export interface SqlDatabase {
@@ -136,51 +163,79 @@ export interface SqlDatabase {
 export function createSqlLinks(
   db: SqlDatabase,
   options?: { table?: string }
-): LinksStorage & { createAt(id: number): number };
+): NamedLinksStorage;
 
+export function fromDoubletsWeb(
+  module: { Link: new (id: number, source: number, target: number) => any },
+  united: any,
+  options: { namedAddresses: true }
+): NamedLinksStorage & { united: any };
 export function fromDoubletsWeb(
   module: { Link: new (id: number, source: number, target: number) => any },
   united: any
 ): LinksStorage & { united: any };
+export function openDoubletsWebLinks(
+  load: (() => Promise<any>) | undefined,
+  options: { namedAddresses: true }
+): Promise<NamedLinksStorage & { united: any }>;
 export function openDoubletsWebLinks(
   load?: () => Promise<any>
 ): Promise<LinksStorage & { united: any }>;
 
 // Decorators
 
-export function observe<T extends LinksStorage>(
-  links: T,
-  listener: (change: Change) => void
-): T;
+export function observe<S extends LinksStorage<LinkAddress>>(
+  links: S,
+  listener: (change: Change<ReturnType<S['delete']>>) => void
+): S;
 /** `id` and every link that uses it, transitively. */
-export function dependentsOf(links: LinksStorage, id: number): Link[];
+export function dependentsOf<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  id: A
+): Link<A>[];
 /** Delete `id` and every link that uses it; the deleted links. */
-export function deleteCascade(links: LinksStorage, id: number): Link[];
-export function withCascade<T extends LinksStorage>(links: T): T;
-export function netChanges(changes: Change[]): Change[];
-export function sameLink(a: Link | null, b: Link | null): boolean;
-export function snapshot(links: LinksStorage): Link[];
+export function deleteCascade<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  id: A
+): Link<A>[];
+export function withCascade<S extends LinksStorage<LinkAddress>>(links: S): S;
+export function netChanges<A extends LinkAddress>(
+  changes: Change<A>[]
+): Change<A>[];
+export function sameLink<A extends LinkAddress>(
+  a: Link<A> | null,
+  b: Link<A> | null
+): boolean;
+export function snapshot<A extends LinkAddress>(
+  links: LinksStorage<A>
+): Link<A>[];
 
 // Names
 
-export interface NamesStore {
-  setName(id: number, name: string): number;
-  getName(id: number): string | null;
-  getByName(name: string): number | null;
-  removeName(id: number): boolean;
-  entries(): [number, string][];
+export interface NamesStore<A extends LinkAddress = number> {
+  setName(id: A, name: string): A;
+  getName(id: A): string | null;
+  getByName(name: string): A | null;
+  removeName(id: A): boolean;
+  entries(): [A, string][];
 }
 export function isName(name: unknown): name is string;
-export function createNames(entries?: Iterable<[number, string]>): NamesStore;
-export interface LinksNames extends NamesStore {
-  withLinks(links: LinksStorage): LinksNames;
-  dependencies(ids: Iterable<number>): Link[];
-  bindings(ids: Iterable<number>): Link[];
+export function createNames<A extends LinkAddress = number>(
+  entries?: Iterable<[A, string]>
+): NamesStore<A>;
+export interface LinksNames<
+  A extends LinkAddress = number,
+> extends NamesStore<A> {
+  withLinks(links: LinksStorage<A>): LinksNames<A>;
+  dependencies(ids: Iterable<A>): Link<A>[];
+  bindings(ids: Iterable<A>): Link<A>[];
   /** `bindings` and `dependencies` from one decoding pass. */
-  namesOf(ids: Iterable<number>): { bindings: Link[]; dependencies: Link[] };
+  namesOf(ids: Iterable<A>): { bindings: Link<A>[]; dependencies: Link<A>[] };
 }
 /** Names encoded as doublets in the same storage, without a sidecar. */
-export function createLinksNames(links: LinksStorage): LinksNames;
+export function createLinksNames<A extends LinkAddress>(
+  links: LinksStorage<A>
+): LinksNames<A>;
 
 // Links Notation
 
@@ -195,85 +250,92 @@ export function decodeBinary(
   bytes: Uint8Array
 ): { document: LinoValue[]; options: any; size: number } | null;
 export function encodeBinary(document: LinoValue[], options?: any): Uint8Array;
-export function linksToLino(
-  links: LinksStorage,
-  options?: { names?: NamesStore }
+export function linksToLino<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  options?: { names?: NamesStore<A> }
 ): string;
-export function linksFromLino(
-  links: LinksStorage,
+export function linksFromLino<A extends LinkAddress>(
+  links: LinksStorage<A>,
   text: string,
-  options?: { names?: NamesStore }
-): number[];
+  options?: { names?: NamesStore<A> }
+): A[];
 export function namesToLino(names: NamesStore): string;
 export function namesFromLino(names: NamesStore, text: string): NamesStore;
 
 // Queries
 
-export interface QueryContext {
-  links: LinksStorage;
+export interface QueryContext<A extends LinkAddress = number> {
+  links: LinksStorage<A>;
   /**
    * The storage under `links` when it is a restricted view: references are
    * checked and failed writes undone there.
    */
-  base?: LinksStorage;
-  names?: NamesStore;
+  base?: LinksStorage<A>;
+  names?: NamesStore<A>;
   /** Create missing references as points `(x: x x)`. */
   autoCreate?: boolean;
 }
 export function patternOf(value: LinoValue): any;
 export function querySides(document: LinoValue[]): [any, any] | null;
 /** Run `fn` as one atomic write; the net changes. */
-export function transact(
-  context: QueryContext,
+export function transact<A extends LinkAddress>(
+  context: QueryContext<A>,
   fn: (
-    links: LinksStorage,
-    recorded: Change[],
-    named: number[],
-    names?: NamesStore
+    links: LinksStorage<A>,
+    recorded: Change<A>[],
+    named: A[],
+    names?: NamesStore<A>
   ) => void
-): Change[];
+): Change<A>[];
 /** Run a substitution query (LiNo text or a parsed document). */
-export function runQuery(
-  context: QueryContext,
+export function runQuery<A extends LinkAddress>(
+  context: QueryContext<A>,
   query: string | LinoValue[]
-): Change[];
-export function rollback(links: LinksStorage, recorded: Change[]): void;
+): Change<A>[];
+export function rollback<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  recorded: Change<A>[]
+): void;
 
 // Types
 
-export interface TypeSystem {
-  root: number;
+export interface TypeSystem<A extends LinkAddress = number> {
+  root: A;
   /** Storage that holds the type hierarchy. */
-  links: LinksStorage;
+  links: LinksStorage<A>;
   /** Whether committed writes can change the ancestry of other links. */
-  affects(changes: Change[], storage: LinksStorage): boolean;
-  typeOf(value: number | Link): number | null;
-  isType(id: number): boolean;
-  parentsOf(type: number): number[];
+  affects(changes: Change<A>[], storage: LinksStorage<A>): boolean;
+  typeOf(value: A | Link<A>): A | null;
+  isType(id: A): boolean;
+  parentsOf(type: A): A[];
   /** Itself first, breadth first. */
-  ancestorsOf(type: number): number[];
+  ancestorsOf(type: A): A[];
   /** Whether `id` is a pair that gives a type one more parent. */
-  isExtension(id: number): boolean;
+  isExtension(id: A): boolean;
   /** Of `type` through sub-types and parents; not reflexive. */
-  isOf(value: number | Link, type: number): boolean;
+  isOf(value: A | Link<A>, type: A): boolean;
   /** `type` itself or of `type`. */
-  isA(value: number | Link, type: number): boolean;
+  isA(value: A | Link<A>, type: A): boolean;
   /** A type `(S: parent S)`, more parents through `Extends`. */
-  define(parent?: number, ...more: number[]): number;
+  define(parent?: A, ...more: A[]): number;
   /** A value `(v: type target)`. */
-  instance(type: number, target?: number | null): number;
+  instance(type: A, target?: A | null): number;
 }
-export function typeSystem(
-  links: LinksStorage,
-  markers: { root: number; extends?: number | null }
-): TypeSystem;
+export function typeSystem<A extends LinkAddress>(
+  links: LinksStorage<A>,
+  markers: { root: A; extends?: A | null }
+): TypeSystem<A>;
+export function typeMarkers(links: NamedLinksStorage): {
+  root: string;
+  extends: string;
+};
 export function typeMarkers(
-  links: LinksStorage,
+  links: LinksStorage<LinkAddress>,
   names: NamesStore
 ): { root: number; extends: number };
 /** The point of `name`, created when missing. */
 export function point(
-  links: LinksStorage,
+  links: LinksStorage<LinkAddress>,
   names: NamesStore,
   name: string
 ): number;
@@ -286,78 +348,83 @@ export interface PermissionMarkers {
   allowReference: number;
   anything: number;
 }
-export interface Policy {
+export interface Policy<A extends LinkAddress = number> {
   markers: PermissionMarkers;
   /** Optional server-local cache; permission views continue to read live rules. */
   watch?(): {
-    canRead(subject: number | null, link: Link): boolean;
+    canRead(subject: number | null, link: Link<A>): boolean;
     refresh(
-      changes: Change[],
-      storage: LinksStorage
+      changes: Change<A>[],
+      storage: LinksStorage<A>
     ): (subject: number | null) => boolean;
     forget(subject: number | null): boolean;
   };
-  canRead(subject: number | null, link: Link): boolean;
-  canWrite(subject: number | null, link: Link): boolean;
+  canRead(subject: number | null, link: Link<A>): boolean;
+  canWrite(subject: number | null, link: Link<A>): boolean;
   /**
    * Whether the subject may refer to the link without reading it. Without it
    * a view answers an unreadable address as a missing one.
    */
-  canReference?(subject: number | null, link: Link): boolean;
+  canReference?(subject: number | null, link: Link<A>): boolean;
   canCreate(subject: number | null): boolean;
 }
 export function forbidden(what: string): LinksError;
-export function createPolicy(options: {
-  rules: LinksStorage;
+export function createPolicy<A extends LinkAddress>(options: {
+  rules: LinksStorage<A>;
   markers: PermissionMarkers;
-  types: TypeSystem;
-}): Policy;
+  types: TypeSystem<A>;
+}): Policy<A>;
 /**
  * The storage as `subject` sees it. A link created through the view is the
  * subject's own while its source is 0; `forget(id)` drops that claim when
  * the link is gone. A reference the subject may not make (`canReference`)
  * throws `not-found`, the same as a missing address.
  */
-export function withPermissions<T extends LinksStorage>(
+export function withPermissions<T extends LinksStorage<LinkAddress>>(
   links: T,
-  policy: Policy,
+  policy: Policy<ReturnType<T['delete']>>,
   subject: number | null | (() => number | null)
-): T & { forget(id: number): void; canReference(id: number): boolean };
+): T & {
+  forget(id: ReturnType<T['delete']>): void;
+  canReference(id: ReturnType<T['delete']>): boolean;
+};
 export function permissionMarkers(
-  links: LinksStorage,
+  links: LinksStorage<LinkAddress>,
   names: NamesStore
 ): PermissionMarkers;
 /** Write a rule; the address of the rule pair. */
-export function allow(
-  rules: LinksStorage,
+export function allow<A extends LinkAddress>(
+  rules: LinksStorage<A>,
   markers: PermissionMarkers,
   access: 'read' | 'write' | 'reference',
   subject: number,
-  object: number
+  object: A
 ): number;
 
 // Persistence
 
-export interface PersistenceAdapter {
-  load():
-    | Iterable<[number, number, number]>
-    | Promise<Iterable<[number, number, number]>>;
-  put(id: number, source: number, target: number): unknown;
-  remove(id: number): unknown;
+export interface PersistenceAdapter<A extends LinkAddress = number> {
+  load(): Iterable<[A, A | 0, A | 0]> | Promise<Iterable<[A, A | 0, A | 0]>>;
+  put(id: A, source: A | 0, target: A | 0): unknown;
+  remove(id: A): unknown;
   flush?(): Promise<void>;
   close?(): unknown;
 }
 /** A cache adapter with a LiNo sync checkpoint sidecar. */
-export interface SyncPersistenceAdapter extends PersistenceAdapter {
+export interface SyncPersistenceAdapter<
+  A extends LinkAddress = number,
+> extends PersistenceAdapter<A> {
   loadState(): string | null | undefined | Promise<string | null | undefined>;
   saveState(text: string): unknown;
 }
-export function persistLinks<T extends LinksStorage>(
+export function persistLinks<T extends LinksStorage<LinkAddress>>(
   links: T,
-  adapter: PersistenceAdapter
+  adapter: PersistenceAdapter<ReturnType<T['delete']>>
 ): Promise<T & { flush(): Promise<void> }>;
 export function triplesFromLino(text: string): [number, number, number][];
-export function triplesOf(links: LinksStorage): [number, number, number][];
+export function triplesOf<A extends LinkAddress>(
+  links: LinksStorage<A>
+): [A, A | 0, A | 0][];
 export function localStorageAdapter(
   storage: {
     readonly length: number;
@@ -367,7 +434,7 @@ export function localStorageAdapter(
     removeItem(key: string): void;
   },
   prefix?: string
-): SyncPersistenceAdapter;
+): SyncPersistenceAdapter<LinkAddress>;
 /** The part of `IDBFactory` the adapter uses. */
 export interface IndexedDbFactory {
   open(name: string, version?: number): any;
@@ -375,11 +442,14 @@ export interface IndexedDbFactory {
 export function indexedDbAdapter(
   indexedDB: IndexedDbFactory,
   name: string
-): SyncPersistenceAdapter & { flush(): Promise<void>; close(): void };
+): SyncPersistenceAdapter<LinkAddress> & {
+  flush(): Promise<void>;
+  close(): void;
+};
 export function linoTextAdapter(io: {
   read: () => string | Promise<string>;
   write: (text: string) => void;
-}): SyncPersistenceAdapter;
+}): SyncPersistenceAdapter<LinkAddress>;
 
 // Framing (`clink --serve`)
 
@@ -393,40 +463,41 @@ export function createMessageReader(handlers: {
 
 // Server
 
-export interface LinksSession {
+export interface LinksSession<A extends LinkAddress = number> {
   readonly subject: number | null;
   handle(document: LinoValue[]): LinoValue[];
   /** The text protocol. */
   request(text: string): string;
   /** The binary protocol: a packet of the same options. */
   requestBinary(bytes: Uint8Array): Uint8Array;
-  deliver(changes: Change[]): void;
+  deliver(changes: Change<A>[]): void;
   close(): void;
 }
-export interface LinksServer {
-  links: LinksStorage;
-  names: NamesStore;
-  policy: Policy | null;
+export interface LinksServer<A extends LinkAddress = number> {
+  links: LinksStorage<A>;
+  names: NamesStore<A>;
+  policy: Policy<A> | null;
   /** The triplets of `links`, when the server is in triplet mode. */
   triplets?: TripletsView;
   session(options?: {
     subject?: number | null;
     onPush?: (document: LinoValue[]) => void;
-  }): LinksSession;
-  readonly sessions: LinksSession[];
+  }): LinksSession<A>;
+  readonly sessions: LinksSession<A>[];
 }
-export function createLinksServer(options: {
-  links: LinksStorage;
-  names?: NamesStore;
-  policy?: Policy | null;
+export function createLinksServer<A extends LinkAddress>(options: {
+  links: LinksStorage<A>;
+  names?: NamesStore<A>;
+  policy?: Policy<A> | null;
   authenticate?: ((token: string) => number | null) | null;
   autoCreate?: boolean;
   /** Speak triplets: link-cli's `docs/protocol/triplets.txt`. */
   triplets?: boolean;
-}): LinksServer;
-export function changeToLino(
-  change: Change,
-  ref?: (id: number) => string
+  namedAddresses?: boolean;
+}): LinksServer<A>;
+export function changeToLino<A extends LinkAddress>(
+  change: Change<A>,
+  ref?: (id: A | 0) => string
 ): LinoValue;
 
 // Synced client
@@ -436,19 +507,23 @@ export interface Transport {
   onPush?(listener: (text: string) => void): () => void;
   close?(): unknown;
 }
-export interface SyncedChange extends Change {
+export interface SyncedChange<
+  A extends LinkAddress = number,
+> extends Change<A> {
   readonly origin: 'local' | 'remote' | 'rollback' | 'remap';
 }
-export interface PendingWrite {
-  kind: 'create' | 'update' | 'delete';
-  id: number;
-  source: number;
-  target: number;
-  changes: Change[];
+export interface PendingWrite<A extends LinkAddress = number> {
+  kind: 'create' | 'create-at' | 'update' | 'delete';
+  id: A;
+  source: A | 0;
+  target: A | 0;
+  changes: Change<A>[];
 }
-export interface SyncedLinks extends LinksStorage {
-  readonly cache: LinksStorage;
-  readonly names: LinksNames;
+export interface SyncedLinks<
+  A extends LinkAddress = number,
+> extends LinksStorage<A> {
+  readonly cache: LinksStorage<A>;
+  readonly names: LinksNames<A>;
   connect(transport: Transport): Promise<void>;
   disconnect(): void;
   readonly connected: boolean;
@@ -456,39 +531,53 @@ export interface SyncedLinks extends LinksStorage {
   readonly pending: number;
   flush(): Promise<void>;
   /** The real address of a temporary one. */
-  resolve(id: number): number;
-  isTemporary(id: number): boolean;
-  load(restriction?: (number | null)[]): Promise<Link[]>;
+  resolve(id: A): A;
+  isTemporary(id: A): boolean;
+  load(restriction?: QueryPart<A>[]): Promise<Link<A>[]>;
   subscribe(
-    restriction?: (number | null)[]
-  ): Promise<{ id: number; links: Link[] }>;
+    restriction?: QueryPart<A>[]
+  ): Promise<{ id: number; links: Link<A>[] }>;
   unsubscribe(id: number): Promise<void>;
   /** A substitution query on the server; its changes enter the cache. */
-  query(text: string): Promise<Change[]>;
-  onChange(listener: (change: SyncedChange) => void): () => boolean;
+  query(text: string): Promise<Change<A>[]>;
+  onChange(listener: (change: SyncedChange<A>) => void): () => boolean;
   onError(
-    listener: (error: Error, write: PendingWrite | null) => void
+    listener: (error: Error, write: PendingWrite<A> | null) => void
   ): () => boolean;
   onRemap(listener: (temp: number, id: number) => void): () => boolean;
 }
-export function createSyncedLinks(options?: {
+export type NamedSyncedLinks = Omit<SyncedLinks<LinkAddress>, 'createAt'> & {
+  namedAddresses: true;
+  createAt<T extends string>(id: T): T;
+};
+interface SyncedLinksOptions {
   transport?: Transport | null;
-  cache?: LinksStorage;
-}): SyncedLinks;
+  cache?: LinksStorage<LinkAddress>;
+}
+export function createSyncedLinks(
+  options: SyncedLinksOptions & { namedAddresses: true }
+): NamedSyncedLinks;
+export function createSyncedLinks(options?: SyncedLinksOptions): SyncedLinks;
 /** Restore durable offline writes before connecting; await flush before reload. */
-export function openSyncedLinks(options: {
-  adapter: SyncPersistenceAdapter;
-  transport?: Transport | null;
-  cache?: LinksStorage;
-}): Promise<SyncedLinks>;
-export function connectInProcess(
-  server: LinksServer,
+export function openSyncedLinks(
+  options: SyncedLinksOptions & {
+    adapter: SyncPersistenceAdapter<LinkAddress>;
+    namedAddresses: true;
+  }
+): Promise<NamedSyncedLinks>;
+export function openSyncedLinks(
+  options: SyncedLinksOptions & {
+    adapter: SyncPersistenceAdapter<LinkAddress>;
+  }
+): Promise<SyncedLinks>;
+export function connectInProcess<A extends LinkAddress>(
+  server: LinksServer<A>,
   options?: { subject?: number | null }
-): Transport & { session: LinksSession };
-export function changesFromLino(
+): Transport & { session: LinksSession<A> };
+export function changesFromLino<A extends LinkAddress = LinkAddress>(
   document: LinoValue[],
-  ref?: (text: string) => number
-): Change[];
+  ref?: (text: string) => A | 0
+): Change<A>[];
 
 // Triplets
 
@@ -535,8 +624,12 @@ export interface TripletsView
   /** What the doublet at `address` is in the encoding. */
   roleOf(address: number): { kind: string; triplet?: Triplet } | null;
 }
+export function tripletMarkers(links: NamedLinksStorage): {
+  pair: string;
+  nothing: string;
+};
 export function tripletMarkers(
-  links: LinksStorage,
+  links: LinksStorage<LinkAddress>,
   names: NamesStore
 ): TripletMarkers;
 export function matchesTriplet(triplet: Triplet, query?: TripletQuery): boolean;
@@ -546,7 +639,7 @@ export function cascadeOf(
   first: Triplet
 ): Triplet[];
 export function withTriplets(
-  links: LinksStorage,
+  links: LinksStorage<LinkAddress>,
   options?: { names?: NamesStore; markers?: TripletMarkers }
 ): TripletsView;
 export function withTripletPermissions(

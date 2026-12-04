@@ -15,6 +15,7 @@
  * of type `Extends`: what may change them may change the hierarchy.
  */
 
+import { installMarkers } from './bootstrap.js';
 import { CONTINUE, NULL } from './constants.js';
 import { getLink, LinksError, search } from './links.js';
 
@@ -30,7 +31,7 @@ import { getLink, LinksError, search } from './links.js';
  */
 export function typeSystem(links, { root, extends: extendsMarker = null }) {
   const linkOf = (value) =>
-    typeof value === 'number' ? getLink(links, value) : value;
+    typeof value === 'object' ? value : getLink(links, value);
 
   /** The type of a link: its source; `null` for a missing link. */
   const typeOf = (value) => {
@@ -176,18 +177,14 @@ export function typeSystem(links, { root, extends: extendsMarker = null }) {
   };
 }
 
-/**
- * The points a type system needs, by name: `Type` and `Extends`, created as
- * points when missing.
- * @param {any} links
- * @param {any} names  a names store
- * @returns {{ root: number, extends: number }}
- */
+/** Install the type roles of the LiNo bootstrap. */
 export function typeMarkers(links, names) {
-  return {
-    root: point(links, names, 'Type'),
-    extends: point(links, names, 'Extends'),
-  };
+  return installMarkers(
+    links,
+    names,
+    { root: 'type.root', extends: 'type.extends' },
+    !names
+  );
 }
 
 /** The point of `name`, created when missing. */

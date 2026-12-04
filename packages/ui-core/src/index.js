@@ -26,7 +26,7 @@ export {
   DEFAULT_MAX_INPUT_SIZE,
 } from './parse.js';
 export { format, formatLinks, elementLink } from './format.js';
-export { parseNested } from './links.js';
+export { linkKey, parseNested } from './links.js';
 export { walk } from './walk.js';
 export { projectLink, projectLinks } from './project.js';
 export { loadVocabulary, defaultVocabulary } from './vocabulary.js';
@@ -37,3 +37,12 @@ export { valueMatches } from './check.js';
  * references (docs/spec/values.md), canonical LiNo and CSS output.
  */
 export * as values from './values/index.js';
+
+export {
+  closesDocumentCycle,
+  documentConstraint,
+  encodingKinds,
+  encodingParts,
+  ontologyDefinition,
+  valueKindNames,
+} from './ontology.js';

@@ -6,6 +6,7 @@
  */
 
 import { diagnostic } from '../diagnostics.js';
+import { valueKindNames } from '../ontology.js';
 import { valueLink } from '../links.js';
 import { defaultVocabulary } from '../vocabulary.js';
 import { parseColor } from './color.js';
@@ -75,6 +76,14 @@ function typeAction([name, ...args], vocabulary) {
   };
 }
 
+function typeAtom(raw, type, vocabulary) {
+  const declared =
+    vocabulary.valueKinds?.has(type) ?? valueKindNames.includes(type);
+  return declared && Object.hasOwn(ATOMS, type)
+    ? ATOMS[type](raw)
+    : ATOMS.string(raw);
+}
+
 /**
  * Type `raw` as `type`; `null` when it does not match.
  * @param {RawValue} raw
@@ -101,7 +110,7 @@ function typeAs(raw, type, vocabulary) {
       : null;
   }
   if (typeof raw === 'string') {
-    return Object.hasOwn(ATOMS, type) ? ATOMS[type](raw) : ATOMS.string(raw);
+    return typeAtom(raw, type, vocabulary);
   }
   if (type === 'color') {
     return parseColor(raw);
