@@ -195,7 +195,7 @@ function mapper(roots, positions, structural) {
       for (let i = 1; i < values.length; i++) {
         const chainId = locate(
           structural
-            ? structureId('step', id, values[i - 1], values[i])
+            ? structureId('step', id, i, values[i - 1], values[i])
             : freshId(used, `${id}/${i}`),
           node.values[i]
         );

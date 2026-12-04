@@ -310,6 +310,14 @@ test('ontology mode shares structural terms across named cyclic definitions', ()
   );
 });
 
+test('ontology mode represents repeated steps of an ordered link', () => {
+  const { network } = convert('sequence: a b a b', { identity: 'structural' });
+  const steps = [...network.links.values()].filter(
+    (link) => link.source === 'a' && link.target === 'b'
+  );
+  assert.equal(steps.length, 2);
+});
+
 function networkInputRecords(network) {
   return ends(network).sort((a, b) => a.id.localeCompare(b.id));
 }

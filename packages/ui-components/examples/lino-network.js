@@ -16,7 +16,7 @@ const samples = new Map(
     `../../../docs/case-studies/issue-1/samples/${name}.lino`,
   ])
 );
-samples.set('ontology.lino', '/packages/ui-core/src/ontology-bootstrap.lino');
+samples.set('ontology.lino', '../../ui-core/src/ontology-bootstrap.lino');
 document.getElementById('sample').addEventListener('change', (event) => {
   document.getElementById('selection').textContent =
     'Select a point to locate its source.';
