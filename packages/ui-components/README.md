@@ -1285,14 +1285,6 @@ warn and keep the first definition. Ordinary undefined words are labelled
 points; undefined numeric IDs warn. This distinction keeps ordinary prose
 valid because LiNo has no separate syntax for an unresolved reference.
 
-For ontology graphs, use `linoToNetwork(text, { identity: 'structural' })`,
-`<lino-network identity="structural">`, or `--identity structural` on the CLI.
-Named links retain their IDs and can also be vertices. Equal anonymous links
-share a vertex using ui-core's structural equality, including when both are
-referenced by other links. Cyclic references, self-links and free ends are
-represented directly. The ontology bootstrap is available in the sample
-picker on the network example.
-
 `networkToLino(result)` (also accepting `result.links` or a built network)
 uses the retained LiNo structure and writes nested text with ui-core. IDs,
 references, empty links and quoted values survive a conversion round trip.
@@ -1327,9 +1319,9 @@ npx lino-network input.lino --layout force --out network.svg
 The CLI supports all six network layouts, defaults to circle, and writes
 SVG to stdout if `--out` is absent. Input is bounded to 1 MiB; force is
 bounded to 300 ticks. Warnings go to stderr; errors exit unsuccessfully.
-Run the static server and open
-[`examples/lino-network.html`](examples/lino-network.html) for document,
-token and other case-study samples, source selection, and error diagnostics.
+Run the static server and open [`examples/lino-network.html`](examples/lino-network.html)
+for document, token and other case-study samples, source selection, and error diagnostics.
+See [structural identity in the ontology viewer](../../docs/spec/named-document-links.md#ontology-viewer).
 
 ## Code and LiNo source editor
 

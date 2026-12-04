@@ -35,3 +35,13 @@ document containment and value sequences. The graph can still contain
 self-typed links, cyclic types and ordinary document references such as an
 action that targets its own element. The legacy numeric document encoding
 and its root handles are also accepted by the adapters.
+
+## Ontology viewer
+
+For ontology graphs, use `linoToNetwork(text, { identity: 'structural' })`,
+`<lino-network identity="structural">`, or `--identity structural` on the CLI.
+Named links retain their IDs and can also be vertices. Equal anonymous links
+share a vertex using ui-core's structural equality, including when both are
+referenced by other links. Cyclic references, self-links and free ends are
+represented directly. Select **Ontology bootstrap** in the sample picker to
+see those links in the [network example](../../packages/ui-components/examples/lino-network.html).
