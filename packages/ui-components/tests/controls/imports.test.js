@@ -8,7 +8,7 @@ test('each public control import exposes its catalog renderer', async () => {
     const entry = await import(
       `@link-foundation/ui-components/controls/${kind}`
     );
-    const name = kind.replaceAll('-', '_').toUpperCase() + '_KIND';
+    const name = `${kind.replaceAll('-', '_').toUpperCase()}_KIND`;
     assert.equal(entry[name], spec, kind);
   }
 });
