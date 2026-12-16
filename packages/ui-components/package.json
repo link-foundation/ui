@@ -80,6 +80,10 @@
       "types": "./src/data/index.d.ts",
       "default": "./src/data/index.js"
     },
+    "./data/virtual-range": {
+      "types": "./src/data/virtual-range.d.ts",
+      "default": "./src/data/virtual-range.js"
+    },
     "./data.css": "./src/data/data.css",
     "./editor": {
       "types": "./src/editor/index.d.ts",

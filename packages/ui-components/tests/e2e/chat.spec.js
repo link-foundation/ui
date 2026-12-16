@@ -282,3 +282,86 @@ test('snapshot updates, trusted renderer and composer slots respect capabilities
   await expect(page.getByText('Attachment slot')).toBeVisible();
   await page.evaluate(() => window.chatSlotTest.mounted.handle.destroy());
 });
+
+test('delivery slot distinguishes retries and unconfirmed receipts per message', async ({
+  page,
+}) => {
+  await open(page);
+  const result = await page.evaluate(async () => {
+    const { mountDocument } = await import('@link-foundation/ui-dom');
+    const { chatVocabulary } = await import('../src/chat/index.js');
+    const data = [
+      { status: 'stored', text: 'Offline draft' },
+      { status: 'waiting', text: 'First request', seconds: 4 },
+      { status: 'waiting', text: 'Second request', seconds: 9 },
+      { status: 'unknown', text: 'Last request', receipt: 'R42' },
+      { status: 'failed', text: 'Failed request' },
+      { outgoing: false, text: 'Incoming' },
+    ].map((fields, i) => ({
+      kind: 'message',
+      id: `m${i}`,
+      outgoing: true,
+      ...fields,
+    }));
+    const labels = {
+      stored: 'Saved on this device',
+      unknown: 'Delivery unconfirmed',
+      failed: 'Failed',
+    };
+    const calls = [];
+    function delivery(message, { document, status }) {
+      calls.push([data.includes(message), status]);
+      const indicator = document.createElement('span');
+      indicator.className = 'ui-chat-delivery';
+      indicator.setAttribute('role', 'img');
+      indicator.textContent =
+        status === 'waiting'
+          ? `Retry in ${message.seconds} seconds`
+          : labels[status];
+      indicator.setAttribute(
+        'aria-label',
+        indicator.textContent + (message.receipt ? ` ${message.receipt}` : '')
+      );
+      return indicator;
+    }
+    function render(slots) {
+      const root = document.createElement('section');
+      document.body.append(root);
+      mountDocument(
+        root,
+        `${data
+          .map((m) => `${m.id}-bubble: message-bubble\n  record ${m.id}`)
+          .join('\n')}\n`,
+        {
+          parseOptions: { vocabulary: chatVocabulary() },
+          chat: { data, labels, slots },
+        }
+      );
+      return [...root.querySelectorAll('.ui-chat-delivery')].map((el) => [
+        el.textContent,
+        el.getAttribute('aria-label'),
+      ]);
+    }
+    return { fallback: render(), custom: render({ delivery }), calls };
+  });
+  expect(result.fallback).toEqual([
+    ['stored', 'Saved on this device'],
+    ['waiting', 'waiting'],
+    ['waiting', 'waiting'],
+    ['unknown', 'Delivery unconfirmed'],
+    ['!', 'Failed'],
+  ]);
+  expect(result.calls).toEqual(
+    ['stored', 'waiting', 'waiting', 'unknown', 'failed'].map((status) => [
+      true,
+      status,
+    ])
+  );
+  expect(result.custom).toEqual([
+    ['Saved on this device', 'Saved on this device'],
+    ['Retry in 4 seconds', 'Retry in 4 seconds'],
+    ['Retry in 9 seconds', 'Retry in 9 seconds'],
+    ['Delivery unconfirmed', 'Delivery unconfirmed R42'],
+    ['Failed', 'Failed'],
+  ]);
+});

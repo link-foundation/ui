@@ -40,7 +40,9 @@ function isUnavailable(element) {
       return true;
     }
   }
-  return false;
+  // Ask the browser about layout and inherited visibility. DOM emulators
+  // without layout retain the attribute checks above.
+  return element.checkVisibility?.({ checkVisibilityCSS: true }) === false;
 }
 
 /**

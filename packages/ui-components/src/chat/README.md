@@ -69,6 +69,11 @@ chatVocabulary() }, chat: options })`. `options` contains:
   day groups, actions, delivery states, composer, paging and status strings).
 - `slots.message(message, {document})`: optional trusted renderer returning a
   Node or string (Markdown/diagrams belong to host renderers).
+- `slots.delivery(message, {document, status})` replaces the outgoing delivery
+  indicator with a trusted Node or plain text. The status defaults to `pending`.
+  Use the message to supply retry timing or receipt details and give icons
+  an accessible name. The host owns transport and retry decisions. Without
+  this slot, bubbles keep their built-in symbols and accessible labels.
 - `slots.before`, `slots.attachments`, `slots.after`: optional composer content,
   returning Nodes. Hosts enforce attachment counts and send attachment data in
   their adapter; `max-attachments` is published on the slot container and zero
