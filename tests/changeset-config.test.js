@@ -236,13 +236,24 @@ describe('Changesets release formatter', () => {
                 `${file} took ${elapsedMs} of ${budgetMs} ms\nParent events: ${JSON.stringify(events)}\n${trace()}\n${stderr}`
               );
             }
+            return trace();
           } catch (error) {
             assert.fail(
               `${error}\nParent events: ${JSON.stringify(events)}\n${trace()}\n${error.stdout}\n${error.stderr}`
             );
           }
         };
-        await run('node_modules/@changesets/cli/bin.js', ['version']);
+        const versionTrace = await run('node_modules/@changesets/cli/bin.js', [
+          'version',
+        ]);
+        // Check the nested npx invocation before the separate Prettier check.
+        // Root-only profiling deliberately disables child preloads.
+        if (!env.CHANGESET_FIXTURE_ROOT_ONLY) {
+          const cli = join(cwd, 'node_modules/prettier/bin/prettier.cjs');
+          expect(versionTrace).toContain(
+            `preload: {"entry":${JSON.stringify(cli)}`
+          );
+        }
         const versionParts = pkg.version.split('.').map(Number);
         versionParts[2] += 1;
         expect(
