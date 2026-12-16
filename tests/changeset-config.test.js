@@ -56,11 +56,9 @@ function createPrettierBins(dependencies) {
     '#!/bin/sh\nexec node "$(dirname "$0")/../prettier/bin/prettier.cjs" "$@"\n',
     { mode: 0o755 }
   );
-  writeFileSync(
-    join(bin, 'prettier.cmd'),
-    // A quoted command from npm exec can make cmd expand %~dp0 to the cwd.
-    `@echo off\r\nnode "${join(dependencies, 'prettier', 'bin', 'prettier.cjs')}" %*\r\n`
-  );
+  // npx can run the Windows shim outside .bin, so anchor it to the fixture.
+  const cli = join(dependencies, 'prettier/bin/prettier.cjs');
+  writeFileSync(join(bin, 'prettier.cmd'), `@echo off\r\nnode "${cli}" %*\r\n`);
 }
 
 function cleanupLinkedFixture(cwd, links, failure) {
