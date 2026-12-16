@@ -56,9 +56,12 @@ function createPrettierBins(dependencies) {
     '#!/bin/sh\nexec node "$(dirname "$0")/../prettier/bin/prettier.cjs" "$@"\n',
     { mode: 0o755 }
   );
+  // Under Windows npm exec, %~dp0 can resolve to the temporary working
+  // directory. Use the fixture's known formatter path instead.
+  const formatter = join(dependencies, 'prettier', 'bin', 'prettier.cjs');
   writeFileSync(
     join(bin, 'prettier.cmd'),
-    '@echo off\r\nnode "%~dp0..\\prettier\\bin\\prettier.cjs" %*\r\n'
+    `@echo off\r\nnode "${formatter}" %*\r\n`
   );
 }
 
