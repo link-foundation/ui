@@ -58,7 +58,7 @@ function createPrettierBins(dependencies) {
   );
   writeFileSync(
     join(bin, 'prettier.cmd'),
-    '@echo off\r\nnode "%~dp0..\\prettier\\bin\\prettier.cjs" %*\r\n'
+    '@echo off\r\nnode "%FIXTURE_PRETTIER%" %*\r\n'
   );
 }
 
@@ -129,7 +129,11 @@ function prepareReleaseFixture() {
     symlinkSync(resolve('node_modules', relative), link, 'junction');
   }
   createPrettierBins(dependencies);
-  const env = { ...process.env };
+  // Under npx on Windows, %~dp0 can resolve to the fixture root.
+  const env = {
+    ...process.env,
+    FIXTURE_PRETTIER: join(dependencies, 'prettier/bin/prettier.cjs'),
+  };
   const pathKey = Object.keys(env).find((key) => key.toUpperCase() === 'PATH');
   assert.ok(pathKey, 'The release fixture needs Node and npm on PATH');
   env[pathKey] = env[pathKey]
