@@ -87,6 +87,9 @@ function reactions(node, message, chat, records, document) {
 function delivery(message, document, options) {
   const content = [];
   const status = deliveryStatus(message);
+  if (status && options.slots?.delivery) {
+    return [options.slots.delivery(message, { document, status })];
+  }
   const ticks = {
     pending: '◷',
     sending: '◷',
