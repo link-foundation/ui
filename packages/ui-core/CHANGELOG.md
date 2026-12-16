@@ -1,5 +1,11 @@
 # @link-foundation/ui-core
 
+## 0.2.2
+
+### Patch Changes
+
+- 75ec4e0: Fix the repository link checker so duplicate transient report entries do not keep the check red after every distinct URL recovers.
+
 ## 0.2.1
 
 ### Patch Changes

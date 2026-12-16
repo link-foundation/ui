@@ -377,19 +377,23 @@ describe('re-check step end to end', () => {
   );
 
   itUnless(sandboxed)(
-    'releases the gate when a cached 503 recovers with a fresh success',
+    'releases the gate when duplicate cached 503 entries recover with one fresh success',
     async () => {
+      let requests = 0;
       const server = createServer((request, response) => {
+        requests += 1;
         response.writeHead(200);
         response.end();
       });
       await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
       const { port } = server.address();
+      const url = `http://127.0.0.1:${port}/slow`;
 
       const dir = mkdtempSync(path.join(tmpdir(), 'recheck-'));
       try {
         const reportPath = writeReport(dir, [
-          `- [503] <http://127.0.0.1:${port}/slow> | Error (cached)`,
+          `- [503] <${url}> | Error (cached)`,
+          `- [503] <${url}> | Error (cached)`,
         ]);
         const recoveredPath = path.join(dir, 'recovered.txt');
         const outputPath = path.join(dir, 'github-output.txt');
@@ -403,6 +407,8 @@ describe('re-check step end to end', () => {
         });
 
         expect(code).toBe(0);
+        expect(requests).toBe(1);
+        expect(readFileSync(recoveredPath, 'utf8')).toBe(`${url}\n`);
         expect(readFileSync(outputPath, 'utf8')).toContain(
           'all_recovered=true'
         );
