@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <title>Modal focus</title>
+  <style>
+    body {
+      padding: 12px;
+      width: 260px;
+    }
+    section {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid gray;
+    }
+    button:focus {
+      outline: 3px solid blue;
+    }
+  </style>
+  <body>
+    <button id="outside">Outside</button>
+    <section id="dialog">
+      <button style="display: none">Hidden</button>
+      <button id="first">First</button>
+      <button style="visibility: hidden">Invisible</button>
+      <button id="last">Last</button>
+      <div style="display: none"><button>Nested</button></div>
+    </section>
+    <script type="module">
+      import { trapFocus } from '../../src/a11y/focus.js';
+      document.querySelector('#outside').focus();
+      trapFocus(document.querySelector('#dialog'));
+    </script>
+  </body>
+</html>
