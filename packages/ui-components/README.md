@@ -862,11 +862,8 @@ back, and the parenthesized form reads the same.
 
 ## Basic controls
 
-`./controls` adds the basic controls to ui-dom. Each kind renders native
-elements in light DOM (a `<button>`, an `<input>`, ...) with Open UI part
-names in `data-part`, follows its
-[APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/) and, when it has
-state, runs its machine (`src/controls/machines/<kind>.lino`).
+`./controls` renders native elements in light DOM with Open UI `data-part` names.
+Each follows its [APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/) and runs its state machine when present (`src/controls/machines/<kind>.lino`).
 
 ```js
 import { mountControls } from '@link-foundation/ui-components/controls';
@@ -886,23 +883,14 @@ mounted.store.get('volume'); // the committed values live in the store
 <link rel="stylesheet" href="@link-foundation/ui-components/controls.css" />
 ```
 
-Import a single renderer from `@link-foundation/ui-components/controls/<kind>`
-to leave the rest of the catalog out of the bundle. Each entry exports the
-uppercase kind name with hyphens replaced by underscores and a `_KIND`
-suffix (for example, `TEXT_FIELD_KIND`). Registration is explicit.
+Import one renderer with
+`import { PROGRESS_KIND } from '@link-foundation/ui-components/controls/progress'`.
+Each `/controls/<kind>` exports its uppercase name with underscores and a
+`_KIND` suffix. Pass it to ui-dom’s `defineKind` to register it.
 
-```js
-import { defineKind } from '@link-foundation/ui-dom';
-import { PROGRESS_KIND } from '@link-foundation/ui-components/controls/progress';
-
-defineKind('progress', PROGRESS_KIND);
-```
-
-`mountControls(container, text, options)` is `mountBehavior` with the
-control kinds: every value a control commits is written to the store with
-one `setProp` (one transaction per user change), then the element's
-`(on change ...)` handlers run. `registerControls()` registers the kinds
-with ui-dom for `mountDocument`; parse with
+`mountControls` wraps `mountBehavior` and commits each change with one
+`setProp` before `(on change ...)` runs. `registerControls()` registers all
+kinds for `mountDocument`. Parse with
 `{ vocabulary: controlsVocabulary() }` to check their properties.
 
 | Kind           | Element and role                                                           | Keyboard                                                                                          |
