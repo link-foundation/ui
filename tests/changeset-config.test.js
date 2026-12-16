@@ -56,12 +56,8 @@ function createPrettierBins(dependencies) {
     '#!/bin/sh\nexec node "$(dirname "$0")/../prettier/bin/prettier.cjs" "$@"\n',
     { mode: 0o755 }
   );
-  // cmd can resolve %~dp0 against the working directory when npm runs
-  // the shim by name. Quote the fixture's absolute path and escape batch %.
-  const cli = join(dependencies, 'prettier/bin/prettier.cjs').replaceAll(
-    '%',
-    '%%'
-  );
+  // npx can run the Windows shim outside .bin, so anchor it to the fixture.
+  const cli = join(dependencies, 'prettier/bin/prettier.cjs');
   writeFileSync(join(bin, 'prettier.cmd'), `@echo off\r\nnode "${cli}" %*\r\n`);
 }
 
