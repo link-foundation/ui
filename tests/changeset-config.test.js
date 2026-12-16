@@ -58,7 +58,8 @@ function createPrettierBins(dependencies) {
   );
   writeFileSync(
     join(bin, 'prettier.cmd'),
-    '@echo off\r\nnode "%~dp0..\\prettier\\bin\\prettier.cjs" %*\r\n'
+    // A quoted command from npm exec can make cmd expand %~dp0 to the cwd.
+    `@echo off\r\nnode "${join(dependencies, 'prettier', 'bin', 'prettier.cjs')}" %*\r\n`
   );
 }
 
