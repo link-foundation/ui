@@ -127,6 +127,10 @@ export interface ChatOptions extends ChatDateOptions {
       message: Message,
       context: { document: Document }
     ) => Node | string;
+    delivery?: (
+      message: Message,
+      context: { document: Document; status: string }
+    ) => Node | string;
     before?: (context: { document: Document; composer: HTMLElement }) => Node;
     attachments?: (context: {
       document: Document;
