@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -94,7 +95,8 @@ function writeWorkspaceFixture(cwd) {
 }
 
 function prepareReleaseFixture() {
-  const cwd = mkdtempSync(join(tmpdir(), 'changeset-version-'));
+  // npx resolves the working directory, including macOS's /var alias.
+  const cwd = mkdtempSync(join(realpathSync(tmpdir()), 'changeset-version-'));
   const dependencies = join(cwd, 'node_modules');
   const links = [
     join(dependencies, '@changesets/cli'),
