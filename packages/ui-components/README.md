@@ -1319,9 +1319,9 @@ npx lino-network input.lino --layout force --out network.svg
 The CLI supports all six network layouts, defaults to circle, and writes
 SVG to stdout if `--out` is absent. Input is bounded to 1 MiB; force is
 bounded to 300 ticks. Warnings go to stderr; errors exit unsuccessfully.
-Run the static server and open
-[`examples/lino-network.html`](examples/lino-network.html) for document,
-token and other case-study samples, source selection, and error diagnostics.
+Run the static server and open [`examples/lino-network.html`](examples/lino-network.html)
+for document, token and other case-study samples, source selection, and error diagnostics.
+See [structural identity in the ontology viewer](../../docs/spec/named-document-links.md#ontology-viewer).
 
 ## Code and LiNo source editor
 

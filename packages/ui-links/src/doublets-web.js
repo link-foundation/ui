@@ -7,16 +7,39 @@
  */
 
 import { ANY, BREAK, CONTINUE, constants } from './constants.js';
-import { checkParts, linkOf, normalizeQuery, notFound } from './links.js';
+import { withAddressIndex } from './address-index.js';
+import {
+  checkParts,
+  isNumericAddress,
+  linkOf,
+  normalizeQuery,
+  notFound,
+} from './links.js';
 
 /**
  * Wrap a doublets-web `UnitedLinks`.
  * @param {{ Link: new (id: number, source: number, target: number) => any }} module
  * @param {any} united  a `UnitedLinks`
  */
-export function fromDoubletsWeb(module, united) {
+const addressViews = new WeakMap();
+
+export function fromDoubletsWeb(
+  module,
+  united,
+  { namedAddresses = false } = {}
+) {
+  if (namedAddresses) {
+    if (!addressViews.has(united)) {
+      const indexed = withAddressIndex(fromDoubletsWeb(module, united));
+      addressViews.set(united, Object.assign(indexed, { united }));
+    }
+    return addressViews.get(united);
+  }
   const toQuery = (query) => {
     const q = normalizeQuery(query);
+    if ([q.id, q.from_id, q.to_id].some((id) => typeof id === 'string')) {
+      return null;
+    }
     return new module.Link(q.id, q.from_id, q.to_id);
   };
   const has = (id) =>
@@ -31,7 +54,7 @@ export function fromDoubletsWeb(module, united) {
       if (!has(id)) {
         throw notFound(id);
       }
-      checkParts(source, target);
+      checkParts(source, target, isNumericAddress);
       return united.update(id, source, target);
     },
     delete(id) {
@@ -40,14 +63,21 @@ export function fromDoubletsWeb(module, united) {
       }
       return united.delete(id);
     },
-    count: (query) => united.count(toQuery(query)),
+    count(query) {
+      const q = toQuery(query);
+      return q ? united.count(q) : 0;
+    },
     each(handler, query) {
+      const q = toQuery(query);
+      if (!q) {
+        return CONTINUE;
+      }
       const result = united.each(
         (link) =>
           handler(linkOf(link.id, link.from_id, link.to_id)) === BREAK
             ? BREAK
             : CONTINUE,
-        toQuery(query)
+        q
       );
       return result === BREAK ? BREAK : CONTINUE;
     },
@@ -59,11 +89,13 @@ export function fromDoubletsWeb(module, united) {
  * @param {() => Promise<any>} [load]  default: `() => import('doublets-web')`
  */
 export async function openDoubletsWebLinks(
-  load = () => import('doublets-web')
+  load = () => import('doublets-web'),
+  options
 ) {
   const module = await load();
   return fromDoubletsWeb(
     module,
-    new module.UnitedLinks(new module.LinksConstants())
+    new module.UnitedLinks(new module.LinksConstants()),
+    options
   );
 }

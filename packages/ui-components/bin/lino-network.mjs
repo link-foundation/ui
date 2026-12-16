@@ -12,7 +12,7 @@ function argumentsFor(argv) {
     if (arg === '--help' || arg === '-h') {
       return { help: true };
     }
-    if (arg === '--layout' || arg === '--out') {
+    if (arg === '--identity' || arg === '--layout' || arg === '--out') {
       const value = argv[++i];
       if (!value || value.startsWith('--')) {
         throw new Error(`${arg} needs a value`);
@@ -30,6 +30,12 @@ function argumentsFor(argv) {
   if (!Object.hasOwn(NETWORK_LAYOUTS, options.layout)) {
     throw new Error(`Unknown layout: ${options.layout}`);
   }
+  if (
+    options.identity &&
+    !['positional', 'structural'].includes(options.identity)
+  ) {
+    throw new Error(`Unknown identity: ${options.identity}`);
+  }
   return options;
 }
 
@@ -37,13 +43,15 @@ try {
   const options = argumentsFor(process.argv.slice(2));
   if (options.help) {
     console.log(
-      'Usage: lino-network input.lino [--layout circle|grid|hex|spiral|force|layered] [--out network.svg]'
+      'Usage: lino-network input.lino [--identity positional|structural] [--layout circle|grid|hex|spiral|force|layered] [--out network.svg]'
     );
   } else {
     if ((await stat(options.input)).size > 1024 * 1024) {
       throw new Error('Input exceeds 1 MiB');
     }
-    const converted = linoToNetwork(await readFile(options.input, 'utf8'));
+    const converted = linoToNetwork(await readFile(options.input, 'utf8'), {
+      identity: options.identity,
+    });
     for (const diagnostic of converted.diagnostics) {
       console.error(
         `${diagnostic.severity}: ${diagnostic.line}:${diagnostic.column} ${diagnostic.message}`

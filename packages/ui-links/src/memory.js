@@ -4,9 +4,11 @@
  * takes any free address with `createAt`, near or far.
  */
 
-import { ANY, BREAK, CONTINUE, NULL, constants } from './constants.js';
+import { ANY, BREAK, CONTINUE, constants } from './constants.js';
 import {
-  checkParts,
+  addressParts,
+  checkAddressParts,
+  compareAddresses,
   isAddress,
   linkOf,
   LinksError,
@@ -47,9 +49,10 @@ export function createMemoryLinks() {
   let next = 1;
 
   const take = (id) => {
-    links.set(id, [NULL, NULL]);
-    addTo(bySource, NULL, id);
-    addTo(byTarget, NULL, id);
+    const [source, target] = addressParts(id);
+    links.set(id, [source, target]);
+    addTo(bySource, source, id);
+    addTo(byTarget, target, id);
     return id;
   };
 
@@ -66,10 +69,10 @@ export function createMemoryLinks() {
       sets.push(byTarget.get(query.to_id) ?? new Set());
     }
     if (sets.length === 0) {
-      return [...links.keys()].sort((a, b) => a - b);
+      return [...links.keys()].sort(compareAddresses);
     }
     sets.sort((a, b) => a.size - b.size);
-    return [...sets[0]].sort((a, b) => a - b);
+    return [...sets[0]].sort(compareAddresses);
   };
 
   const each = (handler, query) => {
@@ -92,6 +95,7 @@ export function createMemoryLinks() {
 
   return {
     constants,
+    namedAddresses: true,
     create() {
       while (free.length > 0) {
         const id = free.pop();
@@ -123,7 +127,7 @@ export function createMemoryLinks() {
       if (!parts) {
         throw notFound(id);
       }
-      checkParts(source, target);
+      checkAddressParts(id, source, target);
       removeFrom(bySource, parts[0], id);
       removeFrom(byTarget, parts[1], id);
       links.set(id, [source, target]);
@@ -139,10 +143,12 @@ export function createMemoryLinks() {
       removeFrom(bySource, parts[0], id);
       removeFrom(byTarget, parts[1], id);
       links.delete(id);
-      if (id === next - 1) {
-        next--;
-      } else {
-        free.push(id);
+      if (typeof id === 'number') {
+        if (id === next - 1) {
+          next--;
+        } else {
+          free.push(id);
+        }
       }
       return id;
     },

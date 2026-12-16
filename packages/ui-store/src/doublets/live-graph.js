@@ -1,4 +1,5 @@
 /** Stable handles `(id: 0 value)` over the immutable document encoding. */
+import { documentConstraint } from '@link-foundation/ui-core';
 import { documentString } from './string-names.js';
 import { check } from '../errors.js';
 import { decodeDocument } from './encode.js';
@@ -123,6 +124,7 @@ export function readGraph(links, { roots, names = links.names }) {
   const rows = [];
   const done = new Map();
   const active = new Set();
+  const rule = documentConstraint('document.links');
   const get = (id) => {
     const link = linkAt(links, resolve(id));
     check(link, 'bad-doublets', `Link ${id} does not exist`);
@@ -138,7 +140,7 @@ export function readGraph(links, { roots, names = links.names }) {
       const link = get(id);
       const point = link.from_id === id && link.to_id === id;
       if (!after) {
-        check(!active.has(id), 'bad-doublets', `Cycle at link ${id}`);
+        check(!rule || !active.has(id), rule?.code, `Cycle at link ${id}`);
         active.add(id);
         if (!point) {
           stack.push({ id, after: true });

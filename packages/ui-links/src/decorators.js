@@ -4,7 +4,14 @@
  */
 
 import { CONTINUE } from './constants.js';
-import { allLinks, decorate, getLink, linkOf, notFound } from './links.js';
+import {
+  allLinks,
+  compareAddresses,
+  decorate,
+  getLink,
+  linkOf,
+  notFound,
+} from './links.js';
 
 /**
  * @typedef {{ id: number, from_id: number, to_id: number }} Link
@@ -74,7 +81,7 @@ export function dependentsOf(links, id) {
       }, query);
     }
   }
-  return [...found.values()].sort((a, b) => a.id - b.id);
+  return [...found.values()].sort((a, b) => compareAddresses(a.id, b.id));
 }
 
 /**

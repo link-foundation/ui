@@ -1,5 +1,14 @@
 # @link-foundation/ui-react-native
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [4305374]
+  - @link-foundation/ui-core@0.2.0
+  - @link-foundation/ui-store@0.2.0
+  - @link-foundation/ui-react@0.1.1
+
 ## 0.1.2
 
 ### Patch Changes

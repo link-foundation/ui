@@ -287,3 +287,37 @@ test('LiNo readers contain no regular expressions', () => {
     assert.deepEqual(messages, [], file);
   }
 });
+
+test('ontology mode shares structural terms across named cyclic definitions', () => {
+  const options = { identity: 'structural' };
+  const input = 'first: (type subject) second\nsecond: (type subject) first';
+  const { network } = convert(input, options);
+  const term = network.links.get('first').source;
+  assert.equal(network.links.get('second').source, term);
+  assert.equal(network.links.get('second').target, 'first');
+  assert.equal(network.links.get('first').target, 'second');
+  assert.equal(network.links.size, 3);
+
+  const reordered = convert(
+    `other: free 0\n${input.split('\n').reverse().join('\n')}`,
+    options
+  ).network;
+  assert.equal(reordered.links.get('first').source, term);
+  assert.equal(reordered.links.get('other').target, 0);
+  assert.deepEqual(
+    networkInputRecords(convert(networkToLino(network), options).network),
+    networkInputRecords(network)
+  );
+});
+
+test('ontology mode represents repeated steps of an ordered link', () => {
+  const { network } = convert('sequence: a b a b', { identity: 'structural' });
+  const steps = [...network.links.values()].filter(
+    (link) => link.source === 'a' && link.target === 'b'
+  );
+  assert.equal(steps.length, 2);
+});
+
+function networkInputRecords(network) {
+  return ends(network).sort((a, b) => a.id.localeCompare(b.id));
+}

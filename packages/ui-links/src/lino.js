@@ -13,7 +13,16 @@ import {
   Link,
   PacketReader,
 } from 'links-notation';
-import { ensureCreated, allLinks, LinksError, isAddress } from './links.js';
+import { formatLinks } from '@link-foundation/ui-core';
+import {
+  ensureCreated,
+  allLinks,
+  checkAddressParts,
+  getLink,
+  LinksError,
+  isAddress,
+  referenceOf,
+} from './links.js';
 import { isName } from './names.js';
 
 /** @typedef {string | { id: string | null, values: LinoValue[] }} LinoValue */
@@ -102,9 +111,6 @@ export function decodeBinary(bytes) {
 export const encodeBinary = (document, options) =>
   new BinaryLinoCodec(options).encode(document.map(toCodec));
 
-/** A number of a reference, or the reference itself. */
-const numberOr = (text) => (/^[0-9]+$/.test(text) ? Number(text) : text);
-
 /**
  * Every link as `(index: source target)` lines, the export format of
  * link-cli; with `names`, a named address is written as its name.
@@ -113,11 +119,16 @@ const numberOr = (text) => (/^[0-9]+$/.test(text) ? Number(text) : text);
  */
 export function linksToLino(links, { names } = {}) {
   const ref = (id) => names?.getName(id) ?? String(id);
-  return formatLino(
-    allLinks(links).map((link) =>
-      named(ref(link.id), [ref(link.from_id), ref(link.to_id)])
-    )
+  const rows = allLinks(links);
+  const document = rows.map((link) =>
+    named(ref(link.id), [ref(link.from_id), ref(link.to_id)])
   );
+  return !names &&
+    rows.some((link) =>
+      [link.id, link.from_id, link.to_id].some((id) => typeof id === 'string')
+    )
+    ? formatLinks(document).trimEnd()
+    : formatLino(document);
 }
 
 /**
@@ -141,8 +152,38 @@ export function linksFromLino(links, text, { names } = {}) {
         `Expected (index: source target), found ${formatLino([link])}`
       );
     }
-    return [link.id, ...link.values].map(numberOr);
+    return [link.id, ...link.values].map(referenceOf);
   });
+  if (!names && links.namedAddresses) {
+    const declared = new Set(lines.map(([id]) => id));
+    for (const [id, source, target] of lines) {
+      if (!isAddress(id)) {
+        throw new LinksError('bad-reference', `Not a link address: ${id}`);
+      }
+      checkAddressParts(id, source, target);
+      for (const part of [source, target]) {
+        if (
+          typeof part === 'string' &&
+          !declared.has(part) &&
+          !getLink(links, part)
+        ) {
+          throw new LinksError('bad-reference', `Unknown reference: ${part}`);
+        }
+      }
+    }
+    for (const [id] of lines) {
+      ensureCreated(links, id);
+    }
+    for (const [id, source, target] of lines) {
+      for (const part of [source, target]) {
+        if (typeof part === 'number' && part !== 0) {
+          ensureCreated(links, part);
+        }
+      }
+      links.update(id, source, target);
+    }
+    return lines.map(([id]) => id);
+  }
   const address = (ref) => {
     if (typeof ref === 'number') {
       if (!isAddress(ref) && ref !== 0) {

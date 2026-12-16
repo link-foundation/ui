@@ -11,22 +11,22 @@ Each gap of research section 5 and each decision of section 6.5 of
 [links-notation-ecosystem.md](../case-studies/issue-1/research/links-notation-ecosystem.md)
 is either decided in a spec document or listed below.
 
-| Gap                                       | Status                                                                                                  |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 5.1 Typed values                          | Decided: schema-driven typing, [values.md](values.md); `quoted` flag below                              |
-| 5.2 Units and colours                     | Decided: [values.md](values.md)                                                                         |
-| 5.3 `:` in values (and `#`)               | Decided: structured links and quoting, [values.md](values.md)                                           |
-| 5.4 Comments on round trip                | Decided: source-preserving edits and `note`, below (#22)                                                |
-| 5.5 Ordering                              | Decided: [ordering-and-ids.md](ordering-and-ids.md)                                                     |
-| 5.6 Ids and scoping                       | Decided for one document, [ordering-and-ids.md](ordering-and-ids.md); cross-document and doublets below |
-| 5.7 Reference sigils                      | Decided: structured references, `@` / `$` reserved, [values.md](values.md)                              |
-| 5.8 Schemas and validation                | Decided for v0: [vocabulary.lino](vocabulary.lino); the schema language is open, below (#23)            |
-| 5.9 Expressions and bindings              | `on` and actions decided, `bind` reserved, [behaviour.md](behaviour.md); `when` and expressions below   |
-| 5.10 Missing languages                    | Owned by #29 (Swift) and #31 (Kotlin); both MUST pass `fixtures/`                                       |
-| 5.11 Security                             | Decided: [limits.md](limits.md), [behaviour.md](behaviour.md)                                           |
-| 6.5 Kind as first value or id prefix      | Decided: first value, [elements.md](elements.md)                                                        |
-| 6.5 Inline style or named style reference | Open, below (#20)                                                                                       |
-| 6.5 Typed codec or core parser + schema   | Decided: core parser + vocabulary, [values.md](values.md)                                               |
+| Gap                                       | Status                                                                                                                                             |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5.1 Typed values                          | Decided: schema-driven typing, [values.md](values.md); `quoted` flag below                                                                         |
+| 5.2 Units and colours                     | Decided: [values.md](values.md)                                                                                                                    |
+| 5.3 `:` in values (and `#`)               | Decided: structured links and quoting, [values.md](values.md)                                                                                      |
+| 5.4 Comments on round trip                | Decided: source-preserving edits and `note`, below (#22)                                                                                           |
+| 5.5 Ordering                              | Decided: [ordering-and-ids.md](ordering-and-ids.md)                                                                                                |
+| 5.6 Ids and scoping                       | Decided for one document, [ordering-and-ids.md](ordering-and-ids.md) and [named document links](named-document-links.md); cross-document ids below |
+| 5.7 Reference sigils                      | Decided: structured references, `@` / `$` reserved, [values.md](values.md)                                                                         |
+| 5.8 Schemas and validation                | Decided for v0: [vocabulary.lino](vocabulary.lino); the schema language is open, below (#23)                                                       |
+| 5.9 Expressions and bindings              | `on` and actions decided, `bind` reserved, [behaviour.md](behaviour.md); `when` and expressions below                                              |
+| 5.10 Missing languages                    | Owned by #29 (Swift) and #31 (Kotlin); both MUST pass `fixtures/`                                                                                  |
+| 5.11 Security                             | Decided: [limits.md](limits.md), [behaviour.md](behaviour.md)                                                                                      |
+| 6.5 Kind as first value or id prefix      | Decided: first value, [elements.md](elements.md)                                                                                                   |
+| 6.5 Inline style or named style reference | Open, below (#20)                                                                                                                                  |
+| 6.5 Typed codec or core parser + schema   | Decided: core parser + vocabulary, [values.md](values.md)                                                                                          |
 
 ## Comments and layout on round trip
 
@@ -97,16 +97,11 @@ document is not an error.
 
 ## Namespaces, id scopes and doublet mapping
 
-Whether components get nested id scopes (`login.save`), how element ids and
-the element tree map onto links-theory doublets, and how ids stay stable
-across edits for selection, undo and collaboration.
-
-- (a) Each element is a doublet `(id kind)`, each property a doublet from the
-  element to a value link, children ordered by a sequence link.
-- (b) Store the projected tree as-is and keep a separate id-to-address index.
-
-Owner: #16 (links network store with stable ids). v0 rule: ids are opaque and
-document-global; dots have no meaning.
+Issue #299 resolves the storage mapping with option (a). Each element is a
+doublet `(id kind)`, a property links its element to a value link, and sequence
+links preserve child order. [Named document links](named-document-links.md)
+specifies the encoding and its scope. Element IDs remain opaque and
+document-global. Dots have no special meaning.
 
 ## Expressions and conditions
 
