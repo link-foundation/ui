@@ -1,5 +1,24 @@
 # @link-foundation/ui-components
 
+## 0.8.0
+
+### Minor Changes
+
+- Allow hosts to render outgoing delivery indicators per message with `slots.delivery`.
+
+  Verify that Changesets formats the ui-core release with the temporary workspace's installed Prettier on Windows.
+
+  Expose each control renderer through a typed `/controls/<kind>` import so applications can bundle individual controls.
+
+  Skip CSS-hidden controls when listing tabbable elements, entering a modal and cycling focus with Tab or Shift+Tab.
+
+  Expose the virtual range helpers through `@link-foundation/ui-components/data/virtual-range` without loading the DOM renderer or registering controls.
+
+### Patch Changes
+
+- Updated dependencies
+  - @link-foundation/ui-core@0.2.3
+
 ## 0.7.0
 
 ### Minor Changes
