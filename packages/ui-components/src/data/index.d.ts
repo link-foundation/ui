@@ -11,7 +11,7 @@ export interface DataSource<T = DataItem> {
   subscribe(listener: (items: T[]) => void): () => void;
 }
 export function createDataSource<T = DataItem>(items?: T[]): DataSource<T>;
-export * from './virtual-range.js';
+export * from '@link-foundation/ui-components/data/virtual-range';
 export function selectItem(input: {
   keys: string[];
   selected?: Set<string>;
