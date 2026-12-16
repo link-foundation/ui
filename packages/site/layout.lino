@@ -3,6 +3,10 @@ site: document
   theme base
   scheme system
   locale en
+  skip-main: link
+    label
+      t nav.skip
+    href '#main-content'
   site-header: header
     brand: link
       label 'Links UI'

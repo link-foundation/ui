@@ -20,9 +20,11 @@ import { ANY, NULL } from './constants.js';
 import { deleteCascade, netChanges, observe } from './decorators.js';
 import {
   allLinks,
+  compareAddresses,
   ensureCreated,
   exists,
   getLink,
+  isNamedAddress,
   LinksError,
   notFound,
   search,
@@ -239,7 +241,10 @@ export function rollback(links, recorded) {
 
 /** Reading a query: identifiers, patterns and their solutions. */
 function createMatcher(links, names) {
-  const nameToId = (ident) => names?.getByName(ident) ?? null;
+  const nativeName = (ident) =>
+    !names && links.namedAddresses && isNamedAddress(ident);
+  const nameToId = (ident) =>
+    nativeName(ident) ? ident : (names?.getByName(ident) ?? null);
 
   /** An identifier read without writing; `fallback` when it is open. */
   const resolve = (ident, solution, fallback) => {
@@ -349,15 +354,23 @@ function createMatcher(links, names) {
     return id === ANY || id === NONE ? null : id;
   };
 
-  return { nameToId, resolve, matches, solve, pinned };
+  return { nameToId, nativeName, resolve, matches, solve, pinned };
 }
 
 /** Writing a query: the substitution side and the deletions. */
 function createWriter(
   { links, names, autoCreate = false, recorded, named },
-  { nameToId, resolve }
+  { nameToId, nativeName, resolve }
 ) {
   const point = (id) => links.update(id, id, id);
+  const reservePoint = (id) => {
+    if (ensureCreated(links, id)) {
+      const { from_id, to_id } = getLink(links, id);
+      if (from_id === NULL && to_id === NULL) {
+        point(id);
+      }
+    }
+  };
 
   /** Reserve a link for every new name an index of the substitution gives. */
   const reserveNames = (pattern) => {
@@ -403,6 +416,9 @@ function createWriter(
     }
     const known = nameToId(ident);
     if (known !== null) {
+      if (autoCreate && nativeName(ident)) {
+        reservePoint(known);
+      }
       return known;
     }
     if (!autoCreate || !names) {
@@ -438,7 +454,7 @@ function createWriter(
       if (value !== ANY) {
         return value;
       }
-      const stored = id > NULL && id !== NONE ? getLink(links, id) : null;
+      const stored = id !== NULL && id !== NONE ? getLink(links, id) : null;
       if (stored === null) {
         throw new LinksError('bad-request', 'Cannot create a link with *');
       }
@@ -477,14 +493,9 @@ function createWriter(
 
 function createRun(context) {
   const { links, recorded } = context;
-  const { resolve, matches, solve, pinned } = createMatcher(
-    links,
-    context.names
-  );
-  const { reserveNames, ensure, remove } = createWriter(context, {
-    nameToId: (ident) => context.names?.getByName(ident) ?? null,
-    resolve,
-  });
+  const matcher = createMatcher(links, context.names);
+  const { resolve, matches, solve, pinned } = matcher;
+  const { reserveNames, ensure, remove } = createWriter(context, matcher);
 
   /**
    * Apply the substitution for one solution: write the links it names,
@@ -518,7 +529,7 @@ function createRun(context) {
         }
       }
     }
-    for (const id of [...before.keys()].sort((a, b) => a - b)) {
+    for (const id of [...before.keys()].sort(compareAddresses)) {
       remove({ id });
     }
     wildcards.forEach(remove);
@@ -540,7 +551,7 @@ function createRun(context) {
     if (substitution.length === 0) {
       restriction
         .flatMap((p) => matches(p, new Map()).map(([link]) => link))
-        .sort((a, b) => a.id - b.id)
+        .sort((a, b) => compareAddresses(a.id, b.id))
         .forEach(remove);
       return;
     }

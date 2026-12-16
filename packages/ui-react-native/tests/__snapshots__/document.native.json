@@ -29,6 +29,10 @@
             "disabled": false,
             "accessibilityState": {
               "disabled": false
+            },
+            "style": {
+              "minWidth": 48,
+              "minHeight": 48
             }
           },
           "children": [

@@ -100,6 +100,9 @@
 - **icon-zoom-out** (icon): `assets/icons/own/zoom-out.svg`
   - Copyright: public domain
   - Licence: [CC0-1.0 (public domain)](https://spdx.org/licenses/CC0-1.0.html)
+- **issue-294-components-screenshots** (image): `assets/screenshots/issue-294/*.png`
+  - Copyright: public domain
+  - Licence: [CC0-1.0 (public domain)](https://spdx.org/licenses/CC0-1.0.html)
 - **links-ui-logo** (image): `assets/links-ui-logo.svg`
   - Copyright: public domain
   - Licence: [CC0-1.0 (public domain)](https://spdx.org/licenses/CC0-1.0.html)

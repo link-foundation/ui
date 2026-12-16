@@ -38,6 +38,13 @@ struct UiPrimitiveView<Children: View>: View {
                 node.fire("press", onAction: onAction)
             } label: {
                 Text(verbatim: node.prop("label")?.text ?? "")
+                    #if os(iOS)
+                .frame(
+                    minWidth: CGFloat(theme.minimumButtonTargetPoints),
+                    minHeight: CGFloat(theme.minimumButtonTargetPoints)
+                )
+                .contentShape(Rectangle())
+                    #endif
             }
             .buttonStyle(.borderedProminent)
             .disabled(node.prop("disabled")?.text == "true")

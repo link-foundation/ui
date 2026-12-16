@@ -636,6 +636,8 @@ export interface LinoNetworkResult {
 export interface LinoNetworkOptions {
   maxInputSize?: number;
   maxDepth?: number;
+  /** Share structurally equal anonymous terms and keep named references. */
+  identity?: 'structural';
 }
 export function linoToNetwork(
   text: string,

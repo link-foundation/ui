@@ -101,6 +101,17 @@ The browser fixture at `packages/ui-components/e2e/pages/page-layout.html`
 demonstrates wrapping, anchor focus, cards and persistent preferences. Run
 `npx playwright test packages/ui-components/e2e/page-layout.e2e.mjs --workers 1`.
 
+## Application shell
+
+`app-shell` uses its own rendered width to select the bottom bar (up to
+640 CSS pixels), rail (below 1024) or drawer. The LiNo `breakpoints`
+property overrides those thresholds. The viewport is the fallback when the
+shell cannot be measured. Use the same navigation child in all three slots
+when the destinations are shared so its controls keep focus as the shell
+resizes. The content scrolls independently of the navigation. For an
+embedded shell, set `--ui-shell-block-size` on its container to override
+the default dynamic viewport height.
+
 ## Navigation on host markup
 
 Call `attachScrollNavigation(scroller, { kind: 'section' })` on the element

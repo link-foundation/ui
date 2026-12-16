@@ -16,6 +16,7 @@ export {
   matches,
   linkOf,
   isAddress,
+  pairAddress,
   checkParts,
   allLinks,
   getLink,

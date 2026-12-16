@@ -8,6 +8,7 @@
  * backtracking.
  */
 
+import { closesDocumentCycle, documentConstraint } from './ontology.js';
 import { diagnostic } from './diagnostics.js';
 import { sigilDiagnostics } from './values/refs.js';
 import { hasReservedSigil } from './values/scalars.js';
@@ -124,29 +125,15 @@ function resolveToken(themes, theme, name) {
   return undefined;
 }
 
-/** Whether following the references of `name` comes back to `name`. */
-function reachesItself(themes, theme, name) {
-  const visited = new Set();
-  const pending = tokenReferences(resolveToken(themes, theme, name));
-  while (pending.length > 0) {
-    const next = pending.pop();
-    if (next === name) {
-      return true;
-    }
-    if (!visited.has(next)) {
-      visited.add(next);
-      pending.push(...tokenReferences(resolveToken(themes, theme, next)));
-    }
-  }
-  return false;
-}
-
 function checkTokenCycles(roots, report) {
+  const rule = documentConstraint('token.references');
   const themes = readThemes(roots);
   for (const [theme, { tokens }] of themes) {
+    const references = (name) =>
+      tokenReferences(resolveToken(themes, theme, name));
     for (const token of tokens.keys()) {
-      if (reachesItself(themes, theme, token)) {
-        report('reference-cycle', 'error', {
+      if (closesDocumentCycle(rule, token, references(token), references)) {
+        report(rule.code, rule.severity, {
           element: theme,
           property: 'token',
           token,

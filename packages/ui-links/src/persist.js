@@ -13,7 +13,14 @@
 
 import { formatLinks, parseLinks } from '@link-foundation/ui-core';
 import { observe } from './decorators.js';
-import { allLinks, ensureCreated, LinksError } from './links.js';
+import {
+  allLinks,
+  compareAddresses,
+  ensureCreated,
+  isAddress,
+  LinksError,
+  referenceOf,
+} from './links.js';
 import { formatLino, named, parseLino } from './lino.js';
 
 /**
@@ -24,7 +31,7 @@ import { formatLino, named, parseLino } from './lino.js';
  */
 export async function persistLinks(links, adapter) {
   const stored = await adapter.load();
-  const sorted = [...stored].sort((a, b) => a[0] - b[0]);
+  const sorted = [...stored].sort((a, b) => compareAddresses(a[0], b[0]));
   for (const [id] of sorted) {
     ensureCreated(links, id);
   }
@@ -46,22 +53,40 @@ export async function persistLinks(links, adapter) {
 
 /** `(id: source target)` as one LiNo line. */
 const lineOf = (id, source, target) =>
-  formatLino([named(String(id), [String(source), String(target)])]);
+  typeof id === 'string' ||
+  typeof source === 'string' ||
+  typeof target === 'string'
+    ? formatLinks([
+        named(String(id), [String(source), String(target)]),
+      ]).trimEnd()
+    : formatLino([named(String(id), [String(source), String(target)])]);
 
-/** `[id, source, target]` from `(id: source target)` lines. */
-export function triplesFromLino(text) {
-  return parseLino(text).map((link) => {
+function documentRows(document, readReference) {
+  return document.map((link) => {
     const parts = typeof link === 'string' ? [] : [link.id, ...link.values];
-    if (parts.length !== 3 || parts.some((p) => !/^[0-9]+$/.test(p))) {
+    const row = parts.map((part) =>
+      typeof part === 'string' ? readReference(part) : null
+    );
+    if (
+      row.length !== 3 ||
+      !isAddress(row[0]) ||
+      row.slice(1).some((part) => part !== 0 && !isAddress(part))
+    ) {
       throw new LinksError(
         'bad-request',
         `Expected (index: source target), found ${formatLino([link])}`
       );
     }
-    return parts.map(Number);
+    return row;
   });
 }
 
+/** Numeric `[id, source, target]` rows in link-cli's format. */
+export function triplesFromLino(text) {
+  return documentRows(parseLino(text), (part) =>
+    /^[0-9]+$/.test(part) ? Number(part) : null
+  );
+}
 /**
  * Keep links in a Web Storage (`localStorage`, `sessionStorage`): the key
  * `prefix + id` holds `(id: source target)`.
@@ -69,6 +94,7 @@ export function triplesFromLino(text) {
  * @param {string} [prefix]
  */
 export function localStorageAdapter(storage, prefix = 'links:') {
+  const keyOf = (id) => prefix + (typeof id === 'string' ? `~${id}` : id);
   return {
     load() {
       const text = [];
@@ -78,13 +104,13 @@ export function localStorageAdapter(storage, prefix = 'links:') {
           text.push(storage.getItem(key));
         }
       }
-      return triplesFromLino(text.join('\n'));
+      return documentRows(parseLinks(text.join('\n')), referenceOf);
     },
     loadState: () => storage.getItem(`${prefix}sync`),
     saveState: (text) => storage.setItem(`${prefix}sync`, text),
     put: (id, source, target) =>
-      storage.setItem(`${prefix}${id}`, lineOf(id, source, target)),
-    remove: (id) => storage.removeItem(`${prefix}${id}`),
+      storage.setItem(keyOf(id), lineOf(id, source, target)),
+    remove: (id) => storage.removeItem(keyOf(id)),
   };
 }
 
@@ -163,7 +189,7 @@ export function linoTextAdapter({ read, write }) {
   const save = () =>
     write(
       [...links.entries()]
-        .sort((a, b) => a[0] - b[0])
+        .sort((a, b) => compareAddresses(a[0], b[0]))
         .map(([id, [source, target]]) => lineOf(id, source, target))
         .concat(state ? state.trimEnd() : [])
         .join('\n')
@@ -171,10 +197,15 @@ export function linoTextAdapter({ read, write }) {
   return {
     async load() {
       const document = parseLinks((await read()) ?? '');
-      const checkpoint = document.find((v) => v.id === 'sync');
+      const checkpoint = document.find(
+        (v) =>
+          v.id === 'sync' && v.values.some((part) => typeof part !== 'string')
+      );
       state = checkpoint ? formatLinks([checkpoint]) : null;
-      const triples = triplesFromLino(
-        formatLino(document.filter((v) => v.id !== 'sync'))
+      links.clear();
+      const triples = documentRows(
+        document.filter((v) => v !== checkpoint),
+        referenceOf
       );
       for (const [id, source, target] of triples) {
         links.set(id, [source, target]);

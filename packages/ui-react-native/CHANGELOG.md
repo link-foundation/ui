@@ -1,5 +1,22 @@
 # @link-foundation/ui-react-native
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [4305374]
+  - @link-foundation/ui-core@0.2.0
+  - @link-foundation/ui-store@0.2.0
+  - @link-foundation/ui-react@0.1.1
+
+## 0.1.2
+
+### Patch Changes
+
+- 968f930: Resolve touch target sizes at the control's theme boundary and let labelled controls fit narrower layouts. Use a static indeterminate progress indicator with reduced motion. Adapt application-shell navigation to the shell's available width and keep the bottom bar clear of safe-area insets.
+
+  Give React Native buttons a 48-unit minimum target by default and resolve the theme and style overrides.
+
 ## 0.1.1
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @link-foundation/ui-core
 
+## 0.2.0
+
+### Minor Changes
+
+- 4305374: Add native named and structural doublet addresses, a LiNo ontology bootstrap and document constraints, named document storage with live binding, and structural identity in the LiNo network viewer.
+
+## 0.1.7
+
+### Patch Changes
+
+- 017892a: Refresh the npm lock files for new advisories: the root lock moves `cross-spawn` to 7.1.2 (through an override of the exact 7.0.6 pin in `command-stream` 2.4.0) and `ws` to 8.23.1, the deepcase example pins `ws` 7.5.14, the react-native example and the artifact-transport action get refreshed locks, and the universal-app example overrides `tar` to `^8.1.0`.
+
 ## 0.1.6
 
 ### Patch Changes

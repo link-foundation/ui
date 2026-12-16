@@ -223,3 +223,9 @@ path = "assets/fluent2/LICENSE.txt"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Microsoft Corporation"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "assets/screenshots/issue-294/*.png"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Link Foundation contributors"
+SPDX-License-Identifier = "CC0-1.0"

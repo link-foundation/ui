@@ -29,6 +29,24 @@ final class ThemeTests: XCTestCase {
         XCTAssertEqual(uiSeconds(theme.lookup("motion.duration.short")!.atom!), 0.15)
     }
 
+    func testIOSButtonTargetUsesTheThemeOrTheDefaultMinimum() throws {
+        XCTAssertEqual(UiTheme.default.minimumButtonTargetPoints, 44)
+        let theme = try UiTheme(
+            lino: """
+                touch: theme
+                  token size.touch 52px
+                  token size.target.minimum
+                    token size.touch
+                """)
+        XCTAssertEqual(theme.minimumButtonTargetPoints, 52)
+        let invalid = try UiTheme(
+            lino: """
+                touch: theme
+                  token size.target.minimum 0px
+                """)
+        XCTAssertEqual(invalid.minimumButtonTargetPoints, 44)
+    }
+
     func testTokensLinoLoadedAtRuntimeEqualsTheDefault() throws {
         let text = try readText(repositoryRoot.appendingPathComponent("docs/case-studies/issue-1/samples/tokens.lino"))
         let theme = try UiTheme(lino: text, base: nil)

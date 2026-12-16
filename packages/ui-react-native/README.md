@@ -41,6 +41,9 @@ unmount, including StrictMode.
 with a component receiving `{ id }`; use the DOM-free ui-react hooks inside it to
 read current properties. Image `source` becomes `{ uri }`, and `alt` becomes its
 accessibility label. Buttons include role, disabled state, and label text.
+Built-in buttons use 48×48 logical units as the default minimum touch target.
+`size.target.minimum` sets the theme minimum. Hosts can set `minWidth`,
+`minHeight`, `width` or `height` on individual buttons.
 
 `onAction(detail)` and the named `actions` handler receive the shared contract
 `{ source, event: 'press', action }`. `emit save` looks up `save`; `navigate home`

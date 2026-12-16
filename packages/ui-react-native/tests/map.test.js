@@ -37,6 +37,24 @@ describe('native mapping', () => {
     );
     assert.equal(warnings.length, 1);
   });
+  it('uses an accessible default target and honors theme and style sizes', () => {
+    const button = node('ok: button');
+    assert.deepEqual(mapElement(button).props.style, {
+      minWidth: 48,
+      minHeight: 48,
+    });
+    assert.deepEqual(
+      mapElement(button, {
+        tokens: { 'size.target.minimum': '52px' },
+        styles: { ok: { 'min-height': '60px' } },
+      }).props.style,
+      { minWidth: 52, minHeight: 60 }
+    );
+    assert.deepEqual(
+      mapElement(button, { styles: { ok: { width: '32px' } } }).props.style,
+      { width: 32, minHeight: 48 }
+    );
+  });
   it('matches the sample snapshot, including every testID', () => {
     assert.deepEqual(
       mapElement(node(sample), { tokens: { 'space.medium': '16px' } }),

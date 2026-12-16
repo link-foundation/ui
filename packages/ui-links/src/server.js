@@ -36,8 +36,11 @@
 import { ANY } from './constants.js';
 import { deleteCascade } from './decorators.js';
 import {
+  addressParts,
   allLinks,
+  compareAddresses,
   getLink,
+  isNamedAddress,
   LinksError,
   normalizeQuery,
   matches,
@@ -66,6 +69,7 @@ const OPERATIONS = new Set([
   'load',
   'name-links',
   'create',
+  'create-at',
   'update',
   'delete',
   'get-name',
@@ -130,7 +134,14 @@ export function createLinksServer({
   authenticate = null,
   autoCreate = false,
   triplets = false,
+  namedAddresses = false,
 }) {
+  if (namedAddresses && (!links.namedAddresses || triplets)) {
+    throw new LinksError(
+      'bad-request',
+      'Named addresses need a named doublet storage'
+    );
+  }
   const sessions = new Set();
   // Rules on doublets say nothing of the doublets a triplet is stored in.
   const policyWatch = triplets ? null : policy?.watch?.();
@@ -140,6 +151,7 @@ export function createLinksServer({
     policy,
     authenticate,
     autoCreate,
+    namedAddresses,
     sessions,
     policyWatch,
     triplets: triplets
@@ -208,13 +220,16 @@ function namesOfView(names, view) {
 }
 
 /** Reading addresses and restrictions as the subject of a session sees them. */
-function createReader(view, names) {
+function createReader(view, names, namedAddresses) {
   const address = (text) => {
     if (/^[0-9]+$/.test(text)) {
       return Number(text);
     }
     if (text === '*') {
       return ANY;
+    }
+    if (namedAddresses && isNamedAddress(text)) {
+      return text;
     }
     const id = names.getByName(text);
     if (id === null) {
@@ -252,7 +267,7 @@ function createReader(view, names) {
           found.set(link.id, link);
         }
       }
-      return [...found.values()].sort((a, b) => a.id - b.id);
+      return [...found.values()].sort((a, b) => compareAddresses(a.id, b.id));
     }
     return allLinks(view, parts);
   };
@@ -261,7 +276,7 @@ function createReader(view, names) {
 
 /** The operations of the protocol for one session. */
 function createOperations(server, state, { names, reader, view, write }) {
-  const { policy, authenticate } = server;
+  const { policy, authenticate, namedAddresses } = server;
   const { address, visibleLink, restrictionOf, select } = reader;
   return {
     count: (arg) => [
@@ -297,6 +312,24 @@ function createOperations(server, state, { names, reader, view, write }) {
         store.update(id, s, t);
       });
     },
+    'create-at'(arg) {
+      const [id] = one(argsOf(arg), 1, '(create-at: address)');
+      if (!namedAddresses || !isNamedAddress(id)) {
+        throw new LinksError(
+          'bad-reference',
+          'create-at needs a named address'
+        );
+      }
+      if (policy && !policy.canCreate(state.subject)) {
+        throw forbidden('create');
+      }
+      const existing = getLink(view, id);
+      const [source, target] = addressParts(id);
+      if (existing?.from_id === source && existing.to_id === target) {
+        return [changeToLino({ before: existing, after: existing })];
+      }
+      return write((store) => store.createAt(id));
+    },
     update(arg) {
       const [i, s, t] = one(
         argsOf(arg),
@@ -328,7 +361,7 @@ function createOperations(server, state, { names, reader, view, write }) {
     },
     'get-by-name'(arg) {
       const [name] = one(argsOf(arg), 1, "(get-by-name: 'name')");
-      const id = names.getByName(name);
+      const id = namedAddresses ? name : names.getByName(name);
       return id === null || getLink(view, id) === null
         ? []
         : [named('link', [String(id)])];
@@ -515,7 +548,8 @@ function openSession(server, { subject = null, onPush = null } = {}) {
   const state = { subject, subscriptions: new Map(), next: 1 };
   const { view, names, readable } = sessionView(server, state);
   const context = { links: view, base: links, names, autoCreate };
-  const nameRef = (id) => names.getName(id) ?? String(id);
+  const nameRef = (id) =>
+    (server.namedAddresses ? null : names.getName(id)) ?? String(id);
   /** Tell the other sessions about `changes`; them as LiNo for the reply. */
   const report = (changes, ref = String) => {
     server.publish(changes, api);
@@ -539,7 +573,7 @@ function openSession(server, { subject = null, onPush = null } = {}) {
     ...createOperations(server, state, {
       names,
       view,
-      reader: createReader(view, names),
+      reader: createReader(view, names, server.namedAddresses),
       write,
     }),
     ...tripletMode?.operations,
@@ -568,7 +602,15 @@ function openSession(server, { subject = null, onPush = null } = {}) {
       }
       return tripletMode
         ? tripletMode.query(document)
-        : report(runQuery(context, document), nameRef);
+        : report(
+            runQuery(
+              server.namedAddresses
+                ? { ...context, names: undefined }
+                : context,
+              document
+            ),
+            nameRef
+          );
     } catch (error) {
       if (!(error instanceof LinksError)) {
         throw error;

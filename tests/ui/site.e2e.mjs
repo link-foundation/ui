@@ -46,12 +46,12 @@ for (const [label, selector] of [
   });
 }
 
-test('every localized site page hydrates with the client theme registry', async ({
-  page,
-}) => {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  for (const language of ['en', 'ru']) {
+for (const language of ['en', 'ru']) {
+  test(`every ${language} site page hydrates with the client theme registry`, async ({
+    page,
+  }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
     for (const route of [
       '',
       'getting-started/',
@@ -65,9 +65,9 @@ test('every localized site page hydrates with the client theme registry', async 
       await ready(page);
       await expect(page.locator('main h1')).toBeVisible();
     }
-  }
-  expect(errors).toEqual([]);
-});
+    expect(errors).toEqual([]);
+  });
+}
 
 for (const language of ['en', 'ru']) {
   for (const scheme of ['light', 'dark']) {
@@ -120,6 +120,49 @@ test('site content and language navigation work without JavaScript', async ({
     await context.close();
   }
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`the localized skip link focuses the main landmark (JavaScript ${javaScriptEnabled})`, async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      baseURL,
+      javaScriptEnabled,
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto(`${home}ru/`);
+      if (javaScriptEnabled) {
+        await ready(page);
+      }
+      const skip = page.getByRole('link', { name: 'Перейти к содержанию' });
+      await page.keyboard.press('Tab');
+      await expect(skip).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('main')).toBeFocused();
+      await expect(page).toHaveURL(/#main-content$/);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+for (const [route, content] of [
+  ['en/components/', 'main h1'],
+  ['gallery/en/button-filled.html', '.gallery-matrix figure:first-child'],
+]) {
+  test(`${route} reflows at 320px with enlarged text`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(`${home}${route}`);
+    await expect(page.locator(content)).toBeVisible();
+    const widths = await page.locator('html').evaluate((html) => {
+      html.style.fontSize = '200%';
+      return [html.scrollWidth, html.clientWidth];
+    });
+    expect(widths).toEqual([320, 320]);
+  });
+}
 
 for (const [name, id] of [
   ['Material 3', 'material3'],

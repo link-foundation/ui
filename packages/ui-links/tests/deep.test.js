@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'test-anywhere';
+import { documentConstraint } from '@link-foundation/ui-core';
 import {
   createMinilinks,
   createDeepClient,
@@ -7,8 +8,22 @@ import {
   connectInProcess,
   createSyncedTriplets,
   LinksError,
+  withTriplets,
 } from '@link-foundation/ui-links';
 import { world, errorCode } from './helpers.js';
+import { createDeepValues } from '../src/deep-values.js';
+
+it('rejects a cyclic Deep bit list with the declared rule', () => {
+  const triplets = withTriplets(createMemoryLinks());
+  const owner = triplets.createTripletPoint();
+  const values = createDeepValues(triplets);
+  const row = triplets.getTriplet(values.set(owner, 'string', 'a'));
+  const bit = triplets.getTriplet(row.to);
+  triplets.updateTriplet(bit.index, bit.type, bit.index, bit.to);
+  expect(errorCode(() => values.read())).toBe(
+    documentConstraint('deep.bits').code
+  );
+});
 
 // Ported cases from deeplinks tests/minilinks{,-query}.ts at
 // 381207dda313ab3c1fed0a4bfc2ddbe631750411 (Unlicense).

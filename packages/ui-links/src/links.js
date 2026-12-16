@@ -73,13 +73,113 @@ export const linkOf = (id, source, target) =>
   Object.freeze({ id, from_id: source, to_id: target });
 
 /** Whether `id` is an address a link can have. */
-export const isAddress = (id) =>
+export const isNumericAddress = (id) =>
   Number.isSafeInteger(id) && id >= 1 && id <= MAX_ADDRESS;
 
+const PAIR = '@pair:';
+
+/** The spelling of a name in a query or a legacy aliases index. */
+export const isNameToken = (id) =>
+  typeof id === 'string' &&
+  id !== '' &&
+  id !== '*' &&
+  !id.startsWith('$') &&
+  !/^[0-9]+$/.test(id);
+
+/** Named addresses are distinct from numbers, wildcards and variables. */
+export function isNamedAddress(id) {
+  if (!isNameToken(id)) {
+    return false;
+  }
+  const pending = [id];
+  while (pending.length > 0) {
+    const name = pending.pop();
+    if (name.startsWith(PAIR)) {
+      const parts = structuralParts(name);
+      if (!parts) {
+        return false;
+      }
+      for (const part of parts) {
+        if (typeof part === 'string') {
+          pending.push(part);
+        }
+      }
+    }
+  }
+  return true;
+}
+
+export const isAddress = (id) => isNumericAddress(id) || isNamedAddress(id);
+
+/** Wire and LiNo references retain compatibility with decimal addresses. */
+export const referenceOf = (text) =>
+  /^[0-9]+$/.test(text) ? Number(text) : text;
+
+/** A total order across numeric and named addresses. */
+export function compareAddresses(a, b) {
+  if (typeof a === typeof b) {
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+  return typeof a === 'number' ? -1 : 1;
+}
+
+/** Canonical identity of an ordered pair of endpoint addresses. */
+export function pairAddress(source, target) {
+  checkParts(source, target);
+  return PAIR + JSON.stringify([source, target]);
+}
+
+/** A structural address defines its own ends. */
+export function checkAddressParts(id, source, target) {
+  checkParts(source, target);
+  if (
+    typeof id === 'string' &&
+    id.startsWith(PAIR) &&
+    id !== PAIR + JSON.stringify([source, target])
+  ) {
+    throw new LinksError(
+      'bad-reference',
+      `Ends do not match structural address ${id}`
+    );
+  }
+}
+
+function structuralParts(id) {
+  try {
+    const parts = JSON.parse(id.slice(PAIR.length));
+    if (
+      Array.isArray(parts) &&
+      parts.length === 2 &&
+      parts.every(
+        (part) => part === 0 || isNumericAddress(part) || isNameToken(part)
+      ) &&
+      id === PAIR + JSON.stringify(parts)
+    ) {
+      return parts;
+    }
+  } catch {
+    // Invalid JSON cannot be a structural address.
+  }
+  return null;
+}
+
+/** Initial ends of a newly reserved address. */
+export function addressParts(id) {
+  if (typeof id !== 'string' || !id.startsWith(PAIR)) {
+    return [0, 0];
+  }
+  const parts = structuralParts(id);
+  if (!parts) {
+    throw new LinksError('bad-reference', `Invalid structural address ${id}`);
+  }
+  checkParts(...parts);
+  return parts;
+}
+
 /** Check the parts of an update; throw `bad-reference` otherwise. */
-export function checkParts(source, target) {
+export function checkParts(source, target, accepts = isAddress) {
   for (const value of [source, target]) {
-    if (!Number.isSafeInteger(value) || value < 0 || value > MAX_ADDRESS) {
+    if (value !== 0 && !accepts(value)) {
       throw new LinksError('bad-reference', `Not a link address: ${value}`);
     }
   }
@@ -95,7 +195,7 @@ export function allLinks(links, query) {
     out.push(linkOf(link.id, link.from_id, link.to_id));
     return CONTINUE;
   }, query);
-  return out.sort((a, b) => a.id - b.id);
+  return out.sort((a, b) => compareAddresses(a.id, b.id));
 }
 
 /** The link at `id`, or `null`. */
@@ -122,7 +222,7 @@ export function search(links, source, target) {
   let best = null;
   links.each(
     (link) => {
-      if (best === null || link.id < best.id) {
+      if (best === null || compareAddresses(link.id, best.id) < 0) {
         best = linkOf(link.id, link.from_id, link.to_id);
       }
       return CONTINUE;
@@ -148,6 +248,12 @@ export function ensureCreated(links, id) {
   if (typeof links.createAt === 'function') {
     links.createAt(id);
     return true;
+  }
+  if (!isNumericAddress(id)) {
+    throw new LinksError(
+      'bad-reference',
+      `The storage cannot create link ${id}`
+    );
   }
   const extra = [];
   try {
@@ -187,6 +293,7 @@ export function decorate(inner, methods) {
   const out = {
     inner,
     constants: inner.constants,
+    namedAddresses: inner.namedAddresses,
     create: forward('create'),
     update: forward('update'),
     delete: forward('delete'),

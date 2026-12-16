@@ -1,5 +1,6 @@
 en
   nav
+    skip 'Skip to main content'
     start 'Get started'
     dialect 'Dialect'
     components 'Components'
@@ -15,6 +16,7 @@ en
   footer 'Built with Links UI. Public domain code, CC0 original assets. Dev mode: Alt+Shift+D or ?ui-dev.'
 ru
   nav
+    skip 'Перейти к содержанию'
     start 'Начало работы'
     dialect 'Диалект'
     components 'Компоненты'

@@ -326,7 +326,14 @@
  */
 :where(ui-app-shell) {
   display: grid;
-  height: 100dvh;
+  min-inline-size: 0;
+  block-size: var(--ui-shell-block-size, 100vh);
+}
+
+@supports (block-size: 100dvh) {
+  :where(ui-app-shell) {
+    block-size: var(--ui-shell-block-size, 100dvh);
+  }
 }
 
 :where(ui-app-shell) > [data-slot='content'] {
@@ -342,6 +349,7 @@
   box-sizing: border-box;
   background: var(--color-surface-container, var(--color-surface, Canvas));
   color: var(--color-on-surface, CanvasText);
+  overflow: auto;
 }
 
 :where(ui-app-shell[mode='bottom-bar']) {
@@ -350,8 +358,22 @@
 
 :where(ui-app-shell[mode='bottom-bar']) > [role='navigation'] {
   flex-direction: row !important;
+  flex-wrap: wrap;
   justify-content: space-around;
-  padding: var(--space-small, 0.5rem);
+  --_ui-shell-nav-padding: var(--space-small, 0.5rem);
+  padding: var(--_ui-shell-nav-padding);
+  padding-bottom: max(
+    var(--_ui-shell-nav-padding),
+    env(safe-area-inset-bottom, 0px)
+  );
+  padding-left: max(
+    var(--_ui-shell-nav-padding),
+    env(safe-area-inset-left, 0px)
+  );
+  padding-right: max(
+    var(--_ui-shell-nav-padding),
+    env(safe-area-inset-right, 0px)
+  );
   border-top: 1px solid var(--color-outline, GrayText);
 }
 
