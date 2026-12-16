@@ -1196,14 +1196,13 @@ the range. The scroll area is styled through `.ui-data-scroll`; native wheel,
 touch and nested scroll chaining are preserved. Each component also accepts
 `loading true`, `error 'message'`, and `empty 'message'`.
 
-The DOM-free modules `data/virtual-range.js`, `data/selection-model.js`,
-`data/sort-model.js`, and `data/tree-model.js` can be imported by relative source
-path internally. Public exports include `listOffsets`, `indexAt`, `listRange`,
-`anchorScrollTop`, `selectItem`, `nextSort`, `sortItems`, and `flattenTree`.
-The chat kit can reuse them without timeline logic here. `anchorScrollTop`
-takes `{keys, offsets, scrollTop}` before, `{keys, offsets}` after, and an anchor
-key, preserving that row's intra-row offset. Range ends are exclusive;
-`indexAt` returns `-1` for an empty collection.
+Import `listOffsets`, `indexAt`, `listRange`, and `anchorScrollTop` from
+`@link-foundation/ui-components/data/virtual-range` without loading ui-dom
+or registering controls. The full `/data` entry also exports `selectItem`,
+`nextSort`, `sortItems`, and `flattenTree`. The chat kit can reuse these
+DOM-free models. `anchorScrollTop` takes `{keys, offsets, scrollTop}` before,
+`{keys, offsets}` after, and an anchor key to preserve the row's intra-row
+offset. Range ends are exclusive. `indexAt` returns `-1` for an empty collection.
 
 ### Links network
 

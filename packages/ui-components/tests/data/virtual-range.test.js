@@ -5,7 +5,7 @@ import {
   indexAt,
   listRange,
   anchorScrollTop,
-} from '../../src/data/virtual-range.js';
+} from '@link-foundation/ui-components/data/virtual-range';
 
 for (const count of [0, 1, 10, 100000]) {
   test(`offsets and binary search for ${count} items`, () => {
