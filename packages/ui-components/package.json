@@ -41,6 +41,10 @@
       "types": "./src/controls/index.d.ts",
       "default": "./src/controls/index.js"
     },
+    "./controls/*": {
+      "types": "./src/controls/renderers/*.d.ts",
+      "default": "./src/controls/renderers/*.js"
+    },
     "./controls.css": "./src/controls/styles.css",
     "./links-view": {
       "types": "./src/links-view/index.d.ts",

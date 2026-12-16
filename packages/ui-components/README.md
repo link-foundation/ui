@@ -886,6 +886,18 @@ mounted.store.get('volume'); // the committed values live in the store
 <link rel="stylesheet" href="@link-foundation/ui-components/controls.css" />
 ```
 
+Import a single renderer from `@link-foundation/ui-components/controls/<kind>`
+to leave the rest of the catalog out of the bundle. Each entry exports the
+uppercase kind name with hyphens replaced by underscores and a `_KIND`
+suffix (for example, `TEXT_FIELD_KIND`). Registration is explicit.
+
+```js
+import { defineKind } from '@link-foundation/ui-dom';
+import { PROGRESS_KIND } from '@link-foundation/ui-components/controls/progress';
+
+defineKind('progress', PROGRESS_KIND);
+```
+
 `mountControls(container, text, options)` is `mountBehavior` with the
 control kinds: every value a control commits is written to the store with
 one `setProp` (one transaction per user change), then the element's
