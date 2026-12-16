@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { build } from 'esbuild';
 import {
   listOffsets,
   indexAt,
   listRange,
   anchorScrollTop,
-} from '../../src/data/virtual-range.js';
+} from '@link-foundation/ui-components/data/virtual-range';
 
 for (const count of [0, 1, 10, 100000]) {
   test(`offsets and binary search for ${count} items`, () => {
@@ -64,4 +65,23 @@ test('invalid sizes cannot poison offsets', () => {
     ],
     [0, 10, 20]
   );
+});
+
+test('bundling indexAt loads only the virtual range module', async () => {
+  const { metafile } = await build({
+    stdin: {
+      contents:
+        "export { indexAt } from '@link-foundation/ui-components/data/virtual-range';",
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    format: 'esm',
+    metafile: true,
+    write: false,
+  });
+  const inputs = Object.keys(metafile.inputs).filter(
+    (path) => path !== '<stdin>'
+  );
+  assert.equal(inputs.length, 1);
+  assert.match(inputs[0], /\/data\/virtual-range\.js$/);
 });

@@ -1196,6 +1196,10 @@ the range. The scroll area is styled through `.ui-data-scroll`; native wheel,
 touch and nested scroll chaining are preserved. Each component also accepts
 `loading true`, `error 'message'`, and `empty 'message'`.
 
+Import `listOffsets`, `indexAt`, `listRange`, and `anchorScrollTop` from
+`@link-foundation/ui-components/data/virtual-range` to calculate visible rows
+without loading ui-dom or registering controls.
+
 The DOM-free modules `data/virtual-range.js`, `data/selection-model.js`,
 `data/sort-model.js`, and `data/tree-model.js` can be imported by relative source
 path internally. Public exports include `listOffsets`, `indexAt`, `listRange`,
