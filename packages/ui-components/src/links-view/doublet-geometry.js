@@ -104,7 +104,11 @@ export function fittedCurve(curve, transform, o) {
   const cut = curve.ends
     ? { path, gaps: [0, 0, ...gaps.slice(2)] }
     : backedEnds(path, gaps, curve.references);
-  const markers = placeDoubletMarkers({ path: cut.path }, cut.gaps, o);
+  const markers = placeDoubletMarkers(
+    { path: cut.path, endDirections: curve.endDirections },
+    cut.gaps,
+    o
+  );
   const cap = o.linecap === 'butt' ? 0 : o.strokeWidth / 2;
   const trim = ['start', 'end'].map((end) =>
     compensatedMarker(o[end], end, o) ? markerTipExtension(o[end], o) + cap : 0

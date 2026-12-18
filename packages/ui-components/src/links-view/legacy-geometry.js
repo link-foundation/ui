@@ -10,15 +10,13 @@ function outside(axis, out, away = { x: 0, y: 0 }) {
     : scale(normal, -1);
 }
 
-// Diametrically opposite links share a tangent. Picking a side by the
-// projection alone lets platform-specific trig roundoff reverse the curve.
-// Keep the gallery and small automatic circles stable. Larger editor
-// circles use the original outward projection for their opposite chords.
+// Keep the published gallery stable across runtimes. Editor curves use
+// the historical outward projection even at floating-point ties.
 function chordNormal(outgoing, out, id, positions, o) {
   const normal = rotate(outgoing, 90);
   const projection = normal.x * out.x + normal.y * out.y;
   if (
-    (positions.size <= 4 || o.bendMode === 'rotate') &&
+    o.bendMode === 'rotate' &&
     (o.layout === 'circle' || (o.layout === 'auto' && positions.size <= 4)) &&
     Math.abs(projection) < 1e-12
   ) {
@@ -64,13 +62,40 @@ export function legacyAxes(pair, id, positions, o) {
   };
 }
 
-export function legacyHalf({ m, dir, axes, side, ref, pair, o, turn, n }) {
+const dot = (a, b) => a.x * b.x + a.y * b.y;
+export const aligned = (dir, chord) => dot(dir, chord) > 1 - 1e-10;
+
+export function legacyApproach(chord, dir, o, side, same, turn) {
+  const reflection = sub(scale(chord, 2 * dot(dir, chord)), dir);
+  const mirror = same && o.lens ? unit(add(reflection, chord)) : reflection;
+  if (o.angles === 'mirror') {
+    return rotate(mirror, turn);
+  }
+  const sign = chord.x * mirror.y - chord.y * mirror.x < 0 ? -1 : 1;
+  const angle = side === 0 ? o.sourceAngle : o.targetAngle;
+  const neutral = o.bendMode === 'curve' && aligned(dir, chord);
+  return rotate(chord, sign * (angle - (neutral ? 30 : 0)) + turn);
+}
+
+export function legacyHalf({
+  m,
+  dir,
+  axes,
+  side,
+  ref,
+  pair,
+  o,
+  turn,
+  n,
+  endDirections,
+}) {
   const start = side === 0;
   const sign = start ? -1 : 1;
   let end, handle, middle;
   if (!ref) {
     const length = (n === 1 ? 0.9 : 0.42) * o.free;
-    const offset = scale(rotate(axes.free, turn), sign * length);
+    endDirections[side] = rotate(axes.free, turn);
+    const offset = scale(endDirections[side], sign * length);
     end = add(m, offset);
     handle = add(m, scale(offset, 2 / 3));
     middle = length / 3;
@@ -85,6 +110,7 @@ export function legacyHalf({ m, dir, axes, side, ref, pair, o, turn, n }) {
       normal,
       turn + (!start && o.bendMode === 'rotate' ? -angle : angle)
     );
+    endDirections[side] = start ? tangent : scale(tangent, -1);
     end = m;
     handle = add(m, scale(tangent, radius * width));
     middle = (radius * Math.max(0.03, o.tension)) / 0.38;
@@ -106,7 +132,7 @@ export function legacyPath(curve, o) {
     const gap = o.links[curve.id]?.gaps[side] ?? o.gaps[side];
     const [end, handle] = side === 0 ? ['p0', 'c1'] : ['p3', 'c2'];
     const vector = sub(part[handle], part[end]);
-    const axis = unit(vector);
+    const axis = scale(curve.endDirections[side], side === 0 ? 1 : -1);
     const length =
       ref === curve.id
         ? Math.max(Math.hypot(vector.x, vector.y), gap + 0.01)

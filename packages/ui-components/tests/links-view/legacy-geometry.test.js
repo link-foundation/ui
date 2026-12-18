@@ -160,6 +160,41 @@ it('keeps opposite square tangents aligned when rotated through a projection tie
 // editor defaults. Compare every fitted control point to six decimals.
 for (const [code, query, expected] of [
   [
+    '0011',
+    'tension=0',
+    'dc894d345b5346e8b449f3d3cc228068545479a7bf7975a64492421b54bf5462',
+  ],
+  [
+    '0011',
+    'layoutAspect=0.45',
+    '965702707528d431c884e4a72f0fc23a8e2e7a4b75ed56f9439e113c3522f708',
+  ],
+  [
+    '14441121',
+    'rotation=77',
+    'ed2a613eca961cf3ce975f855cbeb05f72ddcecbb70aa8f1b4bafbf69ead8e96',
+  ],
+  [
+    '0001',
+    'bulge=180',
+    '2e674caea934143c2ca8b6414c417f09418e51d6820eaca4ddc378a65623099c',
+  ],
+  [
+    '0001',
+    'bulge=0.0001',
+    '196151d3b550095645bfbb89d7939dd5c4359b4b7b96e6d02f5e88f73e9d6df9',
+  ],
+  [
+    '000001',
+    'rotation=77&sourceAngle=20&targetAngle=45',
+    'b17d65832bbdb3ac1ba74d2681060347e02203207c898a636e9193020fa8995d',
+  ],
+  [
+    '0201',
+    'tension=0&turns=0+1',
+    'd393a32765bf2b3c4a171f5762a0d79ccb9e665fd0129f30afdcdb8f2de0ab4f',
+  ],
+  [
     '0201',
     '',
     '6c8dbfe3e23e1b38794db0b528716a3f8abc401d3439198aa6752054c2bcf60c',
@@ -253,4 +288,20 @@ it('adds the overlap bend even when only one target has been edited', () => {
   const { layoutCurves } = preview(bookmark('0201', 'turns=0+1'));
   near(layoutCurves[0].path[1].c2.y, -0.4 * Math.sin((46 * Math.PI) / 180));
   near(layoutCurves[1].path[1].c2.y, 0.4 * Math.sin(Math.PI / 4));
+});
+
+it('retains endpoint directions through manual and overlap turns at zero tension', () => {
+  const frame = preview(bookmark('0201', 'tension=0&turns=0+1'));
+  for (const [i, degrees] of [46, 225].entries()) {
+    const curve = frame.curves[i];
+    const dir = curve.endDirections[1];
+    near(dir.x, Math.cos((degrees * Math.PI) / 180));
+    near(dir.y, Math.sin((degrees * Math.PI) / 180));
+    assert.deepEqual(frame.layoutCurves[i].endDirections, curve.endDirections);
+    assert.deepEqual(curve.markers[1].direction, dir);
+  }
+  assert.equal(
+    preview({ items: decode('0201') }).curves[0].endDirections,
+    undefined
+  );
 });
