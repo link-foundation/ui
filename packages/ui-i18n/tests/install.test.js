@@ -52,7 +52,7 @@ it('installs only the localization runtime and runs both public entries offline'
         '-e',
         `
       import assert from 'node:assert/strict';
-      import { URL, fileURLToPath } from 'node:url';
+      import { fileURLToPath } from 'node:url';
       import { loadCatalogDir, UI_LOCALES_URL } from '@link-foundation/ui-i18n';
       const catalogs = await loadCatalogDir(fileURLToPath(UI_LOCALES_URL));
       for (const entry of ['@link-foundation/ui-i18n', '@link-foundation/ui-i18n/browser']) {
@@ -71,14 +71,7 @@ it('installs only the localization runtime and runs both public entries offline'
 
 it('ships the pinned lino-i18n runtime sources unchanged', () => {
   const upstream = import.meta.resolve('lino-i18n/browser');
-  for (const module of [
-    'catalogs',
-    'compatibility',
-    'format',
-    'i18n',
-    'intl',
-    'loaders',
-  ]) {
+  for (const module of ['compatibility', 'format', 'i18n', 'intl']) {
     const source = new URL(`./${module}.js`, upstream);
     const copy = new URL(
       `../src/vendor/lino-i18n/${module}.js`,

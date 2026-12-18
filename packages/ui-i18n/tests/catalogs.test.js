@@ -74,3 +74,18 @@ describe('readCatalogs and mergeCatalogs', () => {
     });
   });
 });
+
+it('uses Links Notation groups for catalog keys and preserves label and selector aliases', () => {
+  const catalogs = readCatalogs(`en:
+  dialog:
+    label: "Welcome"
+    files:
+      one: "One file"
+      other: "Many files"`);
+  expect(catalogs.en).toEqual({
+    dialog: 'Welcome',
+    'dialog.label': 'Welcome',
+    'dialog.files_one': 'One file',
+    'dialog.files_other': 'Many files',
+  });
+});

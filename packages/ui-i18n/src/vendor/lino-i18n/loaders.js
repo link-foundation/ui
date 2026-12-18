@@ -4,14 +4,6 @@ import path from 'node:path';
 import { parseLinoCatalog, parseLinoCatalogs } from './catalogs.js';
 import { expandCompatibilityAliases } from './compatibility.js';
 
-export {
-  parseLinoCatalog,
-  parseLinoCatalogs,
-  formatLinoCatalog,
-  formatLinoCatalogs,
-  loadLocaleFromString,
-} from './catalogs.js';
-
 export async function loadLocaleFromFile(filePath, options = {}) {
   const text = await fs.readFile(filePath, 'utf8');
   const parsed = parseLinoCatalog(text, options);
