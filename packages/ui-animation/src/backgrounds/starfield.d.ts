@@ -1,4 +1,4 @@
-import type { CommonOptions, LayerHandle, RandomSource } from './common.js';
+import type { CommonOptions, LayerHandle, RandomSource } from './common.d.ts';
 export interface StarLayoutPoint {
   /** Position relative to the CSS width and height. */
   x: number;
