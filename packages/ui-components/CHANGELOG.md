@@ -1,5 +1,14 @@
 # @link-foundation/ui-components
 
+## 0.10.0
+
+### Minor Changes
+
+- Expose localized settings jump targets, keyboard tab movement and a collapsible
+  network preview for host-rendered editors.
+
+  Keep localization and catalog loading available through the existing imports without installing the lino-i18n CLI, ESLint or Babel toolchain.
+
 ## 0.9.1
 
 ### Patch Changes

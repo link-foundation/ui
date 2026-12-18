@@ -1,5 +1,12 @@
 # @link-foundation/ui-designer
 
+## 0.1.11
+
+### Patch Changes
+
+- Updated dependencies
+  - @link-foundation/ui-components@0.10.0
+
 ## 0.1.10
 
 ### Patch Changes

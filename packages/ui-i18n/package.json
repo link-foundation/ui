@@ -1,6 +1,6 @@
 {
   "name": "@link-foundation/ui-i18n",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Localisation of the associative UI framework: (t KEY) message references in Links Notation documents, locale from the configuration layers, text direction, framework catalogs and CI checks, built on lino-i18n",
   "type": "module",
   "exports": {
