@@ -89,20 +89,42 @@ function place(layout, i, n, o) {
   };
 }
 
+// A one-bit difference in platform trig can swap both ends of a lens.
+// For small editor circles evaluate the sine and cosine series together
+// with guard bits, rounding only the final coordinates to doubles. The
+// rotation limit bounds the argument to four pi, so 48 terms suffice.
+function circleAxis(angle) {
+  const scale = 2 ** 128;
+  const a = BigInt(Math.trunc(angle * scale));
+  const negativeSquare = -a * a;
+  let cosine = BigInt(scale);
+  let sine = a;
+  let c = cosine;
+  let s = sine;
+  for (let k = 2n; k <= 96n && (c || s); k += 2n) {
+    c = ((c * negativeSquare) >> 256n) / (k * (k - 1n));
+    s = ((s * negativeSquare) >> 256n) / (k * (k + 1n));
+    cosine += c;
+    sine += s;
+  }
+  return { x: Number(cosine) / scale, y: Number(sine) / scale };
+}
+
 // Keep the original unit vector. Reconstructing it from scaled coordinates
 // can reverse the outward side on diametrically opposed references.
 function legacyCircle(n, o) {
   const start =
     (n === 2 ? Math.PI : n === 4 ? (-3 * Math.PI) / 4 : -Math.PI / 2) +
     o.rotation * (Math.PI / 180);
-  const radius = n > 1 ? (o.spread * 0.5) / Math.sin(Math.PI / n) : 0;
+  const axis =
+    n <= 4 && o.bendMode === 'curve'
+      ? circleAxis
+      : (angle) => ({ x: Math.cos(angle), y: Math.sin(angle) });
+  const radius = n > 1 ? (o.spread * 0.5) / axis(Math.PI / n).y : 0;
   return new Map(
     Array.from({ length: n }, (_, i) => {
       const angle = start + (2 * Math.PI * i) / n;
-      const out =
-        n === 1
-          ? rotate({ x: 0, y: -1 }, o.rotation)
-          : { x: Math.cos(angle), y: Math.sin(angle) };
+      const out = n === 1 ? rotate({ x: 0, y: -1 }, o.rotation) : axis(angle);
       return [
         o.order?.[i] ?? i + 1,
         { x: out.x * radius * o.layoutAspect, y: out.y * radius, out },
