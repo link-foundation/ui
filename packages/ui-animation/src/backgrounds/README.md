@@ -104,7 +104,6 @@ const sky = mountGroup(
 sky.updateLayer(1, { motion: 'warp' }); // zero-based
 sky.animate(false);
 sky.update({ dprCap: 1 });
-sky.dispose();
 ```
 
 On either mount, `transform(star, frame, index)` returns draw-only overrides
@@ -112,6 +111,23 @@ for a point after built-in motion. Positions remain normalized. The frame
 provides CSS width and height, DPR, reduced-motion flag `still`, and active
 seconds `time` and `dt`. Paused repaints have zero delta. Keep the callback
 pure so redraws at the same time preserve the pose.
+
+Return `stretch` to multiply the scaled width along the rotated sprite's
+local x-axis. A factor of 1 cancels the layer streak. Omit it to use the
+layer streak, which is suppressed during reduced motion. Set `centerStretch`
+to keep the point at the centre of the full width. By default the original
+left edge stays fixed.
+
+```js
+sky.updateLayer(1, {
+  transform: ({ depth = 1 }, { still }) => ({
+    stretch: still ? 1 : 1 + depth,
+    centerStretch: true,
+  }),
+});
+sky.updateLayer(1, { transform: undefined }); // restore the layer streak
+sky.dispose();
+```
 
 ## Shader backdrop and original nebula
 
