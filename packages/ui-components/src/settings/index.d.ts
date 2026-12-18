@@ -304,3 +304,35 @@ export function createSettingsPanel(
   close(): void;
   destroy(): void;
 };
+
+export interface PanelDestination {
+  key: string;
+  field: SettingField;
+  section: string;
+  tab?: string;
+  level?: string;
+}
+export interface PanelTarget extends PanelDestination {
+  label: string;
+  labels: { section: string; level?: string; tab?: string; field: string };
+}
+export function findPanelTargets(
+  schema: SettingsSchema,
+  values: SettingsValues,
+  options: {
+    query: string;
+    translate?: (
+      text: string,
+      kind: keyof PanelTarget['labels'],
+      target: PanelDestination
+    ) => string;
+    available?: (
+      context: PanelDestination & { values: SettingsValues }
+    ) => boolean;
+  }
+): PanelTarget[];
+export function nextTabIndex(
+  key: string,
+  current: number,
+  count: number
+): number | undefined;

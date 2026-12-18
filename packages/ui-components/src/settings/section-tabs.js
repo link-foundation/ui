@@ -1,6 +1,27 @@
 import { matchesCondition } from './conditions.js';
 import { availableTabs, selectedTab } from './panel-model.js';
 
+/** Index among visible tabs. Leave unrelated keys to the browser. */
+export function nextTabIndex(key, current, count) {
+  if (!count) {
+    return undefined;
+  }
+  switch (key) {
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      return (current + count - 1) % count;
+    case 'ArrowRight':
+    case 'ArrowDown':
+      return (current + 1) % count;
+    default:
+      return undefined;
+  }
+}
+
 /** ARIA tabs with automatic activation and roving keyboard focus. */
 export function tabBar(
   context,
@@ -28,17 +49,7 @@ export function tabBar(
     tab.addEventListener('keydown', (event) => {
       const visible = entries.filter((e) => !e.tab.hidden);
       const current = visible.findIndex((e) => e.tab === tab);
-      let next;
-      if (event.key === 'Home') {
-        next = 0;
-      } else if (event.key === 'End') {
-        next = visible.length - 1;
-      } else if (
-        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)
-      ) {
-        const direction = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
-        next = (current + direction + visible.length) % visible.length;
-      }
+      const next = nextTabIndex(event.key, current, visible.length);
       if (next !== undefined) {
         event.preventDefault();
         choose(visible[next].value);
@@ -134,7 +145,7 @@ export function refreshSection(chrome, state, context) {
     for (const entry of levels.entries) {
       const owns = section.fields.some(
         (field) =>
-          field.props.level === entry.value &&
+          [].concat(field.props.level).includes(entry.value) &&
           matchesCondition(field.props['visible-when'], values) &&
           values[field.key] !== null
       );

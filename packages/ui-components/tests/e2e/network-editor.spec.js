@@ -406,3 +406,61 @@ test('host mounts localize actions and release a held key outside the default ro
   );
   await expect(actions.getByRole('button')).toHaveCount(0);
 });
+
+test('compact preview follows the export without moving slider focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const image = page.locator('.network-compact-preview img');
+  const slider = page.getByLabel('strokeWidth', { exact: true });
+  await expect(image).toHaveCount(0);
+  await slider.focus();
+  const center = () =>
+    slider.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await center();
+  await expect(image).toBeVisible();
+  const initial = await image.getAttribute('src');
+  await slider.press('ArrowRight');
+  await expect(image).not.toHaveAttribute('src', initial);
+  await expect
+    .poll(() =>
+      image.evaluate(
+        (img) =>
+          img.naturalWidth > 0 &&
+          decodeURIComponent(img.src.split(',')[1]) ===
+            globalThis.networkEditorExample.presentation.toSvg()
+      )
+    )
+    .toBe(true);
+  for (const [width, height] of [
+    [320, 640],
+    [640, 320],
+    [768, 1024],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await center();
+    await expect(slider).toBeFocused();
+    const dock = await page
+      .locator('.network-compact-preview > div')
+      .boundingBox();
+    expect(dock.y).toBe(16);
+    expect(dock.y + dock.height).toBeLessThan(
+      (await slider.locator('..').boundingBox()).y
+    );
+    expect(
+      await page.evaluate(() => globalThis.document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(width);
+  }
+  const toggle = page.getByRole('button', { name: 'Live preview' });
+  await toggle.focus();
+  await toggle.press('Enter');
+  await expect(image).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+  await toggle.press('Enter');
+  await expect(image).toBeVisible();
+  await slider.focus();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(toggle).toHaveCount(0);
+  await expect(slider).toBeFocused();
+});

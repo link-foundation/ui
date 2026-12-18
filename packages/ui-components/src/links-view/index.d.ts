@@ -1208,3 +1208,14 @@ export function doubletOptionAvailability(
   items: DoubletInput,
   options?: string
 ): Record<string, boolean>;
+
+export function mountCompactPreview(
+  controls: HTMLElement,
+  options: {
+    original: HTMLElement;
+    svg: string;
+    media?: string;
+    offset?: number;
+    label?: string;
+  }
+): { update(svg: string, offset?: number): void; dispose(): void };
