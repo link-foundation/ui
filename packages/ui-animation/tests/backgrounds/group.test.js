@@ -114,3 +114,44 @@ test('one clock drives orbit, drift, warp and host transforms through pause and 
   group.dispose();
   assert.equal(e.frames.size, 0);
 });
+
+test('per-star stretch overrides the layer streak and can stay centred', () => {
+  const e = environment();
+  const group = mountGroup(e.canvas, [
+    {
+      speed: 400,
+      streak: 1,
+      layout: () =>
+        [0, 1].map((depth) => ({
+          x: depth ? 0.75 : 0.25,
+          y: 0.5,
+          scale: 1,
+          depth,
+          rotation: 90,
+        })),
+      createSprites: () => [{ image: 'dot', size: 10 }],
+    },
+  ]);
+  const rectangles = () =>
+    e.calls
+      .filter(([op]) => op === 'drawImage')
+      .slice(-2)
+      .map((call) => call.slice(2));
+  const legacy = [-5, -5, 20, 10];
+  assert.deepEqual(rectangles(), [legacy, legacy]);
+  group.updateLayer(0, {
+    transform: ({ depth }) => ({ stretch: 1 + depth, centerStretch: true }),
+  });
+  e.tick(0);
+  assert.deepEqual(rectangles(), [
+    [-5, -5, 10, 10],
+    [-10, -5, 20, 10],
+  ]);
+  group.updateLayer(0, { transform: () => ({ scale: 2, stretch: 1.5 }) });
+  e.tick(100);
+  assert.deepEqual(rectangles()[0], [-10, -10, 30, 20]);
+  group.updateLayer(0, { transform: undefined });
+  e.tick(200);
+  assert.deepEqual(rectangles(), [legacy, legacy]);
+  group.dispose();
+});
