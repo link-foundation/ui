@@ -147,3 +147,11 @@ gaps 0.07 0.07 0 0`;
     assert.equal(hash.digest('hex'), expected[n - 1]);
   }
 });
+
+it('keeps opposite square tangents aligned when rotated through a projection tie', () => {
+  const { curves } = preview(bookmark('33001100', 'rotation=5'));
+  for (const i of [0, 2]) {
+    near(curves[i].direction.x, Math.cos((-40 * Math.PI) / 180));
+    near(curves[i].direction.y, Math.sin((-40 * Math.PI) / 180));
+  }
+});
