@@ -43,3 +43,6 @@ packages/ui-convert/tests/export/fixtures/
 
 # Generated LiNo site HTML entries
 packages/site/.lino-pages/
+
+# Runtime files verified against the pinned npm package by install.test.js
+packages/ui-i18n/src/vendor/lino-i18n/

@@ -4,11 +4,11 @@
  * text from catalogs through lino-i18n.
  */
 
+import { createI18n } from './vendor/lino-i18n/i18n.js';
 import {
-  createI18n,
   determineLocale,
   getLocaleDirection,
-} from 'lino-i18n/browser';
+} from './vendor/lino-i18n/intl.js';
 import { isMessage, parseMessage } from './message.js';
 import { localizeDocument } from './document.js';
 

@@ -12,6 +12,7 @@ const localPlugin = {
 };
 
 export default [
+  { ignores: ['packages/ui-i18n/src/vendor/lino-i18n/**'] },
   js.configs.recommended,
   prettierConfig,
   {
