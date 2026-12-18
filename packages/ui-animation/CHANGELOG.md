@@ -1,5 +1,17 @@
 # @link-foundation/ui-animation
 
+## 0.3.0
+
+### Minor Changes
+
+- Export `placeSections` from the settings entry point so hosts can balance ordered sections using their own height estimates.
+
+  Preserve historical network layout, loop angles and free ends when opening legacy bookmarks in the editor.
+
+  Composite ordered star layers on one canvas with `mountGroup` and customize individual stars with a frame transform.
+
+  Keep collision solver turns on each endpoint's configured step grid before scoring.
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @link-foundation/ui-designer
 
+## 0.1.9
+
+### Patch Changes
+
+- Updated dependencies
+  - @link-foundation/ui-animation@0.3.0
+  - @link-foundation/ui-components@0.9.0
+
 ## 0.1.8
 
 ### Patch Changes

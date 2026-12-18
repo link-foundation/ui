@@ -1,6 +1,6 @@
 {
   "name": "@link-foundation/ui-animation",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Animations of the associative UI framework written in Links Notation: a declarative model of keyframe tracks, easings, springs, timelines and state triggers, a pure seeded sampler, safety validators and a WAAPI player",
   "type": "module",
   "exports": {
