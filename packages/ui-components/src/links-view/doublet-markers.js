@@ -33,6 +33,9 @@ export function markerExtent(marker, o) {
   if (marker.shape === 'none') {
     return 0;
   }
+  if (o.geometryProfile === 'legacy') {
+    return marker.size + Math.hypot(marker.offset, marker.across);
+  }
   const tip = ['arrow', 'triangle', 'tail'].includes(marker.shape)
     ? markerTipExtension(marker, o)
     : 0;

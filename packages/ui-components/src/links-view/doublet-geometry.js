@@ -1,3 +1,4 @@
+import { legacyBounds, legacyPath } from './legacy-geometry.js';
 import { add, sub, scale, pathBounds, segmentLength } from './geometry.js';
 import { doubletPairs, readDoubletOptions } from './doublet-options.js';
 import { doubletPlaces } from './doublet-layout.js';
@@ -26,7 +27,9 @@ function fit(curves, o, pairs, index) {
       )
     )
   );
-  const boxes = curves.map((c) => pathBounds(c.path));
+  const boxes = curves.map((c) =>
+    c.ends ? legacyBounds(c, o) : pathBounds(c.path)
+  );
   const box = boxes.reduce(
     (b, c) => ({
       minX: Math.min(b.minX, c.minX),
@@ -87,16 +90,20 @@ function backedEnds(path, gaps, references = [false, false]) {
 export function fittedCurve(curve, transform, o) {
   const [k, x, y] = transform,
     point = (p) => add(scale(p, k), { x, y });
-  const path = curve.path.map(({ p0, c1, c2, p3 }) => ({
-    p0: point(p0),
-    c1: point(c1),
-    c2: point(c2),
-    p3: point(p3),
-  }));
+  const path = (curve.ends ? legacyPath(curve, o) : curve.path).map(
+    ({ p0, c1, c2, p3 }) => ({
+      p0: point(p0),
+      c1: point(c1),
+      c2: point(c2),
+      p3: point(p3),
+    })
+  );
   const gaps = (o.links[curve.id]?.gaps ?? [null, null, null, null]).map(
     (v, i) => (v ?? o.gaps[i]) * (i < 2 ? k : 1)
   );
-  const cut = backedEnds(path, gaps, curve.references);
+  const cut = curve.ends
+    ? { path, gaps: [0, 0, ...gaps.slice(2)] }
+    : backedEnds(path, gaps, curve.references);
   const markers = placeDoubletMarkers({ path: cut.path }, cut.gaps, o);
   const cap = o.linecap === 'butt' ? 0 : o.strokeWidth / 2;
   const trim = ['start', 'end'].map((end) =>

@@ -1,3 +1,4 @@
+import { angleControls } from '../doublet-options.js';
 import { doubletPalettes } from '../doublet-colors.js';
 import { parseNested } from '@link-foundation/ui-core';
 
@@ -12,6 +13,7 @@ layoutAspect number 1 0.3 3 0.1 layout always
 columns number 0 0 30 1 layout grid
 spread number 1 0 100 0.1 layout always
 rotation number 0 -180 180 1 layout always
+geometryProfile choice modern 'modern legacy' geometry always
 free number 1 0 10 0.1 geometry free
 loop number 1 0 10 0.1 geometry loop
 bulge number 0 -180 180 1 geometry always
@@ -154,13 +156,14 @@ export function optionAvailable(field, links, options) {
   const referenced = links.some((pair, i) =>
     pair.some((v) => v !== 0 && v !== i + 1)
   );
+  const controls = angleControls(links, options, referenced);
   const predicates = {
     always: true,
     free: links.some((pair) => pair.includes(0)),
     loop: self,
     loopCurve: self && options.bendMode === 'curve',
-    referenced,
-    fixed: referenced && options.angles === 'fixed',
+    referenced: controls.angles,
+    fixed: controls[field.key],
     grid:
       ['grid', 'hex', 'dice'].includes(options.layout) ||
       (options.layout === 'auto' && links.length > 4),
