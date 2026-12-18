@@ -63,14 +63,8 @@ function dicePoint(i, n, columns) {
 function place(layout, i, n, o) {
   const cols = o.columns || Math.ceil(Math.sqrt(n / o.layoutAspect));
   if (layout === 'circle') {
-    if (o.geometryProfile === 'legacy' && n === 2) {
-      return rotate({ x: 0.5, y: 0 }, 180 * (i + 1));
-    }
     const radius = n > 1 ? 1 / (2 * Math.sin(Math.PI / n)) : 0;
-    const start =
-      o.geometryProfile === 'legacy' && n === 4
-        ? (-3 * Math.PI) / 4
-        : -Math.PI / 2;
+    const start = -Math.PI / 2;
     const a = (2 * Math.PI * i) / n + start;
     return { x: radius * Math.cos(a), y: radius * Math.sin(a) };
   }
@@ -95,13 +89,92 @@ function place(layout, i, n, o) {
   };
 }
 
+// Keep the original unit vector. Reconstructing it from scaled coordinates
+// can reverse the outward side on diametrically opposed references.
+function legacyCircle(n, o) {
+  const start =
+    (n === 2 ? Math.PI : n === 4 ? (-3 * Math.PI) / 4 : -Math.PI / 2) +
+    o.rotation * (Math.PI / 180);
+  const radius = n > 1 ? (o.spread * 0.5) / Math.sin(Math.PI / n) : 0;
+  return new Map(
+    Array.from({ length: n }, (_, i) => {
+      const angle = start + (2 * Math.PI * i) / n;
+      const out =
+        n === 1
+          ? rotate({ x: 0, y: -1 }, o.rotation)
+          : { x: Math.cos(angle), y: Math.sin(angle) };
+      return [
+        o.order?.[i] ?? i + 1,
+        { x: out.x * radius * o.layoutAspect, y: out.y * radius, out },
+      ];
+    })
+  );
+}
+
+function hexRings(n) {
+  const points = [{ x: 0, y: 0 }];
+  for (let r = 1; points.length < n; r++) {
+    let x = -r / 2,
+      y = -r;
+    for (const [dx, dy] of [
+      [1, 0],
+      [0.5, 1],
+      [-0.5, 1],
+      [-1, 0],
+      [-0.5, -1],
+      [0.5, -1],
+    ]) {
+      for (let j = 0; j < r && points.length < n; j++) {
+        points.push({ x, y: (y * Math.sqrt(3)) / 2 });
+        x += dx;
+        y += dy;
+      }
+    }
+  }
+  return points;
+}
+
+function hostPlaces(placement, n) {
+  if (!Array.isArray(placement) || placement.length !== n) {
+    throw new RangeError('Expected one placement per link');
+  }
+  const result = new Map();
+  for (let i = 0; i < n; i++) {
+    const { at, out } = placement[i] ?? {};
+    if (
+      ![at, out].every(
+        (v) =>
+          Array.isArray(v) &&
+          v.length === 2 &&
+          Number.isFinite(v[0]) &&
+          Number.isFinite(v[1])
+      ) ||
+      !Math.hypot(...out)
+    ) {
+      throw new TypeError('Expected finite at and nonzero out vectors');
+    }
+    result.set(i + 1, { x: at[0], y: at[1], out: { x: out[0], y: out[1] } });
+  }
+  return result;
+}
+
 /** Layout coordinates precede the uniform box fit. Circle neighbours are one unit apart. */
-export function doubletPlaces(pairs, o) {
+export function doubletPlaces(pairs, o, placement) {
   const n = pairs.length;
   const layout = o.layout === 'auto' ? (n <= 4 ? 'circle' : 'hex') : o.layout;
-  const points = ['force', 'layered'].includes(layout)
-    ? graphPlaces(pairs, layout, o)
-    : Array.from({ length: n }, (_, i) => place(layout, i, n, o));
+  const legacy = o.geometryProfile === 'legacy';
+  if (legacy && placement !== undefined) {
+    return hostPlaces(placement, n);
+  }
+  if (legacy && layout === 'circle') {
+    return legacyCircle(n, o);
+  }
+  const points =
+    legacy && layout === 'hex'
+      ? hexRings(n)
+      : ['force', 'layered'].includes(layout)
+        ? graphPlaces(pairs, layout, o)
+        : Array.from({ length: n }, (_, i) => place(layout, i, n, o));
   if (layout === 'spiral') {
     normalizeSpacing(points);
   }
@@ -110,11 +183,24 @@ export function doubletPlaces(pairs, o) {
     : { x: 0, y: 0 };
   const order =
     layout === 'circle' && o.order ? o.order : points.map((_, i) => i + 1);
-  if (layout === 'circle' && o.geometryProfile === 'legacy') {
+  if (legacy) {
     return new Map(
       points.map((p, i) => {
-        const { x, y } = rotate(scale(p, o.spread), o.rotation);
-        return [order[i], { x: x * o.layoutAspect, y }];
+        const at = rotate(
+          {
+            x: (p.x - center.x) * o.spread * o.layoutAspect,
+            y: (p.y - center.y) * o.spread,
+          },
+          o.rotation
+        );
+        const out =
+          Math.hypot(at.x, at.y) > 1e-9
+            ? unit(at)
+            : rotate(
+                { x: 0, y: -1 },
+                i * 180 * (3 - Math.sqrt(5)) + o.rotation
+              );
+        return [i + 1, { ...at, out }];
       })
     );
   }

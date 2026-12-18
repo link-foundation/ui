@@ -34,7 +34,12 @@ export function createDoubletProvider({
   const solve = createCollisionSolver(worker);
   return {
     geometry({ input }) {
-      const frame = doubletGeometry(input.items, input.options, input.index);
+      const frame = doubletGeometry(
+        input.items,
+        input.options,
+        input.index,
+        input.placement
+      );
       debug?.('doublet:geometry', {
         links: frame.pairs.length,
         transform: frame.transform,
@@ -43,7 +48,10 @@ export function createDoubletProvider({
       return frame;
     },
     async solve({ input, frame, signal }) {
-      const solution = await solve(input.items, input.options, { signal });
+      const solution = await solve(input.items, input.options, {
+        signal,
+        placement: input.placement,
+      });
       const options =
         solution.before && solution.frame && !isUnchanged(frame, solution)
           ? applyDoubletSolution(input.options, solution)
@@ -52,7 +60,12 @@ export function createDoubletProvider({
       return {
         options,
         frame: {
-          ...doubletGeometry(input.items, options, input.index),
+          ...doubletGeometry(
+            input.items,
+            options,
+            input.index,
+            input.placement
+          ),
           solution,
         },
       };

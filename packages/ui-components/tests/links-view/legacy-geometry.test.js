@@ -155,3 +155,102 @@ it('keeps opposite square tangents aligned when rotated through a projection tie
     near(curves[i].direction.y, Math.sin((-40 * Math.PI) / 180));
   }
 });
+
+// Unpainted glyphCurves from konard/konard.github.io@793dff9 with the
+// editor defaults. Compare every fitted control point to six decimals.
+for (const [code, query, expected] of [
+  [
+    '0201',
+    '',
+    '6c8dbfe3e23e1b38794db0b528716a3f8abc401d3439198aa6752054c2bcf60c',
+  ],
+  [
+    '0201',
+    'turns=0+1,0+1',
+    '2af0b5a6d315dd23a415e8ad96f583bacaba804fec261e3af85f0c02f52f7eaf',
+  ],
+  [
+    '0201',
+    'turns=0+-45,0+-45',
+    '8ca4c5a8a9815df06d233b41a043d8fc64af45090c4d3f809a6218b625db5f94',
+  ],
+  [
+    '0012',
+    'rotation=77',
+    '8f947c5b54b3064db648ef47c56cf5e7006dc3662479e60bc0b46eef7924bd68',
+  ],
+  [
+    '0021',
+    'spread=0.982',
+    '6662e1b039d07e0551d50fee5f466a265832e451abe04bdbcd1482a76d407449',
+  ],
+  [
+    '000002456333',
+    'placement=circle',
+    'df5e7168b52e7e51e1c99f939021ed9cf5ea59fab3b47c36980403e7b94b1d0f',
+  ],
+  [
+    '1122334455',
+    '',
+    '1749fe3c4b88130c2248e94605bb9840bb05ba7d236c36f96af8fe03f6efab9c',
+  ],
+  [
+    '1122334455',
+    'placement=square',
+    '97aa8cf1256fb17319a1a29a80b7aec0dbbf492276f13b8079a8b3e5aa4e7cac',
+  ],
+  [
+    '00',
+    'padding=6.11&bulge=0.5',
+    'eebf5325bdf60185e6272067f9c9dd45dbc0e39a78b69306dd696ddf1ba77bd1',
+  ],
+]) {
+  it(`matches historical control points for ${code} ${query}`, () => {
+    const { curves } = preview(bookmark(code, query));
+    const points = curves.flatMap((c) =>
+      c.path.flatMap(({ p0, c1, c2, p3 }) => [p0, c1, c2, p3])
+    );
+    const values = points.flatMap(({ x, y }) => [
+      Math.round(x * 1e6),
+      Math.round(y * 1e6),
+    ]);
+    assert.equal(
+      createHash('sha256').update(JSON.stringify(values)).digest('hex'),
+      expected
+    );
+  });
+}
+it('keeps fractional legacy inputs through persisted editor state', () => {
+  const { options } = preview(bookmark('00', 'padding=6.11&bulge=0.5'));
+  assert.equal(options.padding, 6.11);
+  assert.equal(options.bulge, 0.5);
+  assert.equal(fromParams('padding=6.11').padding, 6);
+});
+it('uses host positions and outward axes in previews and solver frames', async () => {
+  const custom = createNetworkEditorProvider({
+    Worker: undefined,
+    placeLinks: () => [
+      { at: [2, 3], out: [1, 0] },
+      { at: [2, 3], out: [0, -1] },
+    ],
+  });
+  for (const layout of ['hex', 'dice', 'cards', 'force']) {
+    const input = bookmark('0000', `placement=${layout}&passes=1&solveRange=1`);
+    const frame = custom.geometry({ input });
+    near(frame.places.get(1).x, 2);
+    near(frame.layoutCurves[0].direction.y, 1);
+    near(frame.layoutCurves[1].direction.x, 1);
+    const result = await custom.solve({ input, frame });
+    assert.deepEqual(
+      result.frame.curves,
+      custom.geometry({ input: { ...input, options: result.options } }).curves
+    );
+    near(result.frame.places.get(2).y, 3);
+  }
+});
+
+it('adds the overlap bend even when only one target has been edited', () => {
+  const { layoutCurves } = preview(bookmark('0201', 'turns=0+1'));
+  near(layoutCurves[0].path[1].c2.y, -0.4 * Math.sin((46 * Math.PI) / 180));
+  near(layoutCurves[1].path[1].c2.y, 0.4 * Math.sin(Math.PI / 4));
+});
