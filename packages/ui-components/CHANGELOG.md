@@ -1,5 +1,11 @@
 # @link-foundation/ui-components
 
+## 0.9.1
+
+### Patch Changes
+
+- 01dad50: Preserve legacy network overlap turns, outward directions, hex placement and fractional slider values. Accept host placements in the editor preview and collision solver.
+
 ## 0.9.0
 
 ### Minor Changes
