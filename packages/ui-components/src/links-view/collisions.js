@@ -471,7 +471,7 @@ function chooseWinner(context) {
 export function solveCollisions(
   links,
   options = {},
-  { signal, geometry, gapPrecision } = {}
+  { signal, geometry, gapPrecision, placement } = {}
 ) {
   abort(signal);
   const gapScale =
@@ -483,7 +483,7 @@ export function solveCollisions(
     typeof options === 'string'
       ? options
       : rendererOptions(options, pairs.length);
-  const native = doubletGeometry(pairs, source);
+  const native = doubletGeometry(pairs, source, undefined, placement);
   const fitted = geometry ? geometry(pairs, native.options) : native;
   const frame = {
     ...native,

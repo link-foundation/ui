@@ -919,7 +919,13 @@ export function syncNetworkUrl(
 ): { flush(): void; dispose(): void };
 
 export function createNetworkEditorProvider(
-  configuration?: DoubletProviderSettings
+  configuration?: DoubletProviderSettings & {
+    placeLinks?: (
+      count: number,
+      options: Record<string, unknown> & { placement: string; order: string },
+      items: number[][]
+    ) => Array<{ at: [number, number]; out: [number, number] }> | undefined;
+  }
 ): NetworkPresentationProvider<DoubletFrame>;
 
 /** Job execution only; this does not provide a collision search algorithm. */
