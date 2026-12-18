@@ -25,6 +25,7 @@ function defaults() {
     explicit: [],
   });
   return {
+    geometryProfile: 'modern',
     layout: 'auto',
     forceDistance: 1,
     forceCharge: 0.6,
@@ -128,6 +129,7 @@ const RANGES = Object.freeze({
   height: Object.freeze([64, 4096]),
 });
 const ENUMS = Object.freeze({
+  geometryProfile: 'modern legacy',
   layout: 'auto circle grid hex spiral dice cards force layered',
   angles: 'fixed mirror',
   dash: 'solid dashed dotted dashdot long',
@@ -407,4 +409,18 @@ export function doubletPairs(items) {
       return n;
     });
   });
+}
+
+/** Legacy angle fields follow the reference on their own side, including loops. */
+export function angleControls(pairs, options, reference) {
+  const legacy = options.geometryProfile === 'legacy';
+  const enabled = (side) =>
+    legacy ? pairs.some((pair) => pair[side] !== 0) : reference;
+  const source = enabled(0),
+    target = enabled(1);
+  return {
+    angles: source || target,
+    sourceAngle: source && options.angles === 'fixed',
+    targetAngle: target && options.angles === 'fixed',
+  };
 }

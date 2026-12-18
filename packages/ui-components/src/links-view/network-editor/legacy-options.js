@@ -46,6 +46,7 @@ export const legacyOptionKeys = Object.freeze(
 );
 
 const legacyDefaults = Object.freeze({
+  geometryProfile: 'legacy',
   palette: 'site',
   color: '#e6edf7',
   forceCollision: 0.6,

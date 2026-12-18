@@ -1,4 +1,8 @@
-import { doubletPairs, readDoubletOptions } from './doublet-options.js';
+import {
+  angleControls,
+  doubletPairs,
+  readDoubletOptions,
+} from './doublet-options.js';
 import { doubletGeometry } from './doublet-geometry.js';
 import { doubletToSvg } from './doublet-svg.js';
 import { compensatedMarker } from './doublet-markers.js';
@@ -73,7 +77,7 @@ export function doubletOptionAvailability(items, options = '') {
   );
   const reference = referenceCounts.some((count) => count > 0);
   const singleReference = referenceCounts.includes(1);
-  const fixedAngles = reference && o.angles === 'fixed';
+  const legacy = o.geometryProfile === 'legacy';
   const forceMultiple = o.layout === 'force' && pairs.length > 1;
   const result = {
     ...Object.fromEntries(Object.keys(o).map((key) => [key, true])),
@@ -87,10 +91,8 @@ export function doubletOptionAvailability(items, options = '') {
     forceCollision: forceMultiple,
     free,
     bulge: loop || singleReference,
-    tension: reference || free,
-    angles: reference,
-    sourceAngle: fixedAngles,
-    targetAngle: fixedAngles,
+    tension: reference || (legacy ? loop : free),
+    ...angleControls(pairs, o, reference),
     turns: pairs.length > 0,
     order:
       pairs.length > 1 &&

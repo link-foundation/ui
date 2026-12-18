@@ -1,3 +1,4 @@
+import { legacyAxes, legacyHalf } from './legacy-geometry.js';
 import {
   add,
   sub,
@@ -49,7 +50,11 @@ function endDirection(chord, tangent, o, side, same, turn) {
   }
   const across = chord.x * tangent.y - chord.y * tangent.x;
   if (o.bendMode === 'curve' && Math.abs(across) < 1e-10) {
-    return rotate(chord, turn);
+    const angle = side === 0 ? o.sourceAngle : o.targetAngle;
+    return rotate(
+      chord,
+      turn + (o.geometryProfile === 'legacy' ? angle - 30 : 0)
+    );
   }
   const toward = Math.sin((mirror * Math.PI) / 180) < 0 ? -1 : 1;
   return rotate(
@@ -57,7 +62,11 @@ function endDirection(chord, tangent, o, side, same, turn) {
     toward * (side === 0 ? o.sourceAngle : o.targetAngle) + turn
   );
 }
-function half({ m, dir, ref, id, side, pair, positions, o, turn, n }) {
+function half(input) {
+  const { m, dir, ref, id, side, pair, positions, o, turn, n, axes } = input;
+  if (axes && (!ref || ref === id)) {
+    return legacyHalf(input);
+  }
   const sign = side === 0 ? -1 : 1;
   if (ref === id) {
     const radius = (n === 1 ? 1.25 : 0.8) * o.loop;
@@ -99,11 +108,16 @@ export function doubletCurves(pairs, positions, o) {
   const curves = pairs.map((pair, i) => {
     const id = i + 1,
       m = positions.get(id),
-      dir = direction(pair, id, positions, o);
+      axes =
+        o.geometryProfile === 'legacy'
+          ? legacyAxes(pair, id, positions, o)
+          : null,
+      dir = axes?.dir ?? direction(pair, id, positions, o);
     const turns = o.links[id]?.turns ?? [0, 0];
     const path = pair.map((ref, side) =>
       half({
         m,
+        axes,
         dir,
         ref,
         id,
@@ -118,7 +132,14 @@ export function doubletCurves(pairs, positions, o) {
     // Ends at another link's middle; their start/end gaps back off along the
     // end tangent when fitted.
     const references = pair.map((ref) => ref !== 0 && ref !== id);
-    return { id, middle: m, direction: dir, path, references };
+    return {
+      id,
+      middle: m,
+      direction: dir,
+      path,
+      references,
+      ...(axes ? { ends: pair } : {}),
+    };
   });
   bendOverlaps(curves, pairs, o);
   return curves;

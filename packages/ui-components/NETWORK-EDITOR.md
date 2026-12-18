@@ -189,3 +189,16 @@ frame URLs, byte-identical PNG/JPEG/WebP downloads where the browser supports
 encoding, JPEG matte pixels, one-link-per-line LiNo, clipboard user activation,
 host-mounted panels, accessibility and notation-panel visual baselines.
 The example intentionally leaves Apply disabled without a real solver callback.
+
+### Historical geometry
+
+Reading a historical bookmark with `networkOptionsFromParams(params, { legacy: true })`
+or detecting legacy fields selects `geometryProfile: 'legacy'`. This choice survives
+canonical URL and LiNo serialization, including solved frames. Set the profile
+directly to use historical geometry without changing style defaults. Ordinary
+editor input uses `'modern'` and omits the profile from saved options.
+
+The legacy circle starts a pair on the left and a square at the upper left.
+Fixed loop angles are independent offsets from 30° at the source and target.
+Free ends turn about the middle and ignore reference gaps. The same fitted
+curves feed the preview, collision solver and SVG at any glyph size.
