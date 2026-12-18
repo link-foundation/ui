@@ -1,4 +1,9 @@
-import { legacyAxes, legacyHalf } from './legacy-geometry.js';
+import {
+  aligned,
+  legacyApproach,
+  legacyAxes,
+  legacyHalf,
+} from './legacy-geometry.js';
 import {
   add,
   sub,
@@ -34,6 +39,9 @@ function direction(pair, id, positions, o) {
   return o.bendMode === 'rotate' ? rotate(outward, o.bulge) : outward;
 }
 function endDirection(chord, tangent, o, side, same, turn) {
+  if (o.geometryProfile === 'legacy') {
+    return legacyApproach(chord, tangent, o, side, same, turn);
+  }
   const a = (Math.atan2(chord.y, chord.x) * 180) / Math.PI;
   const mid = (Math.atan2(tangent.y, tangent.x) * 180) / Math.PI;
   // The mirror end (a lens for two references to one link), in degrees from
@@ -50,11 +58,7 @@ function endDirection(chord, tangent, o, side, same, turn) {
   }
   const across = chord.x * tangent.y - chord.y * tangent.x;
   if (o.bendMode === 'curve' && Math.abs(across) < 1e-10) {
-    const angle = side === 0 ? o.sourceAngle : o.targetAngle;
-    return rotate(
-      chord,
-      turn + (o.geometryProfile === 'legacy' ? angle - 30 : 0)
-    );
+    return rotate(chord, turn);
   }
   const toward = Math.sin((mirror * Math.PI) / 180) < 0 ? -1 : 1;
   return rotate(
@@ -62,6 +66,12 @@ function endDirection(chord, tangent, o, side, same, turn) {
     toward * (side === 0 ? o.sourceAngle : o.targetAngle) + turn
   );
 }
+function referenceChord(axes, side, m, end, dir) {
+  return axes
+    ? axes.chords[side]
+    : unit(side === 0 ? sub(m, end) : sub(end, m), dir);
+}
+
 function half(input) {
   const { m, dir, ref, id, side, pair, positions, o, turn, n, axes } = input;
   if (axes && (!ref || ref === id)) {
@@ -82,12 +92,15 @@ function half(input) {
     ref === 0
       ? add(m, scale(dir, sign * (n === 1 ? 0.9 : 0.42) * o.free))
       : positions.get(ref);
-  const chord = unit(side === 0 ? sub(m, end) : sub(end, m), dir);
+  const chord = referenceChord(axes, side, m, end, dir);
   const handle = o.tension * distance(m, end);
   const endDir =
     ref === 0
       ? rotate(dir, turn)
       : endDirection(chord, dir, o, side, pair[0] === pair[1], turn);
+  if (axes) {
+    input.endDirections[side] = endDir;
+  }
   return side === 0
     ? {
         p0: end,
@@ -114,10 +127,12 @@ export function doubletCurves(pairs, positions, o) {
           : null,
       dir = axes?.dir ?? direction(pair, id, positions, o);
     const turns = o.links[id]?.turns ?? [0, 0];
+    const endDirections = axes ? [] : undefined;
     const path = pair.map((ref, side) =>
       half({
         m,
         axes,
+        endDirections,
         dir,
         ref,
         id,
@@ -138,7 +153,7 @@ export function doubletCurves(pairs, positions, o) {
       direction: dir,
       path,
       references,
-      ...(axes ? { ends: pair } : {}),
+      ...(axes ? { ends: pair, endDirections } : {}),
     };
   });
   if (o.geometryProfile === 'legacy') {
@@ -154,7 +169,7 @@ export function doubletCurves(pairs, positions, o) {
 // spans can overlap even when their endpoints have different link IDs.
 function bendLegacyOverlaps(curves) {
   const straight = [];
-  for (const { id, direction, path, references } of curves) {
+  for (const { id, direction, path, references, endDirections } of curves) {
     path.forEach((s, side) => {
       if (!references[side]) {
         return;
@@ -162,10 +177,10 @@ function bendLegacyOverlaps(curves) {
       const chord = sub(s.p3, s.p0);
       const span = Math.hypot(chord.x, chord.y);
       const axis = unit(chord);
-      if (!span || axis.x * direction.x + axis.y * direction.y <= 1 - 1e-10) {
+      if (!span || !aligned(direction, axis)) {
         return;
       }
-      straight.push({ id, s, side, axis, span });
+      straight.push({ id, s, side, axis, span, endDirections });
     });
   }
   const bent = new Set();
@@ -195,6 +210,8 @@ function bendLegacyOverlaps(curves) {
     }
   }
   for (const entry of bent) {
+    const { endDirections, side } = entry;
+    endDirections[side] = rotate(endDirections[side], 45);
     bendHandle(entry);
   }
 }

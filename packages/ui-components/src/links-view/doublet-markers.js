@@ -111,6 +111,9 @@ export function placeDoubletMarkers(curve, gaps, o) {
     length += marker.offset * (end === 'end' ? -1 : 1);
     const extension = compensated ? markerTipExtension(marker, o) : 0;
     const at = curveAtDistance(curve.path, length);
+    if (curve.endDirections && !marker.offset && end !== 'middle') {
+      at.direction = curve.endDirections[end === 'start' ? 0 : 1];
+    }
     const normal = rotate(at.direction, 90);
     const compensatedPoint = add(
       at.point,

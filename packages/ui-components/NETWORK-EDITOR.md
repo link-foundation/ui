@@ -206,6 +206,11 @@ curves feed the preview, collision solver and SVG at any glyph size.
 Legacy imports retain finite in-range slider values such as `padding=6.11`.
 The renderer rounds discrete counts, pixel dimensions and solver steps.
 Manual turns add to the neutral 45° overlap bend, so −45° cancels it.
+Legacy layout and fitted curves expose `endDirections` as a pair of unit
+vectors in the direction of travel at the source and target. They include
+manual and automatic turns even when tension is zero. In curve mode the
+editor selects the outward lens normal using the supplied outward vector,
+including at near ties.
 Automatic placement above four links fills concentric hexagonal rings from
 the centre.
 

@@ -1124,6 +1124,8 @@ export interface DoubletCurve {
   id: number;
   middle: LinkPoint;
   direction: LinkPoint;
+  /** Legacy source and target unit tangents in the direction of travel. */
+  endDirections?: [LinkPoint, LinkPoint];
   path: [CubicSegment, CubicSegment];
 }
 export interface FittedDoubletCurve extends DoubletCurve {
