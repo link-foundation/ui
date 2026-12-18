@@ -17,7 +17,21 @@ export interface StarSprite {
   /** Destination size in CSS pixels before applying the star's scale. */
   size: number;
 }
+export interface StarFrame {
+  /** Active time and frame delta in seconds. */
+  time: number;
+  dt: number;
+  width: number;
+  height: number;
+  dpr: number;
+  still: boolean;
+}
 export interface StarfieldOptions extends CommonOptions {
+  transform?: (
+    star: Readonly<StarLayoutPoint>,
+    frame: Readonly<StarFrame>,
+    index: number
+  ) => Partial<StarLayoutPoint>;
   seed?: number | string;
   random?: RandomSource;
   count?: number;
@@ -68,3 +82,13 @@ export function mount(
   canvas: HTMLCanvasElement,
   options?: StarfieldOptions
 ): LayerHandle<StarfieldOptions>;
+
+export type StarLayerOptions = Omit<StarfieldOptions, keyof CommonOptions>;
+export interface StarGroupHandle extends LayerHandle<CommonOptions> {
+  updateLayer(index: number, partial: StarLayerOptions): void;
+}
+export function mountGroup(
+  canvas: HTMLCanvasElement,
+  layers: readonly StarLayerOptions[],
+  options?: CommonOptions
+): StarGroupHandle;

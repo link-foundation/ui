@@ -15,7 +15,7 @@ Use `backgrounds/shader`, `backgrounds/beams`, `backgrounds/rain` and
 `backgrounds/grid` in the same way. Grid mounts on a positioned div; the others
 mount on separate canvases. Hosts own positioning and the CSS fallback. Give
 each target `position: fixed; inset: 0; width: 100%; height: 100%`, inside an
-isolated stacking context. Stack up to four star canvases for independent looks.
+isolated stacking context. Use a star group to share one canvas across independent looks.
 `order` controls z-index; `level` is 0..2 (CSS opacity saturates at 1). Grid level
 is 0..4 and maps to opacity 0..1.
 
@@ -75,6 +75,43 @@ rotation in degrees. `createSprites({ canvas, dpr, options })` returns
 `{ image, size }` entries with their destination sizes in CSS pixels. A color or
 sprite update keeps existing positions. Resizing the CSS bounds restarts
 the layout callback's stream from the supplied seed.
+
+### Compositing stars
+
+`mountGroup` draws a fixed list in array order with one clear, canvas resize
+and governor registration for the group. Use `add` for additive light where
+sprites overlap. Canvas styling, DPR, motion preferences and scheduling are
+shared. Each layer owns its layout, sprite cache and motion settings.
+
+```js
+import { mountGroup } from '@link-foundation/ui-animation/backgrounds/starfield';
+
+const sky = mountGroup(
+  canvas,
+  [
+    { motion: 'orbit', spin: 15, blend: 'add' },
+    {
+      motion: 'drift',
+      blend: 'add',
+      transform: (star, { time }, index) => ({
+        rotation: 30 * time + index,
+        scale: 1 + 0.1 * Math.sin(time + star.x),
+      }),
+    },
+  ],
+  { fps: 30 }
+);
+sky.updateLayer(1, { motion: 'warp' }); // zero-based
+sky.animate(false);
+sky.update({ dprCap: 1 });
+sky.dispose();
+```
+
+On either mount, `transform(star, frame, index)` returns draw-only overrides
+for a point after built-in motion. Positions remain normalized. The frame
+provides CSS width and height, DPR, reduced-motion flag `still`, and active
+seconds `time` and `dt`. Paused repaints have zero delta. Keep the callback
+pure so redraws at the same time preserve the pose.
 
 ## Shader backdrop and original nebula
 
