@@ -90,22 +90,64 @@ test('rejects a turn that would paint outside the pinned frame', () => {
   assert.ok(bottom(result) <= 100);
 });
 
-test('a host renderer supplies both the search geometry and the pinned fit', () => {
-  const geometry = (links, options) => {
-    const entries = Object.values(options.links);
-    const fitted = doubletGeometry(
-      links,
-      rendererOptions(
-        {
-          frame: options.frame ?? [45, 51, 52],
-          turns: entries.map((entry) => entry.turns),
-          linkGaps: entries.map((entry) => entry.gaps),
-        },
-        links.length
-      )
+function hostGeometry(links, options) {
+  const entries = Object.values(options.links);
+  const fitted = doubletGeometry(
+    links,
+    rendererOptions(
+      {
+        frame: options.frame ?? [45, 51, 52],
+        turns: entries.map((entry) => entry.turns),
+        linkGaps: entries.map((entry) => entry.gaps),
+      },
+      links.length
+    )
+  );
+  return { ...fitted, bounds: undefined };
+}
+
+test('turns take only complete steps within the search range', async () => {
+  for (const solveRange of [10, 30, 52]) {
+    const options = { solveRange, solveStep: 13, strokeWidth: 1.3 };
+    const result = solveCollisions(reciprocal, options);
+    for (const delta of result.delta.flat()) {
+      assert.ok(Math.abs(delta) <= solveRange);
+      assert.equal(Math.abs(delta) % options.solveStep, 0);
+    }
+    assert.equal(
+      result.delta.flat().some(Boolean),
+      solveRange >= options.solveStep
     );
-    return { ...fitted, bounds: undefined };
-  };
+    await verifyScore(reciprocal, options, result);
+  }
+});
+
+test('each candidate respects both starting turns before rendering', () => {
+  for (const first of [
+    [1, 2],
+    [170, -171],
+  ]) {
+    const turns = [first, [0, 0]];
+    const options = { turns, solveStep: 13, solveRange: 52, solveGaps: false };
+    let evaluated = 0;
+    const geometry = (links, input) => {
+      Object.values(input.links).forEach((entry, i) => {
+        entry.turns.forEach((angle, side) => {
+          const distance = Math.abs(angle - turns[i][side]);
+          assert.ok(Math.abs(angle) <= 180 && distance <= options.solveRange);
+          assert.equal(distance % options.solveStep, 0);
+        });
+      });
+      evaluated++;
+      return hostGeometry(links, input);
+    };
+    solveCollisions(reciprocal, options, { geometry });
+    assert.ok(evaluated > 1);
+  }
+});
+
+test('a host renderer supplies both the search geometry and the pinned fit', () => {
+  const geometry = hostGeometry;
   const fitted = doubletGeometry(reciprocal, 'frame: 45 51 52');
   const result = solveCollisions(reciprocal, {}, { geometry });
   assert.equal(result.before, scorePaintedCollisions(fitted).count);

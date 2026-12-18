@@ -105,7 +105,7 @@ jobs:
         run: |
           read -r -a fast <<< "$FAST_TASKS"
           read -r -a tests <<< "$TEST_TASKS"
-          ./gradlew --no-daemon --console=plain "${fast[@]}" "${tests[@]}"
+          bash scripts/gradle-check.sh "${fast[@]}" "${tests[@]}"
 
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
@@ -140,7 +140,7 @@ jobs:
       # build applies the Android target only when it finds one.
       - name: Run the parser’s Android host tests
         working-directory: ${{ inputs.project-directory }}
-        run: ./gradlew --no-daemon --console=plain :parser-tests:testAndroidHostTest
+        run: bash scripts/gradle-check.sh :parser-tests:testAndroidHostTest
 
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
@@ -173,7 +173,7 @@ jobs:
 
       - name: Run the iOS simulator tests
         working-directory: ${{ inputs.project-directory }}
-        run: ./gradlew --no-daemon --console=plain :parser-tests:iosSimulatorArm64Test
+        run: bash scripts/gradle-check.sh :parser-tests:iosSimulatorArm64Test
 
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
@@ -220,7 +220,7 @@ jobs:
       # actions and UiView in a headless Compose window.
       - name: Run ./gradlew check
         working-directory: ${{ inputs.project-directory }}
-        run: ./gradlew --no-daemon --console=plain :ui-kotlin:check
+        run: bash scripts/gradle-check.sh :ui-kotlin:check
 
       - name: Show how many tests ran
         if: ${{ !cancelled() }}
