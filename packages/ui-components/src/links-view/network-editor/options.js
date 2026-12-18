@@ -20,10 +20,10 @@ const clamp = (value, min, max, fallback) => {
   const n = value === '' || value === null ? NaN : Number(value);
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 };
-function scalar(field, value) {
+function scalar(field, value, legacy) {
   if (field.type === 'number') {
     const n = clamp(value, field.min, field.max, field.default);
-    return field.step === 1 ? Math.round(n) : n;
+    return field.step === 1 && !legacy ? Math.round(n) : n;
   }
   if (field.type === 'boolean') {
     return [true, 'true', '1'].includes(value)
@@ -76,7 +76,7 @@ export function normalize(input = {}) {
   const output = Object.fromEntries(
     networkOptionSchema.map((field) => [
       field.key,
-      scalar(field, source[field.key]),
+      scalar(field, source[field.key], source.geometryProfile === 'legacy'),
     ])
   );
   const vector = (raw, ranges, inherit = false) =>

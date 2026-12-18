@@ -202,3 +202,19 @@ The legacy circle starts a pair on the left and a square at the upper left.
 Fixed loop angles are independent offsets from 30° at the source and target.
 Free ends turn about the middle and ignore reference gaps. The same fitted
 curves feed the preview, collision solver and SVG at any glyph size.
+
+Legacy imports retain finite in-range slider values such as `padding=6.11`.
+The renderer rounds discrete counts, pixel dimensions and solver steps.
+Manual turns add to the neutral 45° overlap bend, so −45° cancels it.
+Automatic placement above four links fills concentric hexagonal rings from
+the centre.
+
+To reuse a host layout, pass `createNetworkEditorProvider({ placeLinks })`.
+For legacy geometry the synchronous callback receives the link count, editor
+options (including `placement` and a space-separated `order`) and numeric
+pairs. Return one `{ at: [x, y], out: [dx, dy] }` per link in ID order, or
+`undefined` for built-in placement. Supply final layout coordinates before
+fitting and unit outward vectors, including any desired rotation and aspect.
+Use a deterministic callback so previews and restored solver frames agree.
+Only its output travels to the worker. This lets a host supply its own hex,
+tile or force layout without shipping that code in the worker.

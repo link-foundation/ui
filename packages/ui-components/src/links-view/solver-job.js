@@ -12,7 +12,7 @@ export function createSolverJob(solve, configuration = {}) {
   const Worker = Object.hasOwn(configuration, 'Worker')
     ? configuration.Worker
     : globalThis.Worker;
-  return (links, options = {}, { signal } = {}) =>
+  return (links, options = {}, { signal, placement } = {}) =>
     new Promise((resolve, reject) => {
       let worker;
       let finished = false;
@@ -63,7 +63,11 @@ export function createSolverJob(solve, configuration = {}) {
       try {
         // Match structured-clone isolation in both execution modes. AbortSignal
         // is a local control channel and is never sent through postMessage.
-        const input = globalThis.structuredClone({ links, options });
+        const input = globalThis.structuredClone({
+          links,
+          options,
+          ...(placement === undefined ? {} : { placement }),
+        });
         if (Worker && configuration.workerUrl) {
           worker = new Worker(configuration.workerUrl, { type: 'module' });
           worker.addEventListener('message', message);
@@ -74,6 +78,7 @@ export function createSolverJob(solve, configuration = {}) {
           Promise.resolve(
             solve(input.links, input.options, {
               signal: signal ?? new AbortController().signal,
+              placement: input.placement,
             })
           ).then(
             (result) => finish(null, result),
@@ -92,6 +97,7 @@ export function installSolverWorker(scope, solve) {
     try {
       const result = await solve(data.links, data.options, {
         signal: new AbortController().signal,
+        placement: data.placement,
       });
       scope.postMessage({ result });
     } catch (error) {

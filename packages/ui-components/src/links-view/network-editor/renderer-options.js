@@ -22,9 +22,28 @@ function linkOverrides(options, index) {
   return values;
 }
 
+function rendererValues(input) {
+  // A legacy URL can hold fractional slider values. Only quantize counts
+  // when translating to the renderer, preserving the original editor state.
+  const options = normalize(input);
+  if (options.geometryProfile === 'legacy') {
+    for (const key of [
+      'columns',
+      'passes',
+      'solveStep',
+      'solveRange',
+      'width',
+      'height',
+    ]) {
+      options[key] = Math.round(options[key]);
+    }
+  }
+  return options;
+}
+
 /** Translate the editor vocabulary into the built-in renderer's nested LiNo. */
 export function rendererOptions(input, count) {
-  const options = normalize(input),
+  const options = rendererValues(input),
     records = [],
     groups = new Map();
   for (const field of networkOptionSchema) {
