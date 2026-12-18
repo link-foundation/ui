@@ -66,6 +66,12 @@ function endDirection(chord, tangent, o, side, same, turn) {
     toward * (side === 0 ? o.sourceAngle : o.targetAngle) + turn
   );
 }
+function referenceChord(axes, side, m, end, dir) {
+  return axes
+    ? axes.chords[side]
+    : unit(side === 0 ? sub(m, end) : sub(end, m), dir);
+}
+
 function half(input) {
   const { m, dir, ref, id, side, pair, positions, o, turn, n, axes } = input;
   if (axes && (!ref || ref === id)) {
@@ -86,7 +92,7 @@ function half(input) {
     ref === 0
       ? add(m, scale(dir, sign * (n === 1 ? 0.9 : 0.42) * o.free))
       : positions.get(ref);
-  const chord = unit(side === 0 ? sub(m, end) : sub(end, m), dir);
+  const chord = referenceChord(axes, side, m, end, dir);
   const handle = o.tension * distance(m, end);
   const endDir =
     ref === 0

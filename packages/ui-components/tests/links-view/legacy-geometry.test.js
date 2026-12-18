@@ -305,3 +305,18 @@ it('retains endpoint directions through manual and overlap turns at zero tension
     undefined
   );
 });
+
+it('uses the host outward projection for a lens even inside the gallery tie tolerance', () => {
+  const host = createNetworkEditorProvider({
+    placeLinks: () => [
+      { at: [0, 0], out: [-1, 0] },
+      { at: [1, 0], out: [1, 1e-14] },
+    ],
+  });
+  const { curves } = host.geometry({ input: bookmark('0011', 'tension=0') });
+  const lens = curves[1];
+  near(lens.direction.y, 1);
+  near(lens.endDirections[0].y, -0.5);
+  near(lens.endDirections[1].y, -0.5);
+  assert.ok(lens.path[0].p0.y < lens.path[1].p3.y);
+});

@@ -33,14 +33,26 @@ function isolatedBend(pair, o) {
   return pair.some(Boolean) ? 0 : o.bulge / 2;
 }
 
+// A one-ulp difference in Math.hypot can reverse the reflected side for
+// aligned chords. Spell out the editor's scaled two-component norm.
+function chordUnit({ x, y }) {
+  const max = Math.max(Math.abs(x), Math.abs(y));
+  if (!max) {
+    return { x: 1, y: 0 };
+  }
+  const ratio = Math.min(Math.abs(x), Math.abs(y)) / max;
+  const length = max * Math.sqrt(1 + ratio * ratio);
+  return length > 1e-12 ? scale({ x, y }, 1 / length) : { x: 1, y: 0 };
+}
+
 export function legacyAxes(pair, id, positions, o) {
   const m = positions.get(id);
   const { out } = m;
   const [source, target] = pair.map((ref) =>
     ref && ref !== id ? positions.get(ref) : null
   );
-  const incoming = source && unit(sub(m, source));
-  const outgoing = target && unit(sub(target, m));
+  const incoming = source && chordUnit(sub(m, source));
+  const outgoing = target && chordUnit(sub(target, m));
   const axis = incoming || outgoing || rotate(out, 90);
   const both = pair.every(Boolean);
   let dir;
@@ -57,6 +69,7 @@ export function legacyAxes(pair, id, positions, o) {
   }
   return {
     dir,
+    chords: [incoming, outgoing],
     free: o.bendMode === 'curve' ? axis : dir,
     normal: outside(dir, out, pair[0] === id ? scale(dir, -1) : dir),
   };
