@@ -5,7 +5,7 @@
  * `createLocalizer({ catalogs })`.
  */
 
-import { parseLinoCatalogs } from 'lino-i18n/browser';
+import { parseLinoCatalogs } from './vendor/lino-i18n/catalogs.js';
 
 /**
  * @typedef {Record<string, Record<string, string>>} Catalogs

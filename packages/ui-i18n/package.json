@@ -22,7 +22,6 @@
   "files": [
     "src/",
     "locales/",
-    "scripts/",
     "README.md",
     "LICENSE"
   ],
@@ -48,11 +47,11 @@
     "node": ">=22.11.0"
   },
   "dependencies": {
-    "@link-foundation/ui-core": "^0.2.0",
-    "lino-i18n": "0.5.0"
+    "@link-foundation/ui-core": "^0.2.0"
   },
   "devDependencies": {
     "@link-foundation/ui-config": "^0.1.1",
+    "lino-i18n": "0.5.0",
     "test-anywhere": "^0.8.48"
   },
   "publishConfig": {

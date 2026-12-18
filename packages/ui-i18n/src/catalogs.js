@@ -10,7 +10,8 @@ export { readCatalogs, mergeCatalogs } from './catalog-text.js';
  * @returns {Promise<Catalogs>}
  */
 export async function loadCatalogDir(dir, options = {}) {
-  const { loadLocalesFromDirectory } = await import('lino-i18n/loaders');
+  const { loadLocalesFromDirectory } =
+    await import('./vendor/lino-i18n/loaders.js');
   return loadLocalesFromDirectory(dir, options);
 }
 

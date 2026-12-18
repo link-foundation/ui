@@ -265,4 +265,9 @@ export default [
       'examples/kotlin/.gradle/**',
     ],
   },
+  {
+    // The pinned upstream source is compared with npm in install.test.js.
+    files: ['packages/ui-i18n/src/vendor/lino-i18n/intl.js'],
+    rules: { 'local/no-changelog-comments': 'off' },
+  },
 ];
