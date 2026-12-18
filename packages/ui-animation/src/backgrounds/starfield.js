@@ -93,6 +93,32 @@ function createLayer(canvas, win, ctx) {
       star.y = 0.5 + (x * Math.sin(angle) + y * Math.cos(angle)) / area.height;
     }
   }
+  function drawStar(star, item, still) {
+    const size = item.size * (star.scale ?? 1 - o.sizeSpread * star.size);
+    const stretch =
+      star.stretch ?? 1 + (still ? 0 : (o.streak * o.speed) / 400);
+    const width = size * stretch;
+    ctx.globalAlpha = clamp(
+      star.opacity ??
+        o.brightness *
+          (1 -
+            o.twinkleDepth *
+              (0.5 + 0.5 * Math.sin(twinkleClock * Math.PI * 2 + star.phase))),
+      0,
+      1
+    );
+    ctx.save();
+    ctx.translate(star.x * area.width, star.y * area.height);
+    ctx.rotate(radians((star.rotation ?? o.rotation) + rotationClock));
+    ctx.drawImage(
+      item.image,
+      -(star.centerStretch ? width : size) / 2,
+      -size / 2,
+      width,
+      size
+    );
+    ctx.restore();
+  }
   return {
     update(next, before) {
       o = bounded(next, {
@@ -156,28 +182,7 @@ function createLayer(canvas, win, ctx) {
         if (!item) {
           continue;
         }
-        const size = item.size * (star.scale ?? 1 - o.sizeSpread * star.size);
-        ctx.globalAlpha = clamp(
-          star.opacity ??
-            o.brightness *
-              (1 -
-                o.twinkleDepth *
-                  (0.5 +
-                    0.5 * Math.sin(twinkleClock * Math.PI * 2 + star.phase))),
-          0,
-          1
-        );
-        ctx.save();
-        ctx.translate(star.x * area.width, star.y * area.height);
-        ctx.rotate(radians((star.rotation ?? o.rotation) + rotationClock));
-        ctx.drawImage(
-          item.image,
-          -size / 2,
-          -size / 2,
-          size * (1 + (still ? 0 : (o.streak * o.speed) / 400)),
-          size
-        );
-        ctx.restore();
+        drawStar(star, item, still);
       }
     },
   };

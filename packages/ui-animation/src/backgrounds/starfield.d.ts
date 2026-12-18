@@ -9,6 +9,10 @@ export interface StarLayoutPoint {
   sprite?: number;
   /** Optional authored scale, alpha and angle in degrees. */
   scale?: number;
+  /** Width multiplier after scale. Overrides the layer streak. */
+  stretch?: number;
+  /** Centre the full width on the point instead of anchoring the original left edge. */
+  centerStretch?: boolean;
   opacity?: number;
   rotation?: number;
 }
