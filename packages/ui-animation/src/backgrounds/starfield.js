@@ -24,6 +24,7 @@ const defaults = {
   blend: 'normal',
   random: seededRandom,
   layout: undefined,
+  transform: undefined,
   createSprites: undefined,
 };
 const looks = ['shape', 'size', 'color', 'hueSpread', 'glow', 'glowColor'];
@@ -52,11 +53,7 @@ function placeStars(options, area) {
   }));
 }
 
-function create(canvas, win, initial) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx || (!win.Path2D && !initial.createSprites)) {
-    return null;
-  }
+function createLayer(canvas, win, ctx) {
   let o,
     area,
     stars = [],
@@ -97,7 +94,6 @@ function create(canvas, win, initial) {
     }
   }
   return {
-    defaults,
     update(next, before) {
       o = bounded(next, {
         count: [0, 3000],
@@ -139,21 +135,23 @@ function create(canvas, win, initial) {
       }
       dirty ||= !old || next.dpr !== old.dpr;
     },
-    draw(dt, { still }) {
+    draw(dt, frame) {
       if (dirty) {
         rebuild();
       }
-      twinkleClock += still ? 0 : dt * o.twinkleRate;
-      rotationClock += still ? 0 : dt * o.spin;
-      ctx.setTransform(area.ratio, 0, 0, area.ratio, 0, 0);
-      ctx.clearRect(0, 0, area.width, area.height);
+      const { still } = frame;
+      twinkleClock += dt * o.twinkleRate;
+      rotationClock += dt * o.spin;
       ctx.globalCompositeOperation =
         { normal: 'source-over', add: 'lighter', screen: 'screen' }[o.blend] ??
         'source-over';
-      for (const star of stars) {
-        if (!still) {
-          advance(star, dt);
+      for (const [index, point] of stars.entries()) {
+        if (dt && area.width && area.height) {
+          advance(point, dt);
         }
+        const star = o.transform
+          ? { ...point, ...o.transform({ ...point }, frame, index) }
+          : point;
         const item = sprites[star.sprite ?? star.hue] ?? sprites[0];
         if (!item) {
           continue;
@@ -185,6 +183,71 @@ function create(canvas, win, initial) {
   };
 }
 
-/** Mount one star layer; stack up to four canvases with independent options. */
+function create(canvas, win, options, grouped = false) {
+  const initial = grouped ? options.layers : [options];
+  const ctx = canvas.getContext('2d');
+  if (!ctx || (!win.Path2D && initial.some((layer) => !layer.createSprites))) {
+    return null;
+  }
+  const layers = initial.map(() => createLayer(canvas, win, ctx));
+  let time = 0;
+  return {
+    defaults: grouped ? {} : defaults,
+    update(next, before) {
+      if (!grouped) {
+        return layers[0].update(next, before);
+      }
+      let visual = false;
+      layers.forEach((layer, index) => {
+        if (next.layers[index] !== before.layers?.[index]) {
+          visual =
+            layer.update(next.layers[index], before.layers?.[index] ?? {}) ||
+            visual;
+        }
+      });
+      return visual;
+    },
+    resize(next, old) {
+      for (const layer of layers) {
+        layer.resize(next, old);
+      }
+    },
+    draw(dt, { width, height, dpr, ratio, still }) {
+      if (still) {
+        dt = 0;
+      }
+      time += dt;
+      const frame = Object.freeze({ width, height, dpr, still, time, dt });
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      for (const layer of layers) {
+        layer.draw(dt, frame);
+      }
+    },
+  };
+}
+
+/** Composite ordered star layers with one backing store and one clock. */
+export function mountGroup(canvas, layers, options = {}) {
+  let current = layers.map((layer) => ({ ...defaults, ...layer }));
+  const handle = mountLayer(
+    canvas,
+    { ...options, layers: current },
+    (target, win, initial) => create(target, win, initial, true)
+  );
+  return {
+    ...handle,
+    updateLayer(index, partial) {
+      if (!Number.isInteger(index) || index < 0 || index >= current.length) {
+        throw new RangeError('Invalid star layer index');
+      }
+      current = current.slice();
+      current[index] = { ...current[index], ...partial };
+      handle.update({ layers: current });
+    },
+  };
+}
+
+/** Mount one independent star layer. */
 export const mount = (canvas, options = {}) =>
   mountLayer(canvas, options, create);
