@@ -44,7 +44,9 @@ test('hosts can measure the first tab with custom predicates and wrapped hints',
   const c = { height: 100 };
   const plan = (show) =>
     placeSections([a, b, c], 2, (section) => {
-      if (section.height) return section.height;
+      if (section.height) {
+        return section.height;
+      }
       return section.fields
         .filter(
           (field) => field.tab === section.tabs[0] && field.when({ show })
