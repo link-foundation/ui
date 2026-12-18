@@ -115,3 +115,25 @@ Describe the change for the package changelog.
 `scripts/validate-changeset.mjs` rejects names that are not publishable
 workspace packages. `npm run changeset:version` bumps only the named packages
 and writes `packages/<short-name>/CHANGELOG.md`.
+
+## Optional integrations and installation size
+
+npm installs dependencies for a whole package. A subpath or a dynamic import
+can keep code out of the initial bundle while leaving the install tree intact.
+For example, `@link-foundation/ui-i18n` ships the localization runtime and
+keeps the extraction and lint toolchain in development dependencies.
+
+For hosts that supply their own controls, the following package boundaries
+would reduce installs. These are recommendations, not new public imports.
+
+| Existing entry         | What gets installed today                                                                                     | Recommended boundary                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ui-components/editor` | CodeMirror and language packages even though the engine loads dynamically                                     | Offer a CodeMirror adapter separately. Keep the editor interface independent of engines and retain Monaco as an optional peer.                                                 |
+| `ui-components/charts` | The synchronous SVG renderer imports d3-scale and d3-shape. ECharts is an optional peer.                      | Package the SVG renderer separately from chart data and accessible tables. Keep d3-force with the links-view force layout, since splitting charts alone would leave that path. |
+| `ui-devmode/foreign`   | The adapter imports `ui-convert/browser` for importDom. Installing ui-convert also installs the Vue compiler. | Separate DOM import from the framework converters so the foreign inspector can depend on DOM import alone. The native inspector needs neither converter.                       |
+
+Keep existing packages as compatibility entry points and let hosts install
+smaller packages directly. Making required engines optional peers in place
+would break existing installations that expect the defaults to work.
+Verify each split with a packed consumer and `npm ls --omit=dev --all`,
+including a host without adapters and one using the original imports.
