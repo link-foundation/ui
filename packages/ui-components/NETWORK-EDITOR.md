@@ -223,3 +223,29 @@ fitting and unit outward vectors, including any desired rotation and aspect.
 Use a deterministic callback so previews and restored solver frames agree.
 Only its output travels to the worker. This lets a host supply its own hex,
 tile or force layout without shipping that code in the worker.
+
+## Compact preview in a stacked layout
+
+Import `mountCompactPreview` from `@link-foundation/ui-components/links-view`.
+Pass the controls element below the drawing. Its parent should span all the
+stacked rows so the sticky preview can follow scrolling. Give the original
+drawing `tabindex="-1"` for focus return if the toggle disappears while focused.
+
+```js
+const compact = mountCompactPreview(controls, {
+  original: drawing,
+  svg: presentation.toSvg(),
+  offset: header.offsetHeight,
+  media: '(max-width: 900px)',
+  label: 'Live preview',
+});
+const unsubscribe = presentation.subscribe(() =>
+  compact.update(presentation.toSvg(), header.offsetHeight)
+);
+```
+
+Use the same SVG string as export. An image isolates its IDs from the page.
+The controller inserts a zero-height sticky sibling before the controls when
+the drawing scrolls past the header. Set `media` to the host's stacked layout
+query and call `update(svg, offset)` when the drawing or header height changes.
+On unmount call `unsubscribe()` and `compact.dispose()`.

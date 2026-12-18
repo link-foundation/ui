@@ -8,6 +8,26 @@ root prop `locale`, resolved through the
 picker is one user-layer override. Plurals, interpolation, fallbacks and the
 text direction come from lino-i18n.
 
+## Runtime installation
+
+`npm install @link-foundation/ui-i18n` installs only ui-core and links-notation
+alongside this package. The default and `/browser` entries share the same
+localizer. Install ui-config separately to use configuration layers.
+
+The upstream browser entry avoids loading CLI code, but npm installs the
+dependencies of the entire package. We ship the runtime modules from
+[lino-i18n 0.5.0](https://www.npmjs.com/package/lino-i18n/v/0.5.0)
+(Unlicense) in `src/vendor/lino-i18n/`. The full package is a development
+dependency for repository checks. Run `npm run check:i18n` from the repository
+root after `npm ci`. Consumers who need extraction can install `lino-i18n`
+as a development dependency.
+
+When updating the pin, review the browser and directory loader imports,
+refresh the four unchanged modules from `node_modules/lino-i18n/src/`,
+review the catalog and loader adaptations (ui-core parses the Links Notation),
+and run `node --test packages/ui-i18n/tests/*.test.js`. The install test
+compares the copies with upstream and exercises a packed consumer offline.
+
 ```js
 import { format, parse } from '@link-foundation/ui-core';
 import { createConfig } from '@link-foundation/ui-config';
