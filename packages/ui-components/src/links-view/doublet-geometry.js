@@ -127,10 +127,10 @@ export function fittedCurve(curve, transform, o) {
 }
 
 /** Independently implemented doublet frame; options are canonical LiNo text. */
-export function doubletGeometry(items, options = '', index = '0') {
+export function doubletGeometry(items, options = '', index = '0', placement) {
   const pairs = doubletPairs(items),
     o = readDoubletOptions(options, pairs.length);
-  const places = doubletPlaces(pairs, o),
+  const places = doubletPlaces(pairs, o, placement),
     layoutCurves = doubletCurves(pairs, places, o);
   const fitted = fit(layoutCurves, o, pairs, index);
   const [k, x, y] = fitted.transform;

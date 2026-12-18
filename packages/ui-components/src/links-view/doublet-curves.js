@@ -141,8 +141,66 @@ export function doubletCurves(pairs, positions, o) {
       ...(axes ? { ends: pair } : {}),
     };
   });
-  bendOverlaps(curves, pairs, o);
+  if (o.geometryProfile === 'legacy') {
+    if (o.bendMode === 'curve' && o.angles === 'fixed') {
+      bendLegacyOverlaps(curves);
+    }
+  } else {
+    bendOverlaps(curves, pairs, o);
+  }
   return curves;
+}
+// Test the neutral middle tangent, independent of edited handles. Collinear
+// spans can overlap even when their endpoints have different link IDs.
+function bendLegacyOverlaps(curves) {
+  const straight = [];
+  for (const { id, direction, path, references } of curves) {
+    path.forEach((s, side) => {
+      if (!references[side]) {
+        return;
+      }
+      const chord = sub(s.p3, s.p0);
+      const span = Math.hypot(chord.x, chord.y);
+      const axis = unit(chord);
+      if (!span || axis.x * direction.x + axis.y * direction.y <= 1 - 1e-10) {
+        return;
+      }
+      straight.push({ id, s, side, axis, span });
+    });
+  }
+  const bent = new Set();
+  for (const [i, a] of straight.entries()) {
+    const { axis, span } = a;
+    const epsilon = span * 1e-9;
+    for (let j = i + 1; j < straight.length; j++) {
+      const b = straight[j];
+      if (a.id === b.id) {
+        continue;
+      }
+      const u = sub(b.s.p0, a.s.p0),
+        v = sub(b.s.p3, a.s.p0);
+      const across = (p) => Math.abs(axis.x * p.y - axis.y * p.x);
+      if (across(u) > epsilon || across(v) > epsilon) {
+        continue;
+      }
+      const x = u.x * axis.x + u.y * axis.y,
+        y = v.x * axis.x + v.y * axis.y;
+      if (
+        Math.min(span, Math.max(x, y)) - Math.max(0, Math.min(x, y)) >
+        epsilon
+      ) {
+        bent.add(a);
+        bent.add(b);
+      }
+    }
+  }
+  for (const entry of bent) {
+    bendHandle(entry);
+  }
+}
+function bendHandle({ s, side }) {
+  const [end, handle] = side === 0 ? ['p0', 'c1'] : ['p3', 'c2'];
+  s[handle] = add(s[end], rotate(sub(s[handle], s[end]), 45));
 }
 function bendOverlaps(curves, pairs, o) {
   // A neutral collinear half is identified geometrically, independent of IDs.
@@ -172,13 +230,7 @@ function bendOverlaps(curves, pairs, o) {
     if (group.length < 2) {
       continue;
     }
-    for (const { s, side } of group) {
-      if (side === 0) {
-        s.c1 = add(s.p0, rotate(sub(s.c1, s.p0), 45));
-      } else {
-        s.c2 = add(s.p3, rotate(sub(s.c2, s.p3), 45));
-      }
-    }
+    group.forEach(bendHandle);
   }
 }
 

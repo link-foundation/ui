@@ -12,10 +12,14 @@ function outside(axis, out, away = { x: 0, y: 0 }) {
 
 // Diametrically opposite links share a tangent. Picking a side by the
 // projection alone lets platform-specific trig roundoff reverse the curve.
-function chordNormal(outgoing, out, id, positions, o, circle) {
+function chordNormal(outgoing, out, id, positions, o) {
   const normal = rotate(outgoing, 90);
   const projection = normal.x * out.x + normal.y * out.y;
-  if (circle && Math.abs(projection) < 1e-12) {
+  if (
+    o.bendMode === 'rotate' &&
+    (o.layout === 'circle' || (o.layout === 'auto' && positions.size <= 4)) &&
+    Math.abs(projection) < 1e-12
+  ) {
     const slot = o.order ? o.order.indexOf(id) : id - 1;
     return slot < positions.size / 2 ? scale(normal, -1) : normal;
   }
@@ -31,12 +35,7 @@ function isolatedBend(pair, o) {
 
 export function legacyAxes(pair, id, positions, o) {
   const m = positions.get(id);
-  const circle =
-    o.layout === 'circle' || (o.layout === 'auto' && positions.size <= 4);
-  const out = unit(
-    circle ? { x: m.x / o.layoutAspect, y: m.y } : m,
-    rotate({ x: 0, y: -1 }, o.rotation)
-  );
+  const { out } = m;
   const [source, target] = pair.map((ref) =>
     ref && ref !== id ? positions.get(ref) : null
   );
@@ -48,7 +47,7 @@ export function legacyAxes(pair, id, positions, o) {
   if (incoming && outgoing) {
     dir = unit(
       add(incoming, outgoing),
-      chordNormal(outgoing, out, id, positions, o, circle)
+      chordNormal(outgoing, out, id, positions, o)
     );
   } else if (incoming || outgoing) {
     dir = rotate(axis, o.bulge);
