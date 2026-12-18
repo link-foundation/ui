@@ -12,11 +12,13 @@ function outside(axis, out, away = { x: 0, y: 0 }) {
 
 // Diametrically opposite links share a tangent. Picking a side by the
 // projection alone lets platform-specific trig roundoff reverse the curve.
+// Keep the gallery and small automatic circles stable. Larger editor
+// circles use the original outward projection for their opposite chords.
 function chordNormal(outgoing, out, id, positions, o) {
   const normal = rotate(outgoing, 90);
   const projection = normal.x * out.x + normal.y * out.y;
   if (
-    o.bendMode === 'rotate' &&
+    (positions.size <= 4 || o.bendMode === 'rotate') &&
     (o.layout === 'circle' || (o.layout === 'auto' && positions.size <= 4)) &&
     Math.abs(projection) < 1e-12
   ) {
