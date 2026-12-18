@@ -1,5 +1,11 @@
 # @link-foundation/ui-animation
 
+## 0.4.0
+
+### Minor Changes
+
+- 50b191a: Allow starfield transforms to override horizontal stretch per star and centre the stretched sprite on its position.
+
 ## 0.3.0
 
 ### Minor Changes
