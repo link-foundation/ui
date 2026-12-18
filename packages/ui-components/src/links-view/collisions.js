@@ -20,26 +20,17 @@ const abort = (signal) => {
   }
 };
 
-function extend(from, to, step) {
-  const values = [];
-  for (let v = from; v <= to; v += step) {
-    values.push(v);
-  }
-  if (values.at(-1) !== to && from < to) {
-    values.push(to);
+function angles(base, range, step) {
+  const values = [base];
+  for (let distance = step; distance <= range; distance += step) {
+    if (base - distance >= -180) {
+      values.push(base - distance);
+    }
+    if (base + distance <= 180) {
+      values.push(base + distance);
+    }
   }
   return values;
-}
-
-function angles(base, range, step) {
-  const min = Math.max(-180, base - range);
-  const max = Math.min(180, base + range);
-  return [
-    ...new Set([
-      ...extend(base, max, step),
-      ...extend(0, base - min, step).map((d) => base - d),
-    ]),
-  ].sort((a, b) => absolute(a, base) - absolute(b, base) || a - b);
 }
 
 function movement(entries, original, field, defaults) {
@@ -127,7 +118,8 @@ function turnVariants(
   };
   if (pair[0] && pair[0] === pair[1] && pair[0] !== i + 1) {
     for (const angle of values(0)) {
-      if (absolute(-angle, base[1]) <= range) {
+      const distance = absolute(-angle, base[1]);
+      if (distance <= range && distance % options.solveStep === 0) {
         variations.push({ ...entry, turns: [angle, -angle] });
       }
     }

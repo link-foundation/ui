@@ -255,6 +255,10 @@ Both built-in providers expose the solver via `presentation.solve()`.
 | `passes`           | `3`     | 1–10 searches per stage                |
 | `debug`            | `false` | Reports stage counts and cost          |
 
+Each candidate moves each end by a whole number of `solveStep` increments
+from its own input turn, including mirrored turns. A partial step at a search
+range limit or at ±180 degrees is skipped.
+
 The solver tries mirrored spacing at self-closed targets, then turns within
 30 degrees and within the configured range. It tries gaps, turns and gaps
 again only when turns alone leave collisions. It prefers fewer collisions,
