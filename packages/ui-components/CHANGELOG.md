@@ -1,5 +1,11 @@
 # @link-foundation/ui-components
 
+## 0.10.1
+
+### Patch Changes
+
+- c6ca27a: Preserve legacy network endpoint directions at zero tension and restore editor lens orientation and fixed angles near collinear references.
+
 ## 0.10.0
 
 ### Minor Changes
