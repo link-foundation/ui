@@ -63,8 +63,15 @@ function dicePoint(i, n, columns) {
 function place(layout, i, n, o) {
   const cols = o.columns || Math.ceil(Math.sqrt(n / o.layoutAspect));
   if (layout === 'circle') {
+    if (o.geometryProfile === 'legacy' && n === 2) {
+      return rotate({ x: 0.5, y: 0 }, 180 * (i + 1));
+    }
     const radius = n > 1 ? 1 / (2 * Math.sin(Math.PI / n)) : 0;
-    const a = (2 * Math.PI * i) / n - Math.PI / 2;
+    const start =
+      o.geometryProfile === 'legacy' && n === 4
+        ? (-3 * Math.PI) / 4
+        : -Math.PI / 2;
+    const a = (2 * Math.PI * i) / n + start;
     return { x: radius * Math.cos(a), y: radius * Math.sin(a) };
   }
   if (layout === 'dice') {
@@ -103,6 +110,14 @@ export function doubletPlaces(pairs, o) {
     : { x: 0, y: 0 };
   const order =
     layout === 'circle' && o.order ? o.order : points.map((_, i) => i + 1);
+  if (layout === 'circle' && o.geometryProfile === 'legacy') {
+    return new Map(
+      points.map((p, i) => {
+        const { x, y } = rotate(scale(p, o.spread), o.rotation);
+        return [order[i], { x: x * o.layoutAspect, y }];
+      })
+    );
+  }
   return new Map(
     points.map((p, i) => [
       order[i],

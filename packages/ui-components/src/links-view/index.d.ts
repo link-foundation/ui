@@ -1044,6 +1044,7 @@ export interface DoubletOptions extends Required<PaintedCollisionSettings> {
   lens: boolean;
   loopBend: number;
   angles: 'fixed' | 'mirror';
+  geometryProfile: 'modern' | 'legacy';
   sourceAngle: number;
   targetAngle: number;
   tension: number;
