@@ -195,6 +195,12 @@ export function estimateSection(
   values: SettingsValues,
   options?: PanelModelOptions
 ): number;
+/** Place ordered host sections in the shortest column, breaking ties to the left. */
+export function placeSections<T>(
+  sections: readonly T[],
+  count: number,
+  height: (section: T) => number
+): T[][];
 export function planSectionColumns(
   schema: SettingsSchema,
   values: SettingsValues,

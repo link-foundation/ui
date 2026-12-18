@@ -71,6 +71,35 @@ export function columnCount(columns) {
   );
 }
 
+function createColumns(count) {
+  return Array.from({ length: columnCount(count) }, () => ({
+    height: 0,
+    sections: [],
+  }));
+}
+
+function shortest(columns) {
+  return columns.reduce((a, b) => (a.height <= b.height ? a : b));
+}
+
+/**
+ * Place ordered host sections in the shortest column, breaking ties to the left.
+ * @template T
+ * @param {readonly T[]} sections
+ * @param {number} count
+ * @param {(section: T) => number} height
+ * @returns {T[][]}
+ */
+export function placeSections(sections, count, height) {
+  const columns = createColumns(count);
+  for (const section of sections) {
+    const column = shortest(columns);
+    column.sections.push(section);
+    column.height += height(section);
+  }
+  return columns.map((column) => column.sections);
+}
+
 /** Plan columns once, in source order. Hidden sections follow their revealing control. */
 export function planSectionColumns(schema, values, options = {}) {
   const all = merge(schema, values, undefined).values;
@@ -78,10 +107,7 @@ export function planSectionColumns(schema, values, options = {}) {
   if (options.columns?.balance !== 'estimate') {
     return [sections];
   }
-  const columns = Array.from({ length: columnCount(options.columns) }, () => ({
-    height: 0,
-    sections: [],
-  }));
+  const columns = createColumns(options.columns);
   const ids = new Set(sections.map((section) => section.id));
   const pending = new Map();
   const independent = [];
@@ -112,15 +138,13 @@ export function planSectionColumns(schema, values, options = {}) {
       }
     }
   }
-  const shortest = () =>
-    columns.reduce((a, b) => (a.height <= b.height ? a : b));
   for (const entry of independent) {
-    place(entry, shortest());
+    place(entry, shortest(columns));
   }
   // Cyclic visibility rules still get a stable place in the initial DOM.
   for (const entries of pending.values()) {
     for (const entry of entries) {
-      place(entry, shortest());
+      place(entry, shortest(columns));
     }
   }
   return columns.map((column) => column.sections);
