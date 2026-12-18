@@ -32,7 +32,7 @@ export function fieldVisible(field, values, options = {}, section) {
     matchesCondition(section?.['visible-when'], values) &&
     matchesCondition(props['visible-when'], values) &&
     (!props.tab || !tab || props.tab === tab) &&
-    (!props.level || !level || props.level === level)
+    (!props.level || !level || [].concat(props.level).includes(level))
   );
 }
 

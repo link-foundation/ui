@@ -202,3 +202,29 @@ The legacy circle starts a pair on the left and a square at the upper left.
 Fixed loop angles are independent offsets from 30° at the source and target.
 Free ends turn about the middle and ignore reference gaps. The same fitted
 curves feed the preview, collision solver and SVG at any glyph size.
+
+## Compact preview in a stacked layout
+
+Import `mountCompactPreview` from `@link-foundation/ui-components/links-view`.
+Pass the controls element below the drawing. Its parent should span all the
+stacked rows so the sticky preview can follow scrolling. Give the original
+drawing `tabindex="-1"` for focus return if the toggle disappears while focused.
+
+```js
+const compact = mountCompactPreview(controls, {
+  original: drawing,
+  svg: presentation.toSvg(),
+  offset: header.offsetHeight,
+  media: '(max-width: 900px)',
+  label: 'Live preview',
+});
+const unsubscribe = presentation.subscribe(() =>
+  compact.update(presentation.toSvg(), header.offsetHeight)
+);
+```
+
+Use the same SVG string as export. An image isolates its IDs from the page.
+The controller inserts a zero-height sticky sibling before the controls when
+the drawing scrolls past the header. Set `media` to the host's stacked layout
+query and call `update(svg, offset)` when the drawing or header height changes.
+On unmount call `unsubscribe()` and `compact.dispose()`.

@@ -1,3 +1,4 @@
+import { mountCompactPreview } from '../src/links-view/network-editor/compact-preview.js';
 import { createNetworkPresentation } from '../src/links-view/presentation.js';
 import { createNetworkEditor } from '../src/links-view/network-editor/editor.js';
 import {
@@ -20,8 +21,14 @@ await presentation.update({
   options: toOptions(fromParams(params)),
 });
 const preview = globalThis.document.getElementById('preview');
+const compact = mountCompactPreview(
+  globalThis.document.getElementById('editor'),
+  { original: preview, svg: '', offset: 16 }
+);
 const draw = () => {
-  preview.innerHTML = presentation.toSvg();
+  const svg = presentation.toSvg();
+  preview.innerHTML = svg;
+  compact.update(svg);
 };
 presentation.subscribe(draw);
 draw();
@@ -31,6 +38,7 @@ const editor = createNetworkEditor(
 );
 globalThis.networkEditorExample = { presentation, editor };
 globalThis.addEventListener('pagehide', () => {
+  compact.dispose();
   editor.dispose();
   presentation.dispose();
 });

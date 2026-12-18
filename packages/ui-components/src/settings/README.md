@@ -38,3 +38,33 @@ The planner measures each section once and appends the original object to
 the shortest column. The first column wins ties. The column count uses the
 panel's 1–12 range. Recompute when the visible sections change. Keep the
 plan while editing to avoid moving controls between columns.
+
+## Jump to a control
+
+Import `findPanelTargets` and `nextTabIndex` from
+`@link-foundation/ui-components/settings`. Keep the search text separate from
+the panel filter so presets, other rows and live samples stay mounted.
+
+```js
+const targets = findPanelTargets(schema, values, {
+  query,
+  translate: (text, kind, target) => translateLabel(text, kind, target.section),
+  available: ({ field, values, level }) => enabled(field.key, values, level),
+});
+async function jump({ section, level, tab, key }) {
+  if (level) await selectLevel(section, level);
+  if (tab) await selectTab(section, tab);
+  const control = await mountedControl(key);
+  control.focus({ preventScroll: true });
+  control.closest('[data-key]').scrollIntoView({ block: 'center' });
+}
+```
+
+The host supplies the selection and mount callbacks. A blank query returns
+nothing. Each match includes the field, its key, section ID, applicable level
+and tab IDs, translated `labels` and a joined `label`. Shared fields can match
+at several levels. Use the optional `available` callback for host conditions
+after schema visibility checks. A field can declare several levels with
+`level page panel`. For keyboard activation call
+`nextTabIndex(event.key, currentIndex, visibleTabs.length)`. When the result
+is defined, prevent the default action, select and focus that visible tab.

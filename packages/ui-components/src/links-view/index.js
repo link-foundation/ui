@@ -146,3 +146,4 @@ export { createNetworkEditorProvider } from './network-editor/provider.js';
 export { scorePaintedCollisions } from './painted-collisions.js';
 export { solveCollisions } from './collisions.js';
 export { createCollisionSolver } from './collision-job.js';
+export { mountCompactPreview } from './network-editor/compact-preview.js';
