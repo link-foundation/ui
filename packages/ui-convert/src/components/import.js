@@ -21,16 +21,19 @@
 
 import { Link } from 'links-notation';
 import { SPEC_VERSION, format, projectLinks } from '@link-foundation/ui-core';
-import { assignIds } from '../html/ids.js';
-import { mapHtmlElement } from '../html/import.js';
-import { HTML_FALLBACK_KIND } from '../html/mapping.js';
+import {
+  assignIds,
+  mapHtmlElement,
+  HTML_FALLBACK_KIND,
+  parseStyle,
+  styleLink,
+} from '@link-foundation/ui-import-dom';
 import {
   DROPPED_TAGS,
   droppedScript,
   unsafeAttribute,
-} from '../html/security.js';
-import { parseStyle, styleLink } from '../html/style.js';
-import { TEXT } from '../html/tree.js';
+} from '@link-foundation/ui-import-dom/security';
+import { TEXT } from '@link-foundation/ui-import-dom/tree';
 import { componentVocabulary, loadMappings } from '../mappings/index.js';
 import { applyRules } from '../rules.js';
 
@@ -41,7 +44,7 @@ export const UNSUPPORTED = '#unsupported';
 export const RAW = '#raw';
 
 /**
- * @typedef {import('../html/tree.js').Span} Span
+ * @typedef {import('@link-foundation/ui-import-dom/tree').Span} Span
  * @typedef {{ kind: 'literal', name: string, value: string, span?: Span }
  *   | { kind: 'style', declarations: [string, string][], span?: Span }
  *   | { kind: 'link', link: Link, span?: Span }

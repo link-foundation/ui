@@ -23,7 +23,7 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { CONVERTERS, FORMATS, detectFormat } from './interop/index.js';
-import { importHtml } from './html/import.js';
+import { importHtml } from '@link-foundation/ui-import-dom';
 import { importJsx } from './jsx/import.js';
 import { importVue } from './vue/import.js';
 import { MAPPINGS } from './mappings/index.js';

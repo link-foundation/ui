@@ -1,0 +1,92 @@
+{
+  "name": "@link-foundation/ui-controls",
+  "version": "0.1.0",
+  "description": "Controls, settings and links-view for Links Notation",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/controls/index.d.ts",
+      "default": "./dist/controls/index.js"
+    },
+    "./controls": {
+      "types": "./dist/controls/index.d.ts",
+      "default": "./dist/controls/index.js"
+    },
+    "./controls/*": {
+      "types": "./dist/controls/renderers/*.d.ts",
+      "default": "./dist/controls/renderers/*.js"
+    },
+    "./controls.css": "./dist/controls/styles.css",
+    "./settings": {
+      "types": "./dist/settings/index.d.ts",
+      "default": "./dist/settings/index.js"
+    },
+    "./settings.css": "./dist/settings/settings.css",
+    "./links-view": {
+      "types": "./dist/links-view/index.d.ts",
+      "default": "./dist/links-view/index.js"
+    },
+    "./links-view/configurations": {
+      "types": "./dist/links-view/configurations.d.ts",
+      "default": "./dist/links-view/configurations.js"
+    },
+    "./behavior": {
+      "types": "./dist/behavior/index.d.ts",
+      "default": "./dist/behavior/index.js"
+    },
+    "./behavior/dom": {
+      "types": "./dist/behavior/dom.d.ts",
+      "default": "./dist/behavior/dom.js"
+    },
+    "./a11y": {
+      "types": "./dist/a11y/index.d.ts",
+      "default": "./dist/a11y/index.js"
+    },
+    "./layout/dom": "./dist/layout/dom.js",
+    "./charts": {
+      "types": "./dist/charts/data.d.ts",
+      "default": "./dist/charts/data.js"
+    },
+    "./editor": {
+      "types": "./dist/editor/model.d.ts",
+      "default": "./dist/editor/model.js"
+    }
+  },
+  "types": "./dist/controls/index.d.ts",
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/link-foundation/ui.git",
+    "directory": "packages/ui-controls"
+  },
+  "homepage": "https://github.com/link-foundation/ui/tree/main/packages/ui-controls#readme",
+  "bugs": {
+    "url": "https://github.com/link-foundation/ui/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "3.1.3",
+    "@floating-ui/dom": "1.8.0",
+    "@link-foundation/ui-core": "^0.2.3",
+    "@link-foundation/ui-dom": "^0.1.2",
+    "@link-foundation/ui-style": "^0.1.2",
+    "@link-foundation/ui-tokens": "^0.2.1",
+    "d3-force": "3.0.0",
+    "links-notation": "^0.31.8",
+    "@link-foundation/ui-settings": "^0.2.1",
+    "@link-foundation/ui-store": "^0.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepare": "node ../../scripts/build-component-packages.mjs ui-controls"
+  }
+}

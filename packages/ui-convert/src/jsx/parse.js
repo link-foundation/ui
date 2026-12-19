@@ -29,7 +29,7 @@
 
 import { parse } from '@babel/parser';
 import { literalText } from '../components/expression.js';
-import { TEXT } from '../html/tree.js';
+import { TEXT } from '@link-foundation/ui-import-dom/tree';
 
 /** The tag of an expression child: `{items.map(...)}`. */
 export const EXPRESSION = '#expression';
@@ -38,7 +38,7 @@ export const EXPRESSION = '#expression';
 export const FRAGMENT = '#fragment';
 
 /**
- * @typedef {import('../html/tree.js').Span} Span
+ * @typedef {import('@link-foundation/ui-import-dom/tree').Span} Span
  * @typedef {{
  *   name: string | null,
  *   kind: 'literal' | 'identifier' | 'expression' | 'spread',
@@ -47,7 +47,7 @@ export const FRAGMENT = '#fragment';
  *   span: Span,
  *   expression?: any,
  * }} JsxProp
- * @typedef {import('../html/tree.js').HtmlNode & { props?: JsxProp[] }} JsxNode
+ * @typedef {import('@link-foundation/ui-import-dom/tree').HtmlNode & { props?: JsxProp[] }} JsxNode
  */
 
 const SKIPPED_KEYS = new Set([

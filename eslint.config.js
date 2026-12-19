@@ -168,7 +168,7 @@ export default [
     // The HTML importer reads HTML only with parse5 or the DOM and writes
     // Links Notation only through links-notation `Link` objects: no regular
     // expressions, so no hand-written HTML or LiNo parser.
-    files: ['packages/ui-convert/src/html/**/*.js'],
+    files: ['packages/ui-import-dom/src/html/**/*.js'],
     rules: {
       'no-restricted-syntax': [
         'error',

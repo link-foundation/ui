@@ -9,7 +9,7 @@ import type {
   HostActions,
   Machine,
   Service,
-} from '@link-foundation/ui-components/behavior';
+} from './index.d.ts';
 
 export interface BehaviorOptions {
   actions?: ActionRegistry | Record<string, ActionFn>;

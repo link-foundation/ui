@@ -1,7 +1,4 @@
-import type {
-  Diagnostic,
-  Service,
-} from '@link-foundation/ui-components/behavior';
+import type { Diagnostic, Service } from '../behavior/index.d.ts';
 
 export const FOCUSABLE: string;
 export function tabbables(container: Element): HTMLElement[];

@@ -136,18 +136,22 @@ describe('workspace-packages', () => {
 });
 
 describe('repository workspace', () => {
-  it('publishes ui-animation, ui-components, ui-config, ui-convert, ui-core, ui-designer, ui-devmode, ui-dom, ui-i18n, ui-links, ui-react, ui-react-native, ui-settings, ui-sound, ui-store, ui-style, ui-themes, ui-tokens and ui-vue from packages/', async () => {
+  it('publishes the expected workspace packages', async () => {
     const names = (await listPublishablePackages('.')).map((p) => p.dir);
     expect(names).toEqual([
       'packages/ui-animation',
+      'packages/ui-charts',
       'packages/ui-components',
       'packages/ui-config',
+      'packages/ui-controls',
       'packages/ui-convert',
       'packages/ui-core',
       'packages/ui-designer',
       'packages/ui-devmode',
       'packages/ui-dom',
+      'packages/ui-editor',
       'packages/ui-i18n',
+      'packages/ui-import-dom',
       'packages/ui-links',
       'packages/ui-react',
       'packages/ui-react-native',

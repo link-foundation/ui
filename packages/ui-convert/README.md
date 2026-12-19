@@ -80,7 +80,7 @@ the source `{ start, end }` of a DOM node, for spans).
    walked through the standard `Node` API. Both readers produce one shared
    intermediate form `{ tag, attrs, children, text, span }`. There is no
    regular-expression HTML or Links Notation parsing; ESLint forbids regular
-   expressions in `src/html/`.
+   expressions in `../ui-import-dom/src/html/`.
 2. **Ids.** Every node gets a deterministic, unique id: its `id` attribute
    when that is a valid unique reference, otherwise its path (`div-0-2-1`:
    tag and sibling indices). A duplicate gets the first free suffix (`card`,
@@ -150,7 +150,7 @@ release 0.46.0 has no HTML element tree with source spans, so that step is
 blocked on
 [link-foundation/meta-language#230](https://github.com/link-foundation/meta-language/issues/230).
 Until then HTML text is read with parse5; a meta-language reader only needs to
-produce the same intermediate form (`src/html/tree.js`).
+produce the same intermediate form (`../ui-import-dom/src/html/tree.js`).
 
 ## Component import: JSX / TSX (MUI) and Vue
 
