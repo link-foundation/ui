@@ -5,28 +5,7 @@
  * Adaptive Cards, JSON Forms and Lottie interop.
  */
 
-export { importHtml, importDom, mapHtmlElement } from './html/import.js';
-export {
-  HTML_MAPPING,
-  HTML_FALLBACK_KIND,
-  findRule,
-  ruleMatches,
-} from './html/mapping.js';
-export { assignIds, isValidId } from './html/ids.js';
-export { parseStyle, styleLink, collapseCss } from './html/style.js';
-export {
-  DROPPED_TAGS,
-  SCRIPT_SCHEMES,
-  hasScriptUrl,
-  isEventAttribute,
-} from './html/security.js';
-export {
-  HTML_VOCABULARY_TEXT,
-  htmlVocabulary,
-  extendVocabulary,
-} from './html/vocabulary.js';
-export { readHtml } from './html/from-html.js';
-export { readDom } from './html/from-dom.js';
+export * from '@link-foundation/ui-import-dom';
 
 export { importJsx } from './jsx/import.js';
 export { parseJsx, cleanJsxText } from './jsx/parse.js';

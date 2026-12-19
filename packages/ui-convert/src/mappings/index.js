@@ -6,7 +6,7 @@
 
 import { loadVocabulary } from '@link-foundation/ui-core';
 import { readSibling, mergeVocabulary } from '../interop/vocabulary.js';
-import { htmlVocabulary } from '../html/vocabulary.js';
+import { htmlVocabulary } from '@link-foundation/ui-import-dom';
 import { readRules } from '../rules.js';
 
 /** The names of the built-in rule files. */

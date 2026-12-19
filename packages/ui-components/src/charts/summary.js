@@ -3,8 +3,7 @@
  * name, and the data table twin that every chart element carries.
  */
 
-import { fieldTitle, formatValue } from './scales.js';
-import { formatNumber } from './values.js';
+import { fieldTitle, formatValue, formatNumber } from './values.js';
 
 const MARK_NAMES = {
   calendar: 'Calendar heatmap',

@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 export async function buildNetworkWorker(
-  root = fileURLToPath(new globalThis.URL('../', import.meta.url))
+  root = fileURLToPath(new globalThis.URL('../', import.meta.url)),
+  directory = resolve(root, 'packages/ui-components/dist')
 ) {
   await build({
     entryPoints: {
@@ -18,7 +19,7 @@ export async function buildNetworkWorker(
         'packages/ui-components/src/links-view/collision-worker-entry.mjs'
       ),
     },
-    outdir: resolve(root, 'packages/ui-components/dist'),
+    outdir: directory,
     outExtension: { '.js': '.mjs' },
     bundle: true,
     format: 'esm',
@@ -30,7 +31,6 @@ export async function buildNetworkWorker(
     },
   });
   const { mkdir, copyFile, writeFile } = await import('node:fs/promises');
-  const directory = resolve(root, 'packages/ui-components/dist');
   await mkdir(directory, { recursive: true });
   for (const [name, directoryName] of [
     ['d3-force', 'd3-force'],

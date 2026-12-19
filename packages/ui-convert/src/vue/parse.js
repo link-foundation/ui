@@ -25,7 +25,7 @@
  */
 
 import { parse } from '@vue/compiler-dom';
-import { TEXT } from '../html/tree.js';
+import { TEXT } from '@link-foundation/ui-import-dom/tree';
 import { EXPRESSION, FRAGMENT } from '../jsx/parse.js';
 
 /** @vue/compiler-dom node types. */
@@ -40,7 +40,7 @@ const COMPONENT = 1;
 const spanOf = (loc) => ({ start: loc.start.offset, end: loc.end.offset });
 
 /**
- * @typedef {import('../html/tree.js').Span} Span
+ * @typedef {import('@link-foundation/ui-import-dom/tree').Span} Span
  * @typedef {{
  *   kind: 'attribute' | 'directive',
  *   name: string,
@@ -167,7 +167,7 @@ class VueReader {
  * Parse a Vue single-file component.
  * @param {string} text
  * @returns {{
- *   template: import('../html/tree.js').HtmlNode,
+ *   template: import('@link-foundation/ui-import-dom/tree').HtmlNode,
  *   script: VueBlock[],
  *   styles: VueBlock[],
  *   blocks: VueBlock[],

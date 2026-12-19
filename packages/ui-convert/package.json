@@ -56,8 +56,8 @@
     "@link-foundation/ui-core": "^0.2.0",
     "@vue/compiler-dom": "^3.5.44",
     "links-notation": "^0.31.8",
-    "parse5": "^8.0.1",
-    "prettier": "^3.6.2"
+    "prettier": "^3.6.2",
+    "@link-foundation/ui-import-dom": "^0.1.0"
   },
   "devDependencies": {
     "@link-foundation/ui-react": "^0.1.1",

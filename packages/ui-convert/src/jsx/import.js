@@ -24,7 +24,7 @@ import {
   importComponents,
   unsupportedProp,
 } from '../components/import.js';
-import { TEXT } from '../html/tree.js';
+import { TEXT } from '@link-foundation/ui-import-dom/tree';
 import { EXPRESSION, parseJsx } from './parse.js';
 
 const CONSTRUCT = 'jsx-expression';

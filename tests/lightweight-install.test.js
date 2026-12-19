@@ -1,0 +1,183 @@
+import { before, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+  realpathSync,
+} from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const scope = '@link-foundation/';
+const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
+
+before(() => {
+  for (const name of ['ui-controls', 'ui-editor', 'ui-charts']) {
+    execFileSync('node', ['scripts/build-component-packages.mjs', name]);
+  }
+});
+
+function consumer(names, verify) {
+  const cwd = mkdtempSync(join(tmpdir(), 'ui-consumer-'));
+  const npm = (...args) =>
+    execFileSync('npm', [...args, '--offline', '--ignore-scripts'], {
+      cwd,
+      encoding: 'utf8',
+      shell: process.platform === 'win32',
+      maxBuffer: 8 * 1024 * 1024,
+    });
+  try {
+    // Pack the installed production closure in one invocation. Overrides
+    // keep the consumer independent of registry metadata and workspace links.
+    const roots = names.map((name) => scope + name);
+    const modules = new Map();
+    function collect(name, parent) {
+      const search = createRequire(
+        join(parent ?? resolve('.'), 'package.json')
+      ).resolve.paths(name);
+      const path = realpathSync(
+        search
+          .map((dir) => join(dir, name))
+          .find((dir) => existsSync(join(dir, 'package.json')))
+      );
+      if (modules.has(path)) {
+        return;
+      }
+      const { version, dependencies } = read(join(path, 'package.json'));
+      modules.set(path, { name, version });
+      for (const dependency of Object.keys(dependencies ?? {})) {
+        collect(dependency, path);
+      }
+    }
+    for (const name of roots) {
+      collect(name);
+    }
+    const manifest = { private: true, dependencies: {}, overrides: {} };
+    for (const { name, version, filename } of JSON.parse(
+      npm('pack', '--json', ...modules.keys())
+    )) {
+      // Vue and parse5 use different major versions of entities.
+      const section = roots.includes(name)
+        ? manifest.dependencies
+        : manifest.overrides;
+      const multiple = [...modules.values()].some(
+        (m) => m.name === name && m.version !== version
+      );
+      section[multiple ? `${name}@${version}` : name] = `file:./${filename}`;
+    }
+    writeFileSync(join(cwd, 'package.json'), JSON.stringify(manifest));
+    npm('install', '--omit=dev', '--no-audit', '--no-fund');
+    const tree = npm('ls', '--omit=dev', '--all', '--json');
+    verify(tree, (source) =>
+      execFileSync(
+        'node',
+        [
+          '--input-type=module',
+          '-e',
+          `import assert from 'node:assert/strict';\n${source}`,
+        ],
+        { cwd }
+      )
+    );
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+it('installs controls, settings, links-view and the foreign inspector without integration tooling', () => {
+  consumer(['ui-controls', 'ui-devmode'], (tree, run) => {
+    assert.doesNotMatch(
+      tree,
+      /"(@codemirror\/|@lezer\/|w3c-keyname"|d3-(scale|shape|interpolate|color|time|path)"|internmap"|@vue\/|estree-walker"|@link-foundation\/ui-convert")/u
+    );
+    run(`
+      import {parseChart,chartTable} from '@link-foundation/ui-controls/charts';
+      import {validateLino} from '@link-foundation/ui-controls/editor';
+      assert.equal(validateLino('ok: button').ok,true);
+      assert.equal(chartTable(parseChart(${JSON.stringify(chart)})).rows.length,4);
+      import {mountControls} from '@link-foundation/ui-controls';
+      import {createSettingsPanel} from '@link-foundation/ui-controls/settings';
+      import {buildNetwork,force} from '@link-foundation/ui-controls/links-view';
+      import {mountForeignDevMode} from '@link-foundation/ui-devmode/foreign';
+      import {importDom} from '@link-foundation/ui-import-dom';
+      assert.equal(typeof mountControls,'function');
+      assert.equal(typeof createSettingsPanel,'function');
+      import { JSDOM } from '${import.meta.resolve('jsdom')}';
+      const {window}=new JSDOM('<main></main>',{url:'https://example.test/',pretendToBeVisual:true});
+      const main=window.document.querySelector('main');
+      const mounted=mountControls(main,'ok: button\\n  label Apply');
+      assert.equal(main.querySelector('button').textContent,'Apply');
+      const inspector=await mountForeignDevMode({window});
+      assert.ok(inspector.isOpen);
+      await inspector.destroy();
+      mounted.destroy();
+      window.close();
+      assert.equal(force(buildNetwork([{id:1,source:2,target:3}])).size,3);
+      import {accessSync} from 'node:fs';
+      const links=import.meta.resolve('@link-foundation/ui-controls/links-view');
+      for(const type of ['layout','collision']) accessSync(new URL('../../dist/network-'+type+'.worker.mjs',links));
+      const node={nodeType:1,localName:'button',attributes:[],childNodes:[]};
+      assert.ok([...importDom(node).nodeMap.values()].includes(node));
+      for(const style of ['controls','settings']) accessSync(new URL(import.meta.resolve('@link-foundation/ui-controls/'+style+'.css')));
+    `);
+  });
+});
+
+const chart = readFileSync(
+  'packages/ui-components/tests/charts/fixtures/products-bar.lino',
+  'utf8'
+);
+
+function checkEditor(run, entry) {
+  run(`
+    import { JSDOM } from '${import.meta.resolve('jsdom')}';
+    import { createEditorEngine } from '@link-foundation/${entry}';
+    const {window}=new JSDOM('',{pretendToBeVisual:true});
+    Object.assign(globalThis,{window,document:window.document,MutationObserver:window.MutationObserver});
+    const editor=await createEditorEngine('codemirror',document.body);
+    await editor.setDocument({id:'doc',language:'json',text:'{}'});
+    assert.equal(editor.view.state.doc.toString(),'{}');
+    editor.destroy();
+    window.close();
+  `);
+}
+
+function checkChart(run, entry) {
+  run(`
+    import {parseChart, renderChartSvg} from '@link-foundation/${entry}';
+    assert.match(renderChartSvg(parseChart(${JSON.stringify(chart)})), /<svg/);
+  `);
+}
+
+it('opts into CodeMirror without the SVG chart renderer', () => {
+  consumer(['ui-editor'], (tree, run) => {
+    assert.doesNotMatch(tree, /"d3-scale"/u);
+    checkEditor(run, 'ui-editor');
+  });
+});
+
+it('opts into SVG charts without CodeMirror', () => {
+  consumer(['ui-charts'], (tree, run) => {
+    assert.doesNotMatch(tree, /"@codemirror\//u);
+    checkChart(run, 'ui-charts');
+  });
+});
+
+it('retains the original editor, charts and Vue conversion entries', () => {
+  consumer(['ui-components', 'ui-convert'], (tree, run) => {
+    assert.match(tree, /"estree-walker"/u);
+    checkEditor(run, 'ui-components/editor');
+    checkChart(run, 'ui-components/charts');
+    run(`
+      import { importVue, importDom } from '@link-foundation/ui-convert';
+      import * as browser from '@link-foundation/ui-convert/browser';
+      assert.equal(browser.importDom,importDom);
+      assert.match(importVue('<template><button>Apply</button></template>').text,/Apply/);
+    `);
+  });
+});

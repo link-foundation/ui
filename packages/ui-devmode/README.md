@@ -232,7 +232,7 @@ Keep/Discard, clipboard fallback, modal keyboard use, axe and URL budgets.
 ## Foreign pages: bookmarklet and extension
 
 Dev mode also works on pages that do not use ui-dom. The foreign adapter uses
-`importDom` from ui-convert, keeps node mappings in a WeakMap, and never adds
+`importDom` from ui-import-dom, keeps node mappings in a WeakMap, and never adds
 mapping attributes to the page. The same inspector lives in a fixed shadow host.
 Pick an element, open Properties, and edit leaf `text`, `attr <name>` or
 `style <property>` rows. Existing attributes and inline declarations are listed;

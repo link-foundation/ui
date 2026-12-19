@@ -144,3 +144,23 @@ export function formatNumber(value, digits = 2) {
   const sign = value < 0 && Number(fixed) !== 0 ? '-' : '';
   return `${sign}${groups.join(',')}${trimmed === '' ? '' : `.${trimmed}`}`;
 }
+
+/** The title of a field: its `(title)` or the field name. */
+export const fieldTitle = (def) => def.title ?? def.field;
+
+/**
+ * A value as people read it: a date for temporal fields, a grouped number
+ * for quantitative fields, the text otherwise.
+ * @param {import('./chart-model.js').FieldDef} def
+ * @param {string|number} value
+ */
+export function formatValue(def, value) {
+  if (def.type === 'temporal') {
+    const time = parseTemporal(value);
+    return time === null ? String(value) : formatTime(time);
+  }
+  if (def.type === 'quantitative' && typeof value === 'number') {
+    return formatNumber(value);
+  }
+  return String(value);
+}

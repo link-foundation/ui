@@ -1,10 +1,7 @@
 /// <reference lib="dom" />
 
 import type { Vocabulary } from '@link-foundation/ui-core';
-import type {
-  BehaviorHandle,
-  BehaviorOptions,
-} from '@link-foundation/ui-components/behavior/dom';
+import type { BehaviorHandle, BehaviorOptions } from '../behavior/dom.js';
 
 /* Control kinds */
 

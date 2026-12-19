@@ -11,16 +11,20 @@ publishable artefact is a workspace package under `packages/`.
 ├── packages/
 │   ├── ui-animation/       # @link-foundation/ui-animation (animation model,
 │   │                       # safety validation, WAAPI compiler, player)
+│   ├── ui-charts/          # SVG charts and optional ECharts adapter
 │   ├── ui-components/      # @link-foundation/ui-components (behaviour state
 │   │                       # machines, actions registry, a11y helpers, charts,
 │   │                       # diagrams: Dagre layout, SVG, Mermaid,
 │   │                       # layout and windowing; icons;
 │   │                       # link-view: one link as SVG or Canvas)
 │   ├── ui-config/          # @link-foundation/ui-config (configuration layers)
+│   ├── ui-controls/        # Controls, settings and links-view
 │   ├── ui-convert/         # @link-foundation/ui-convert (HTML/DOM import)
 │   ├── ui-designer/        # @link-foundation/ui-designer (LiNo visual editor)
 │   ├── ui-devmode/         # @link-foundation/ui-devmode (dev mode inspector)
 │   ├── ui-dom/             # @link-foundation/ui-dom (DOM renderer)
+│   ├── ui-editor/          # CodeMirror editor and optional Monaco adapter
+│   ├── ui-import-dom/      # HTML and live DOM import
 │   ├── ui-i18n/            # @link-foundation/ui-i18n (localisation, lino-i18n)
 │   ├── ui-kotlin/          # Jetpack Compose renderer: a Gradle Kotlin Multiplatform
 │   │                       # project, not an npm workspace (no package.json)
@@ -123,17 +127,37 @@ can keep code out of the initial bundle while leaving the install tree intact.
 For example, `@link-foundation/ui-i18n` ships the localization runtime and
 keeps the extraction and lint toolchain in development dependencies.
 
-For hosts that supply their own controls, the following package boundaries
-would reduce installs. These are recommendations, not new public imports.
+For a host using controls, settings, network rendering and the inspector, install
+the two runtime packages together.
 
-| Existing entry         | What gets installed today                                                                                     | Recommended boundary                                                                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ui-components/editor` | CodeMirror and language packages even though the engine loads dynamically                                     | Offer a CodeMirror adapter separately. Keep the editor interface independent of engines and retain Monaco as an optional peer.                                                 |
-| `ui-components/charts` | The synchronous SVG renderer imports d3-scale and d3-shape. ECharts is an optional peer.                      | Package the SVG renderer separately from chart data and accessible tables. Keep d3-force with the links-view force layout, since splitting charts alone would leave that path. |
-| `ui-devmode/foreign`   | The adapter imports `ui-convert/browser` for importDom. Installing ui-convert also installs the Vue compiler. | Separate DOM import from the framework converters so the foreign inspector can depend on DOM import alone. The native inspector needs neither converter.                       |
+```sh
+npm install @link-foundation/ui-controls @link-foundation/ui-devmode
+npm ls --omit=dev --all
+```
 
-Keep existing packages as compatibility entry points and let hosts install
-smaller packages directly. Making required engines optional peers in place
-would break existing installations that expect the defaults to work.
-Verify each split with a packed consumer and `npm ls --omit=dev --all`,
-including a host without adapters and one using the original imports.
+```js
+import { mountControls } from '@link-foundation/ui-controls';
+import '@link-foundation/ui-controls/controls.css';
+import { createSettingsPanel } from '@link-foundation/ui-controls/settings';
+import '@link-foundation/ui-controls/settings.css';
+import { defineLinksNetwork } from '@link-foundation/ui-controls/links-view';
+import { mountForeignDevMode } from '@link-foundation/ui-devmode/foreign';
+```
+
+Replace the `ui-components` package name in these imports, including
+`/controls/*` and `/links-view/configurations`. The inspector import stays
+the same. The force layout still uses d3-force. The inspector uses
+`@link-foundation/ui-import-dom` for HTML and live DOM import.
+
+| Feature    | Lightweight entry under `@link-foundation/`                          | Install separately for the integration                                                                          |
+| ---------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Editor     | `ui-controls/editor` for documents, diagnostics and highlighting     | `ui-editor` for CodeMirror and `ui-editor/editor.css`. Monaco remains an optional peer.                         |
+| Charts     | `ui-controls/charts` for chart data, summaries and accessible tables | `ui-charts` for SVG with d3-scale and d3-shape. The `ui-charts/echarts` adapter uses the optional ECharts peer. |
+| Conversion | `ui-import-dom` for HTML and live DOM                                | `ui-convert` for Vue, JSX and other conversion targets                                                          |
+
+The original `ui-components` and `ui-convert` packages retain their entries
+and default engines. Installing either full package also installs its integrations.
+The component packages build from shared sources in `packages/ui-components/src`
+during npm preparation. When changing these sources, include the affected
+packages in the changeset. Run `node --test tests/lightweight-install.test.js`
+to rebuild them and exercise packed consumers offline.
