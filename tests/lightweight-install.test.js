@@ -1,4 +1,4 @@
-import { before, it } from 'node:test';
+import { after, before, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
@@ -16,6 +16,12 @@ import { join, resolve } from 'node:path';
 const scope = '@link-foundation/';
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
+// Reuse immutable tarballs across consumers. Repacking the shared dependencies
+// for every install exceeded the per-test budget on Windows.
+const archives = mkdtempSync(join(tmpdir(), 'ui-archives-'));
+const tarballs = new Map();
+after(() => rmSync(archives, { recursive: true, force: true }));
+
 before(() => {
   for (const name of ['ui-controls', 'ui-editor', 'ui-charts']) {
     execFileSync('node', ['scripts/build-component-packages.mjs', name]);
@@ -23,7 +29,7 @@ before(() => {
 });
 
 function consumer(names, verify) {
-  const cwd = mkdtempSync(join(tmpdir(), 'ui-consumer-'));
+  const cwd = mkdtempSync(join(archives, 'consumer-'));
   const npm = (...args) =>
     execFileSync('npm', [...args, '--offline', '--ignore-scripts'], {
       cwd,
@@ -58,9 +64,17 @@ function consumer(names, verify) {
       collect(name);
     }
     const manifest = { private: true, dependencies: {}, overrides: {} };
-    for (const { name, version, filename } of JSON.parse(
-      npm('pack', '--json', ...modules.keys())
-    )) {
+    const missing = [...modules]
+      .filter(([, m]) => !tarballs.has(`${m.name}@${m.version}`))
+      .map(([path]) => path);
+    if (missing.length) {
+      for (const { name, version, filename } of JSON.parse(
+        npm('pack', '--json', '--pack-destination', '..', ...missing)
+      )) {
+        tarballs.set(`${name}@${version}`, `file:../${filename}`);
+      }
+    }
+    for (const { name, version } of modules.values()) {
       // Vue and parse5 use different major versions of entities.
       const section = roots.includes(name)
         ? manifest.dependencies
@@ -68,7 +82,9 @@ function consumer(names, verify) {
       const multiple = [...modules.values()].some(
         (m) => m.name === name && m.version !== version
       );
-      section[multiple ? `${name}@${version}` : name] = `file:./${filename}`;
+      section[multiple ? `${name}@${version}` : name] = tarballs.get(
+        `${name}@${version}`
+      );
     }
     writeFileSync(join(cwd, 'package.json'), JSON.stringify(manifest));
     npm('install', '--omit=dev', '--no-audit', '--no-fund');
@@ -168,11 +184,17 @@ it('opts into SVG charts without CodeMirror', () => {
   });
 });
 
-it('retains the original editor, charts and Vue conversion entries', () => {
-  consumer(['ui-components', 'ui-convert'], (tree, run) => {
-    assert.match(tree, /"estree-walker"/u);
+it('retains the original editor and chart entries', () => {
+  consumer(['ui-components'], (tree, run) => {
+    assert.doesNotMatch(tree, /"@vue\//u);
     checkEditor(run, 'ui-components/editor');
     checkChart(run, 'ui-components/charts');
+  });
+});
+
+it('opts into Vue conversion and retains the browser entry', () => {
+  consumer(['ui-convert'], (tree, run) => {
+    assert.match(tree, /"estree-walker"/u);
     run(`
       import { importVue, importDom } from '@link-foundation/ui-convert';
       import * as browser from '@link-foundation/ui-convert/browser';
