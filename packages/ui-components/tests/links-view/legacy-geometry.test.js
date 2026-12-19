@@ -320,3 +320,84 @@ it('uses the host outward projection for a lens even inside the gallery tie tole
   near(lens.endDirections[1].y, -0.5);
   assert.ok(lens.path[0].p0.y < lens.path[1].p3.y);
 });
+
+// Capture the host's 77° axes and radii from experiments/issue-332/preview.mjs
+// on Node. Recomputing them with Bun on Windows or macOS flips the projection
+// even for grid, so every runtime must receive the same input doubles.
+for (const { code, order, radius, axes, link, expected } of [
+  {
+    code: '21442431',
+    order: null,
+    radius: 0.7071067811865476,
+    axes: [
+      [0.5299192642332051, -0.8480480961564258],
+      [0.848048096156426, 0.529919264233205],
+      [-0.5299192642332048, 0.8480480961564261],
+      [-0.8480480961564261, -0.5299192642332048],
+    ],
+    link: 2,
+    expected: [0.5299192642, -0.8480480962],
+  },
+  {
+    code: '023002556206',
+    order: [2, 1, 4, 3, 6, 5],
+    radius: 1.0000000000000002,
+    axes: [
+      [0.9743700647852352, -0.22495105434386486],
+      [0.6819983600624985, 0.7313537016191705],
+      [-0.29237170472273666, 0.9563047559630355],
+      [-0.9743700647852351, 0.2249510543438652],
+      [-0.6819983600624989, -0.7313537016191701],
+      [0.2923717047227367, -0.9563047559630354],
+    ],
+    link: 4,
+    expected: [0.956304756, 0.2923717047],
+  },
+]) {
+  const items = decode(code);
+  const host = createNetworkEditorProvider({
+    placeLinks: () =>
+      items.map((_, i) => {
+        const out = axes[order ? order.indexOf(i + 1) : i];
+        return { at: out.map((v) => v * radius), out };
+      }),
+  });
+  for (const layout of ['auto', 'circle', 'grid']) {
+    it(`preserves the host lens and minimum legacy frame for ${code} with ${layout}`, () => {
+      for (const frame of [null, [1e-9, 48, 52]]) {
+        const options = toOptions({
+          geometryProfile: 'legacy',
+          layout,
+          order,
+          frame,
+          bulge: 42,
+          rotation: 77,
+          angles: 'mirror',
+          bendMode: 'rotate',
+        });
+        const result = host.geometry({ input: { items, options } });
+        const { direction } = result.curves[link - 1];
+        near(direction.x, expected[0]);
+        near(direction.y, expected[1]);
+        if (frame) {
+          assert.deepEqual(result.transform, frame);
+        }
+      }
+    });
+  }
+}
+
+it('accepts the minimum only for legacy frames, independent of field order', () => {
+  const items = decode('0011');
+  const frame = 'frame 1e-9 48 52';
+  assert.deepEqual(
+    doubletGeometry(items, `${frame}\ngeometryProfile legacy`).transform,
+    [1e-9, 48, 52]
+  );
+  assert.throws(() => doubletGeometry(items, frame), RangeError);
+  assert.throws(
+    () => doubletGeometry(items, 'geometryProfile legacy\nframe 9e-10 48 52'),
+    RangeError
+  );
+  assert.equal(fromOptions(toOptions({ frame: [1e-9, 48, 52] })).frame, null);
+});

@@ -12,16 +12,15 @@ function outside(axis, out, away = { x: 0, y: 0 }) {
 
 // Keep the published gallery stable across runtimes. Editor curves use
 // the historical outward projection even at floating-point ties.
-function chordNormal(outgoing, out, id, positions, o) {
+function chordNormal(outgoing, { out, circleSlot }, count, o) {
   const normal = rotate(outgoing, 90);
   const projection = normal.x * out.x + normal.y * out.y;
   if (
     o.bendMode === 'rotate' &&
-    (o.layout === 'circle' || (o.layout === 'auto' && positions.size <= 4)) &&
+    circleSlot !== undefined &&
     Math.abs(projection) < 1e-12
   ) {
-    const slot = o.order ? o.order.indexOf(id) : id - 1;
-    return slot < positions.size / 2 ? scale(normal, -1) : normal;
+    return circleSlot < count / 2 ? scale(normal, -1) : normal;
   }
   return outside(outgoing, out);
 }
@@ -59,7 +58,7 @@ export function legacyAxes(pair, id, positions, o) {
   if (incoming && outgoing) {
     dir = unit(
       add(incoming, outgoing),
-      chordNormal(outgoing, out, id, positions, o)
+      chordNormal(outgoing, m, positions.size, o)
     );
   } else if (incoming || outgoing) {
     dir = rotate(axis, o.bulge);
