@@ -10,9 +10,14 @@ import {
   realpathSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+const components = createRequire(
+  resolve('packages/ui-components/package.json')
+);
+const jsdom = pathToFileURL(components.resolve('jsdom')).href;
 const scope = '@link-foundation/';
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -123,7 +128,7 @@ it('installs controls, settings, links-view and the foreign inspector without in
       import {importDom} from '@link-foundation/ui-import-dom';
       assert.equal(typeof mountControls,'function');
       assert.equal(typeof createSettingsPanel,'function');
-      import { JSDOM } from '${import.meta.resolve('jsdom')}';
+      import { JSDOM } from '${jsdom}';
       const {window}=new JSDOM('<main></main>',{url:'https://example.test/',pretendToBeVisual:true});
       const main=window.document.querySelector('main');
       const mounted=mountControls(main,'ok: button\\n  label Apply');
@@ -151,7 +156,7 @@ const chart = readFileSync(
 
 function checkEditor(run, entry) {
   run(`
-    import { JSDOM } from '${import.meta.resolve('jsdom')}';
+    import { JSDOM } from '${jsdom}';
     import { createEditorEngine } from '@link-foundation/${entry}';
     const {window}=new JSDOM('',{pretendToBeVisual:true});
     Object.assign(globalThis,{window,document:window.document,MutationObserver:window.MutationObserver});
