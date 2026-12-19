@@ -285,6 +285,10 @@ function linkOptions(values, config, count) {
   });
   config.links[id] = entry;
 }
+export function validFrameScale(scale, profile) {
+  return scale <= 60 && (profile === 'legacy' ? scale >= 1e-9 : scale > 1e-9);
+}
+
 function readFrame(values) {
   const raw = values.length === 1 ? parseNested(scalar(values)) : [];
   if (raw.length > 1) {
@@ -295,7 +299,7 @@ function readFrame(values) {
       ? raw[0].values
       : raw
     : values;
-  const frame = vector(
+  return vector(
     parts,
     [
       [-1e6, 1e6],
@@ -304,10 +308,6 @@ function readFrame(values) {
     ],
     'frame'
   );
-  if (frame[0] <= 1e-9 || frame[0] > 60) {
-    throw new RangeError('Frame scale must be in (1e-9, 60]');
-  }
-  return frame;
 }
 function specialOption(config, name, values, count) {
   if (name === 'gaps') {
@@ -372,6 +372,15 @@ export function readDoubletOptions(text = '', count = 0) {
       specialOption(config, name, values, count);
     }
   });
+  // The profile can follow the frame in saved options.
+  if (
+    config.frame &&
+    !validFrameScale(config.frame[0], config.geometryProfile)
+  ) {
+    const range =
+      config.geometryProfile === 'legacy' ? '[1e-9, 60]' : '(1e-9, 60]';
+    throw new RangeError(`Frame scale must be in ${range}`);
+  }
   if (!Number.isInteger(config.columns)) {
     throw new RangeError('Columns must be an integer');
   }

@@ -127,7 +127,12 @@ function legacyCircle(n, o) {
       const out = n === 1 ? rotate({ x: 0, y: -1 }, o.rotation) : axis(angle);
       return [
         o.order?.[i] ?? i + 1,
-        { x: out.x * radius * o.layoutAspect, y: out.y * radius, out },
+        {
+          x: out.x * radius * o.layoutAspect,
+          y: out.y * radius,
+          out,
+          circleSlot: i,
+        },
       ];
     })
   );

@@ -80,7 +80,8 @@ availability against the current network and options.
 names for groups, such as `start.shape`, `background.color` and `caption.mode`.
 `turns` and `linkGaps` are arrays in link order; `linkColors` inherits when null.
 Empty per-link gap inputs mean null/inherit. `frame` is `[scale, x, y]`, with
-finite coordinates bounded by ±1e6 and scale in `(1e-9, 60]`. `order` is a
+finite coordinates bounded by ±1e6 and scale in `[1e-9, 60]` for legacy geometry
+and `(1e-9, 60]` for modern geometry. `order` is a
 permutation of the current IDs. Scalar defaults match the specifications in
 issues #227 and #228; passes are bounded to 1..10 for an interactive editor.
 
