@@ -321,21 +321,45 @@ it('uses the host outward projection for a lens even inside the gallery tie tole
   assert.ok(lens.path[0].p0.y < lens.path[1].p3.y);
 });
 
-for (const [code, order, expected] of [
-  ['21442431', null, [0.5299192642, -0.8480480962]],
-  ['023002556206', [2, 1, 4, 3, 6, 5], [0.956304756, 0.2923717047]],
+// Capture the host's 77° axes and radii from experiments/issue-332/preview.mjs
+// on Node. Recomputing them with Bun on Windows or macOS flips the projection
+// even for grid, so every runtime must receive the same input doubles.
+for (const { code, order, radius, axes, link, expected } of [
+  {
+    code: '21442431',
+    order: null,
+    radius: 0.7071067811865476,
+    axes: [
+      [0.5299192642332051, -0.8480480961564258],
+      [0.848048096156426, 0.529919264233205],
+      [-0.5299192642332048, 0.8480480961564261],
+      [-0.8480480961564261, -0.5299192642332048],
+    ],
+    link: 2,
+    expected: [0.5299192642, -0.8480480962],
+  },
+  {
+    code: '023002556206',
+    order: [2, 1, 4, 3, 6, 5],
+    radius: 1.0000000000000002,
+    axes: [
+      [0.9743700647852352, -0.22495105434386486],
+      [0.6819983600624985, 0.7313537016191705],
+      [-0.29237170472273666, 0.9563047559630355],
+      [-0.9743700647852351, 0.2249510543438652],
+      [-0.6819983600624989, -0.7313537016191701],
+      [0.2923717047227367, -0.9563047559630354],
+    ],
+    link: 4,
+    expected: [0.956304756, 0.2923717047],
+  },
 ]) {
   const items = decode(code);
-  const n = items.length;
-  const start =
-    (77 * Math.PI) / 180 - (n === 4 ? (3 * Math.PI) / 4 : Math.PI / 2);
   const host = createNetworkEditorProvider({
     placeLinks: () =>
       items.map((_, i) => {
-        const slot = order ? order.indexOf(i + 1) : i;
-        const angle = start + (slot * 2 * Math.PI) / n;
-        const out = [Math.cos(angle), Math.sin(angle)];
-        return { at: out.map((v) => v * (0.5 / Math.sin(Math.PI / n))), out };
+        const out = axes[order ? order.indexOf(i + 1) : i];
+        return { at: out.map((v) => v * radius), out };
       }),
   });
   for (const layout of ['auto', 'circle', 'grid']) {
@@ -352,7 +376,7 @@ for (const [code, order, expected] of [
           bendMode: 'rotate',
         });
         const result = host.geometry({ input: { items, options } });
-        const { direction } = result.curves[code === '21442431' ? 1 : 3];
+        const { direction } = result.curves[link - 1];
         near(direction.x, expected[0]);
         near(direction.y, expected[1]);
         if (frame) {
