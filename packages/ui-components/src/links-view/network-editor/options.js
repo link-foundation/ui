@@ -1,4 +1,5 @@
 import { parseNested, formatLinks } from '@link-foundation/ui-core';
+import { validFrameScale } from '../doublet-options.js';
 import { networkOptionSchema } from './schema.js';
 import {
   hasLegacyOptions,
@@ -43,14 +44,13 @@ function scalar(field, value, legacy) {
     : field.default;
 }
 
-function normalizedFrame(frame) {
+function normalizedFrame(frame, profile) {
   return Array.isArray(frame) &&
     frame.length === 3 &&
     frame.every(
       (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1e6
     ) &&
-    frame[0] > 1e-9 &&
-    frame[0] <= 60
+    validFrameScale(frame[0], profile)
     ? [...frame]
     : null;
 }
@@ -124,7 +124,7 @@ export function normalize(input = {}) {
     new Set(source.order).size === source.order.length
       ? [...source.order]
       : null;
-  output.frame = normalizedFrame(source.frame);
+  output.frame = normalizedFrame(source.frame, output.geometryProfile);
   return output;
 }
 

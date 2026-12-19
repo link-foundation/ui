@@ -320,3 +320,60 @@ it('uses the host outward projection for a lens even inside the gallery tie tole
   near(lens.endDirections[1].y, -0.5);
   assert.ok(lens.path[0].p0.y < lens.path[1].p3.y);
 });
+
+for (const [code, order, expected] of [
+  ['21442431', null, [0.5299192642, -0.8480480962]],
+  ['023002556206', [2, 1, 4, 3, 6, 5], [0.956304756, 0.2923717047]],
+]) {
+  const items = decode(code);
+  const n = items.length;
+  const start =
+    (77 * Math.PI) / 180 - (n === 4 ? (3 * Math.PI) / 4 : Math.PI / 2);
+  const host = createNetworkEditorProvider({
+    placeLinks: () =>
+      items.map((_, i) => {
+        const slot = order ? order.indexOf(i + 1) : i;
+        const angle = start + (slot * 2 * Math.PI) / n;
+        const out = [Math.cos(angle), Math.sin(angle)];
+        return { at: out.map((v) => v * (0.5 / Math.sin(Math.PI / n))), out };
+      }),
+  });
+  for (const layout of ['auto', 'circle', 'grid']) {
+    it(`preserves the host lens and minimum legacy frame for ${code} with ${layout}`, () => {
+      for (const frame of [null, [1e-9, 48, 52]]) {
+        const options = toOptions({
+          geometryProfile: 'legacy',
+          layout,
+          order,
+          frame,
+          bulge: 42,
+          rotation: 77,
+          angles: 'mirror',
+          bendMode: 'rotate',
+        });
+        const result = host.geometry({ input: { items, options } });
+        const { direction } = result.curves[code === '21442431' ? 1 : 3];
+        near(direction.x, expected[0]);
+        near(direction.y, expected[1]);
+        if (frame) {
+          assert.deepEqual(result.transform, frame);
+        }
+      }
+    });
+  }
+}
+
+it('accepts the minimum only for legacy frames, independent of field order', () => {
+  const items = decode('0011');
+  const frame = 'frame 1e-9 48 52';
+  assert.deepEqual(
+    doubletGeometry(items, `${frame}\ngeometryProfile legacy`).transform,
+    [1e-9, 48, 52]
+  );
+  assert.throws(() => doubletGeometry(items, frame), RangeError);
+  assert.throws(
+    () => doubletGeometry(items, 'geometryProfile legacy\nframe 9e-10 48 52'),
+    RangeError
+  );
+  assert.equal(fromOptions(toOptions({ frame: [1e-9, 48, 52] })).frame, null);
+});
