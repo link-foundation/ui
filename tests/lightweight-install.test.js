@@ -12,7 +12,7 @@ import {
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 
 const components = createRequire(
   resolve('packages/ui-components/package.json')
@@ -43,8 +43,7 @@ function consumer(names, verify) {
       maxBuffer: 8 * 1024 * 1024,
     });
   try {
-    // Pack the installed production closure in one invocation. Overrides
-    // keep the consumer independent of registry metadata and workspace links.
+    // Overrides keep the consumer independent of registry metadata and workspace links.
     const roots = names.map((name) => scope + name);
     const modules = new Map();
     function collect(name, parent) {
@@ -69,9 +68,33 @@ function consumer(names, verify) {
       collect(name);
     }
     const manifest = { private: true, dependencies: {}, overrides: {} };
-    const missing = [...modules]
-      .filter(([, m]) => !tarballs.has(`${m.name}@${m.version}`))
-      .map(([path]) => path);
+    const missing = [];
+    for (const [path, { name, version }] of modules) {
+      const id = `${name}@${version}`;
+      if (tarballs.has(id)) {
+        continue;
+      }
+      if (name.startsWith(scope)) {
+        missing.push(path);
+        continue;
+      }
+      // Some npm versions run prepare even with --ignore-scripts. Third-party
+      // packages are already built and do not ship their build tools.
+      const filename = `${id.replace('/', '-')}.tgz`;
+      execFileSync(
+        'tar',
+        [
+          '-czf',
+          filename,
+          '--exclude=node_modules',
+          '-C',
+          dirname(path),
+          basename(path),
+        ],
+        { cwd: archives }
+      );
+      tarballs.set(id, `file:../${filename}`);
+    }
     if (missing.length) {
       for (const { name, version, filename } of JSON.parse(
         npm('pack', '--json', '--pack-destination', '..', ...missing)
