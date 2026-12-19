@@ -105,11 +105,14 @@ describe('@link-foundation/ui-convert', () => {
     );
   });
 
-  it('declares every export in src/index.d.ts', () => {
-    const declarations = readFileSync(
-      join(PACKAGE_DIR, 'src', 'index.d.ts'),
+  it('declares every export directly or through the DOM importer', () => {
+    const entry = readFileSync(join(PACKAGE_DIR, 'src', 'index.d.ts'), 'utf8');
+    expect(entry).toContain("export * from '@link-foundation/ui-import-dom';");
+    const importer = readFileSync(
+      join(PACKAGE_DIR, '..', 'ui-import-dom', 'src', 'index.d.ts'),
       'utf8'
     );
+    const declarations = `${entry}\n${importer}`;
     const declared = new Set(
       [
         ...declarations.matchAll(
