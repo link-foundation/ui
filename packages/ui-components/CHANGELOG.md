@@ -1,5 +1,11 @@
 # @link-foundation/ui-components
 
+## 0.10.2
+
+### Patch Changes
+
+- 58a9d89: Preserve host-supplied outward directions in legacy circle layouts and accept saved legacy frames at scale `1e-9`.
+
 ## 0.10.1
 
 ### Patch Changes
