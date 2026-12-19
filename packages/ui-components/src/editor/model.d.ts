@@ -1,3 +1,4 @@
+// @deno-types="./index.d.ts"
 export {
   validateLino,
   diagnosticOffset,
@@ -12,4 +13,4 @@ export type {
   DocumentsOptions,
   DocumentsModel,
   EditorEngine,
-} from './index.js';
+} from './index.d.ts';

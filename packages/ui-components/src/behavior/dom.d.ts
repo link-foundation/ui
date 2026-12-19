@@ -9,7 +9,7 @@ import type {
   HostActions,
   Machine,
   Service,
-} from '../behavior/index.js';
+} from './index.d.ts';
 
 export interface BehaviorOptions {
   actions?: ActionRegistry | Record<string, ActionFn>;

@@ -1,4 +1,4 @@
-import type { Diagnostic, Service } from '../behavior/index.js';
+import type { Diagnostic, Service } from '../behavior/index.d.ts';
 
 export const FOCUSABLE: string;
 export function tabbables(container: Element): HTMLElement[];
