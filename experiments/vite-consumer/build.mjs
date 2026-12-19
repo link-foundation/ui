@@ -71,6 +71,8 @@ export async function buildConsumer({
       }
     }
   }
+  // The consumer imports ui-convert/browser directly for compatibility.
+  await pack('@link-foundation/ui-convert');
   await pack('@link-foundation/ui-devmode');
   await pack('@link-foundation/ui-i18n');
   await pack('@link-foundation/ui-themes');
