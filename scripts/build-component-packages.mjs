@@ -2,6 +2,7 @@
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { URL, fileURLToPath } from 'node:url';
+import { buildIcons } from './build-icons.mjs';
 import { buildNetworkWorker } from './build-network-worker.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -14,10 +15,17 @@ const files = {
     'behavior',
     'a11y',
     'diagrams/layout-dagre.js',
+    'embed',
     'layout/dom.js',
+    'layout/page-links.js',
+    'layout/scroll-navigation.js',
+    'layout/scroll-navigation.d.ts',
     'layout/layer-manager.js',
     'overlays/list-popover.js',
     'overlays/position.js',
+    'overlays/position.d.ts',
+    'icons/brand.d.ts',
+    'icons/index.d.ts',
     ...[
       'icon',
       'icon-registry',
@@ -63,6 +71,14 @@ export async function buildComponentPackage(name) {
     cpSync(resolve(source, file), resolve(dist, file), { recursive: true });
   }
   if (name === 'ui-controls') {
+    const { errors } = await buildIcons({
+      root,
+      out: resolve(dist, 'icons'),
+      sets: ['brand'],
+    });
+    if (errors.length) {
+      throw new Error(errors.join('\n'));
+    }
     await buildNetworkWorker(root, dist);
   }
   if (name === 'ui-editor') {
