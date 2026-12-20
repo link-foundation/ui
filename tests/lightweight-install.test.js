@@ -137,7 +137,7 @@ it('installs controls, settings, links-view and the foreign inspector without in
   consumer(['ui-controls', 'ui-devmode'], (tree, run) => {
     assert.doesNotMatch(
       tree,
-      /"(@codemirror\/|@lezer\/|w3c-keyname"|d3-(scale|shape|interpolate|color|time|path)"|internmap"|@vue\/|estree-walker"|@link-foundation\/ui-convert")/u
+      /"(@codemirror\/|@lezer\/|w3c-keyname"|d3-(scale|shape|interpolate|color|time|path)"|internmap"|@vue\/|estree-walker"|@link-foundation\/ui-(components|convert)"|simple-icons")/u
     );
     run(`
       import {parseChart,chartTable} from '@link-foundation/ui-controls/charts';
@@ -154,6 +154,29 @@ it('installs controls, settings, links-view and the foreign inspector without in
       import { JSDOM } from '${jsdom}';
       const {window}=new JSDOM('<main></main>',{url:'https://example.test/',pretendToBeVisual:true});
       const main=window.document.querySelector('main');
+      import {attachScrollNavigation} from '@link-foundation/ui-controls/layout';
+      import {positionFloating} from '@link-foundation/ui-controls/overlays';
+      import {createEmbed,getEmbedProvider} from '@link-foundation/ui-controls/embed';
+      assert.equal(typeof positionFloating,'function');
+      assert.equal(typeof createEmbed,'function');
+      for(const name of ['telegram','vk','x']) {
+        assert.equal(getEmbedProvider(name),undefined);
+        const adapter=await import('@link-foundation/ui-controls/embed/providers/'+name);
+        assert.equal(getEmbedProvider(name).render,adapter[name+'Provider'].render);
+      }
+      for(const name of ['discord','github','habr','stackoverflow','telegram','vk','x','youtube']) {
+        const {default:mark}=await import('@link-foundation/ui-controls/icons/brand/'+name);
+        assert.deepEqual(Object.keys(mark.icons),[name]);
+        assert.match(mark.icons[name].body,/currentColor/);
+        assert.equal(mark.records[0].id,'brand-'+name);
+      }
+      const nav=window.document.createElement('nav');
+      nav.innerHTML='<a href="/home">Home</a>';
+      const navigation=attachScrollNavigation(nav,{active:'/home'});
+      assert.equal(nav.firstChild.getAttribute('aria-current'),'page');
+      navigation.setActive(null);
+      assert.equal(nav.firstChild.hasAttribute('aria-current'),false);
+      navigation.disconnect();
       const mounted=mountControls(main,'ok: button\\n  label Apply');
       assert.equal(main.querySelector('button').textContent,'Apply');
       const inspector=await mountForeignDevMode({window});
