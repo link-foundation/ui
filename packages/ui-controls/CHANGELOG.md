@@ -1,5 +1,11 @@
 # @link-foundation/ui-controls
 
+## 0.2.0
+
+### Minor Changes
+
+- a332bb6: Expose scroll navigation, floating positioning, embeds, opt-in providers and individual brand icons in ui-controls. Share navigation and positioning declarations with ui-components.
+
 ## 0.1.1
 
 ### Patch Changes
