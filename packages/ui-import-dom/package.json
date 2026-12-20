@@ -1,6 +1,6 @@
 {
   "name": "@link-foundation/ui-import-dom",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Import HTML and live DOM trees into Links Notation",
   "type": "module",
   "exports": {
