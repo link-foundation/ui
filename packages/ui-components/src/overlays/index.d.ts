@@ -1,4 +1,5 @@
-import type { VirtualAnchor } from './position.js';
+import type { VirtualAnchor } from './position.d.ts';
+// @deno-types="./position.d.ts"
 export * from './position.js';
 export function radialLayout(
   count: number,

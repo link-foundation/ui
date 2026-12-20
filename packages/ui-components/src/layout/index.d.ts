@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 
 import type { UiNode, Vocabulary } from '@link-foundation/ui-core';
+// @deno-types="./scroll-navigation.d.ts"
 export * from './scroll-navigation.js';
 
 /* Layer manager */
