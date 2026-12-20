@@ -1,3 +1,4 @@
+export * from './scroll-navigation.js';
 /// <reference lib="dom" />
 
 import type { UiNode, Vocabulary } from '@link-foundation/ui-core';
@@ -278,22 +279,4 @@ export function createPrefSwitches(options?: PrefSwitchOptions): {
   element: HTMLElement;
   refresh(): void;
   destroy(): void;
-};
-
-export type ScrollNavigationActive =
-  | string
-  | null
-  | ((link: HTMLAnchorElement) => boolean);
-export function attachScrollNavigation(
-  scroller: HTMLElement,
-  options?: {
-    content?: HTMLElement;
-    kind?: 'page' | 'section';
-    linkSelector?: string;
-    active?: ScrollNavigationActive;
-  }
-): {
-  refresh(): void;
-  setActive(active?: ScrollNavigationActive): void;
-  disconnect(): void;
 };

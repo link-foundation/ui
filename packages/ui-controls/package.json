@@ -42,6 +42,26 @@
       "types": "./dist/a11y/index.d.ts",
       "default": "./dist/a11y/index.js"
     },
+    "./layout": {
+      "types": "./dist/layout/scroll-navigation.d.ts",
+      "default": "./dist/layout/scroll-navigation.js"
+    },
+    "./overlays": {
+      "types": "./dist/overlays/position.d.ts",
+      "default": "./dist/overlays/position.js"
+    },
+    "./embed": {
+      "types": "./dist/embed/index.d.ts",
+      "default": "./dist/embed/index.js"
+    },
+    "./embed/providers/*": {
+      "types": "./dist/embed/providers/*.d.ts",
+      "default": "./dist/embed/providers/*.js"
+    },
+    "./icons/brand/*": {
+      "types": "./dist/icons/brand.d.ts",
+      "default": "./dist/icons/brand/*.js"
+    },
     "./layout/dom": "./dist/layout/dom.js",
     "./charts": {
       "types": "./dist/charts/data.d.ts",
