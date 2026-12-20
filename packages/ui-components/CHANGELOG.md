@@ -1,5 +1,11 @@
 # @link-foundation/ui-components
 
+## 0.10.3
+
+### Patch Changes
+
+- 2359557: Install ui-controls and ui-devmode for controls, settings, links-view and the foreign inspector without CodeMirror, SVG chart dependencies or the Vue compiler. Add standalone ui-editor, ui-charts and ui-import-dom packages and preserve existing entry points.
+
 ## 0.10.2
 
 ### Patch Changes

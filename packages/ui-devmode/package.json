@@ -1,6 +1,6 @@
 {
   "name": "@link-foundation/ui-devmode",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Development/configuration mode of the associative UI framework: a runtime inspector overlay over any page rendered by ui-dom, to hover, select, inspect and edit every element, writing only to the session and user configuration layers",
   "type": "module",
   "exports": {
@@ -60,7 +60,7 @@
     "@link-foundation/ui-dom": "^0.1.2",
     "@link-foundation/ui-style": "^0.1.2",
     "@link-foundation/ui-tokens": "^0.2.1",
-    "@link-foundation/ui-import-dom": "^0.1.0"
+    "@link-foundation/ui-import-dom": "^0.1.1"
   },
   "devDependencies": {
     "@link-foundation/ui-store": "^0.2.0",
