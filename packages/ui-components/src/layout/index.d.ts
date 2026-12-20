@@ -1,7 +1,7 @@
-export * from './scroll-navigation.js';
 /// <reference lib="dom" />
 
 import type { UiNode, Vocabulary } from '@link-foundation/ui-core';
+export * from './scroll-navigation.js';
 
 /* Layer manager */
 

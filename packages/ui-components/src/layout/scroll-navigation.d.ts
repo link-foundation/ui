@@ -1,3 +1,5 @@
+/// <reference lib="dom" />
+
 export type ScrollNavigationActive =
   | string
   | null
