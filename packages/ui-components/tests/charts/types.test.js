@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'test-anywhere';
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
+import { posix } from 'node:path';
 import * as charts from '../../src/charts/index.js';
 import * as echarts from '../../src/charts/echarts-adapter.js';
 import * as root from '../../src/index.js';
@@ -19,7 +20,7 @@ const SELF = `${pkg.name}/`;
 
 /**
  * The names a declaration file exports, following `export * from` the
- * package's own entries.
+ * package's own entries and their relative modules.
  */
 function declared(path) {
   const text = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -31,11 +32,19 @@ function declared(path) {
     ].map((match) => match[1])
   );
   for (const [, specifier] of text.matchAll(/^export \* from '([^']+)';/gmu)) {
+    let target;
     if (specifier.startsWith(SELF)) {
-      const entry = `./${specifier.slice(SELF.length)}`;
-      for (const name of declared(pkg.exports[entry].types)) {
-        names.add(name);
-      }
+      target = pkg.exports[`./${specifier.slice(SELF.length)}`].types;
+    } else if (specifier.startsWith('.')) {
+      target = posix.join(
+        posix.dirname(path),
+        specifier.replace(/\.js$/u, '.d.ts')
+      );
+    } else {
+      continue;
+    }
+    for (const name of declared(target)) {
+      names.add(name);
     }
   }
   return names;
