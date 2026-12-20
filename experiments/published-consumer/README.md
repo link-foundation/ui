@@ -92,3 +92,31 @@ and chart dependencies cannot affect the lightweight result.
 
 Before publication, `node --test tests/lightweight-install.test.js` checks
 locally packed archives offline.
+
+### Verify trusted publishing
+
+The [first preflight](https://github.com/link-foundation/ui/actions/runs/50535634874/job/155931809302)
+failed because npm had no releases of ui-controls, ui-import-dom, ui-editor or
+ui-charts. After their initial publication, the
+[rerun](https://github.com/link-foundation/ui/actions/runs/50535634874/attempts/2)
+published all four at 0.1.1 along with ui-devmode 0.1.3 and ui-components 0.10.3.
+The [next release](https://github.com/link-foundation/ui/actions/runs/50580353147)
+published ui-controls 0.2.0, ui-editor 0.1.2 and ui-components 0.10.4.
+
+To check a subsequent release, open **Release Preflight** in the main branch
+run. Both runs above reported `23 verified, 0 failed, 0 unknown` with
+`NPM_TOKEN` unset. Check that the **Release** job published the expected
+versions, then compare the workflow and run URL in npm's provenance with the
+GitHub run. For example, to inspect the controls release with `jq`:
+
+```bash
+url=$(npm view @link-foundation/ui-controls@0.2.0 dist.attestations.url --registry=https://registry.npmjs.org/)
+curl -fsSL "$url" | jq '
+  .attestations[] | select(.predicateType | startswith("https://slsa.dev/provenance/"))
+  | .bundle.dsseEnvelope.payload | @base64d | fromjson
+  | .predicate.buildDefinition.externalParameters.workflow, .predicate.runDetails.metadata.invocationId'
+```
+
+For 0.2.0 the workflow is `.github/workflows/release.yml` in
+`link-foundation/ui` on `refs/heads/main`, and the invocation points to
+[run 50580353147, attempt 1](https://github.com/link-foundation/ui/actions/runs/50580353147/attempts/1).
