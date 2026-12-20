@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
+import { buildSync } from 'esbuild';
 
 const components = createRequire(
   resolve('packages/ui-components/package.json')
@@ -117,7 +118,7 @@ function consumer(names, verify) {
     writeFileSync(join(cwd, 'package.json'), JSON.stringify(manifest));
     npm('install', '--omit=dev', '--no-audit', '--no-fund');
     const tree = npm('ls', '--omit=dev', '--all', '--json');
-    verify(tree, (source) =>
+    const run = (source) =>
       execFileSync(
         'node',
         [
@@ -126,25 +127,66 @@ function consumer(names, verify) {
           `import assert from 'node:assert/strict';\n${source}`,
         ],
         { cwd }
-      )
-    );
+      );
+    verify(tree, run, cwd);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
 }
 
+// A site can import providers for their side effects while unused static
+// marks should disappear. Exercise both in the same production bundle.
+function checkSiteBundle(cwd, run) {
+  const { metafile } = buildSync({
+    absWorkingDir: cwd,
+    stdin: {
+      resolveDir: cwd,
+      contents: `
+        export { getEmbedProvider } from '@link-foundation/ui-controls/embed';
+        import '@link-foundation/ui-controls/embed/providers/telegram';
+        import github from '@link-foundation/ui-controls/icons/brand/github';
+        import discord from '@link-foundation/ui-controls/icons/brand/discord';
+        export { github };
+      `,
+    },
+    bundle: true,
+    format: 'esm',
+    minify: true,
+    metafile: true,
+    outfile: 'site.mjs',
+  });
+  const [{ inputs }] = Object.values(metafile.outputs);
+  const marks = Object.keys(inputs).filter(
+    (path) => path.includes('/icons/brand') && inputs[path].bytesInOutput > 0
+  );
+  assert.equal(marks.length, 1);
+  assert.ok(marks[0].endsWith('/brand/github.js'));
+  run(`
+    import { getEmbedProvider, github } from './site.mjs';
+    assert.equal(typeof getEmbedProvider('telegram').render, 'function');
+    assert.equal(getEmbedProvider('vk'), undefined);
+    assert.equal(getEmbedProvider('x'), undefined);
+    assert.deepEqual(Object.keys(github.icons), ['github']);
+  `);
+}
+
 it('installs controls, settings, links-view and the foreign inspector without integration tooling', () => {
-  consumer(['ui-controls', 'ui-devmode'], (tree, run) => {
+  consumer(['ui-controls', 'ui-devmode'], (tree, run, cwd) => {
     assert.doesNotMatch(
       tree,
       /"(@codemirror\/|@lezer\/|w3c-keyname"|d3-(scale|shape|interpolate|color|time|path)"|internmap"|@vue\/|estree-walker"|@link-foundation\/ui-(components|convert)"|simple-icons")/u
     );
+    checkSiteBundle(cwd, run);
     run(`
       import {parseChart,chartTable} from '@link-foundation/ui-controls/charts';
       import {validateLino} from '@link-foundation/ui-controls/editor';
       assert.equal(validateLino('ok: button').ok,true);
       assert.equal(chartTable(parseChart(${JSON.stringify(chart)})).rows.length,4);
-      import {mountControls} from '@link-foundation/ui-controls';
+      import {mountControls} from '@link-foundation/ui-controls/controls';
+      import {canonical} from '@link-foundation/ui-controls/links-view/configurations';
+      assert.equal(typeof canonical,'function');
+      import {mountControls as rootMount} from '@link-foundation/ui-controls';
+      assert.equal(rootMount,mountControls);
       import {createSettingsPanel} from '@link-foundation/ui-controls/settings';
       import {buildNetwork,force} from '@link-foundation/ui-controls/links-view';
       import {mountForeignDevMode} from '@link-foundation/ui-devmode/foreign';
