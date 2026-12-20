@@ -78,3 +78,17 @@ extension workspaces are not npm runtime releases.
 The [follow-up release on main](https://github.com/link-foundation/ui/actions/runs/44676305074)
 verified trusted publishing for all 19 runtime workspaces and published
 `@link-foundation/ui-react-native@0.1.1` with npm provenance.
+
+## Lightweight public install
+
+Run `node --test experiments/published-consumer/lightweight.mjs` after the
+[lightweight release](https://github.com/link-foundation/ui/issues/336).
+This network check prints the installed versions and imports controls, settings,
+links-view and the foreign inspector from the latest public packages. It checks
+that devmode uses the standalone DOM importer and that the production tree
+excludes the eleven dependencies reported in [#333](https://github.com/link-foundation/ui/issues/333).
+A second empty project checks the original ui-components imports so its editor
+and chart dependencies cannot affect the lightweight result.
+
+Before publication, `node --test tests/lightweight-install.test.js` checks
+locally packed archives offline.
