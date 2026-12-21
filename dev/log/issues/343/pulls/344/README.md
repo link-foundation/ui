@@ -45,8 +45,11 @@ appropriate to the input. The example operates on trusted inputs.
 
 ## Why the unrestricted guarantee fails
 
-Remove the resolution rule in the HTML fixture. Both documents have identical
-1× pixels. At 2× one ring stays mint and the other becomes orange. Any algorithm
+We removed the resolution rule in the live HTML fixture and captured the
+same page again. At both 1× and 1.25× the PNG bytes were identical with
+and without the rule. At 2× one ring stayed mint and the other became orange,
+changing 3,848 pixels. Run `node experiments/issue-343/verify.mjs` to repeat
+this paired comparison. Any algorithm
 given just that identical PNG receives the same information for both pages,
 so at least one prediction must be wrong. A native application can switch
 assets at the same threshold. For any finite sample set a program can branch
@@ -115,6 +118,26 @@ loads the generated file as an image, reuses it across sizes and flattens
 path batches during conversion. With a 384 MiB Node heap the revised run
 measured zero differences at 1280 × 720 and 1600 × 900. A guard stopped the
 run when total container anonymous and shared memory crossed 1.58 GB while
-resizing for 2560 × 1440. That last comparison remains unverified. The
-documented CLI command uses an explicit viewport to reproduce the smaller
-study. Input complexity and renderer memory still limit practical sizes.
+resizing for 2560 × 1440. We then loaded the same saved SVG in a fresh process
+per scale, capturing the source page again for each comparison. All three
+renders matched the corresponding new PNG byte for byte, including
+2560 × 1440. The comparison also checked every decoded channel. Peak sampled
+container anonymous and shared memory was 1.31 GB or less in these runs.
+
+To repeat on a machine with sufficient memory, generate the large SVG once.
+The CLI writes the file before starting its in-process verification. Each
+following command checks that file independently.
+
+```sh
+node examples/svg-screenshot/index.mjs large.svg "file://$PWD/experiments/issue-343/card.html" 1 1.25 2
+node --max-old-space-size=192 experiments/issue-343/verify.mjs large.svg 1
+node --max-old-space-size=192 experiments/issue-343/verify.mjs large.svg 1.25
+node --max-old-space-size=192 experiments/issue-343/verify.mjs large.svg 2
+```
+
+The measured SVG had SHA-256
+`e0e87b2b6f03e4d0239e64af1945b579d5bd601c3de3488d0c8be7cfc871c757`.
+Both 2560 × 1440 PNGs had SHA-256
+`310c9df1d80290a958fbabc27a4686327171eddfdeca09a57624da5022a04b8b`.
+Fonts, platforms and browser versions can affect these digests. Input
+complexity and renderer memory still limit practical sizes.
