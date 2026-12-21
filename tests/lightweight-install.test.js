@@ -1,5 +1,6 @@
 import { after, before, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -12,6 +13,7 @@ import {
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
+import { performance } from 'node:perf_hooks';
 import { basename, dirname, join, resolve } from 'node:path';
 import { buildSync } from 'esbuild';
 
@@ -26,7 +28,33 @@ const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 // for every install exceeded the per-test budget on Windows.
 const archives = mkdtempSync(join(tmpdir(), 'ui-archives-'));
 const tarballs = new Map();
-after(() => rmSync(archives, { recursive: true, force: true }));
+function recordArchive(id, filename) {
+  const digest = createHash('sha512')
+    .update(readFileSync(join(archives, filename)))
+    .digest('base64');
+  tarballs.set(id, {
+    resolved: `file:../${filename}`,
+    integrity: `sha512-${digest}`,
+  });
+}
+
+// Invoke npm directly on Windows. Killing cmd.exe can leave npm holding cwd.
+const windows = process.platform === 'win32';
+const npmArgs = windows
+  ? [
+      join(
+        dirname(
+          execFileSync('node', ['-p', 'process.execPath'], {
+            encoding: 'utf8',
+          }).trim()
+        ),
+        'node_modules/npm/bin/npm-cli.js'
+      ),
+    ]
+  : [];
+const remove = (path) =>
+  rmSync(path, { recursive: true, force: true, maxRetries: 3 });
+after(() => remove(archives));
 
 before(() => {
   for (const name of ['ui-controls', 'ui-editor', 'ui-charts']) {
@@ -34,43 +62,63 @@ before(() => {
   }
 });
 
+function collectModules(roots) {
+  const modules = new Map();
+  function collect(name, parent, parentLocation) {
+    const search = createRequire(
+      join(parent ?? resolve('.'), 'package.json')
+    ).resolve.paths(name);
+    const path = realpathSync(
+      search
+        .map((dir) => join(dir, name))
+        .find((dir) => existsSync(join(dir, 'package.json')))
+    );
+    const { version, dependencies, bin } = read(join(path, 'package.json'));
+    // Hoist shared versions, but keep conflicting majors under their parent.
+    let location = `node_modules/${name}`;
+    if (modules.has(location) && modules.get(location).version !== version) {
+      location = `${parentLocation}/${location}`;
+    }
+    if (modules.has(location)) {
+      return;
+    }
+    modules.set(location, { path, name, version, dependencies, bin });
+    for (const dependency of Object.keys(dependencies ?? {})) {
+      collect(dependency, path, location);
+    }
+  }
+  for (const name of roots) {
+    collect(name);
+  }
+  return modules;
+}
+
 function consumer(names, verify) {
+  let start = performance.now();
+  function trace(phase) {
+    const now = performance.now();
+    if (process.env.UI_INSTALL_TRACE === '1') {
+      console.error(names.join(','), phase, Math.round(now - start), 'ms');
+    }
+    start = now;
+  }
   const cwd = mkdtempSync(join(archives, 'consumer-'));
   const npm = (...args) =>
-    execFileSync('npm', [...args, '--offline', '--ignore-scripts'], {
-      cwd,
-      encoding: 'utf8',
-      shell: process.platform === 'win32',
-      maxBuffer: 8 * 1024 * 1024,
-    });
+    execFileSync(
+      windows ? 'node' : 'npm',
+      [...npmArgs, ...args, '--offline', '--ignore-scripts'],
+      {
+        cwd,
+        encoding: 'utf8',
+        maxBuffer: 8 * 1024 * 1024,
+      }
+    );
   try {
-    // Overrides keep the consumer independent of registry metadata and workspace links.
     const roots = names.map((name) => scope + name);
-    const modules = new Map();
-    function collect(name, parent) {
-      const search = createRequire(
-        join(parent ?? resolve('.'), 'package.json')
-      ).resolve.paths(name);
-      const path = realpathSync(
-        search
-          .map((dir) => join(dir, name))
-          .find((dir) => existsSync(join(dir, 'package.json')))
-      );
-      if (modules.has(path)) {
-        return;
-      }
-      const { version, dependencies } = read(join(path, 'package.json'));
-      modules.set(path, { name, version });
-      for (const dependency of Object.keys(dependencies ?? {})) {
-        collect(dependency, path);
-      }
-    }
-    for (const name of roots) {
-      collect(name);
-    }
-    const manifest = { private: true, dependencies: {}, overrides: {} };
+    const modules = collectModules(roots);
+    trace('collect');
     const missing = [];
-    for (const [path, { name, version }] of modules) {
+    for (const { path, name, version } of modules.values()) {
       const id = `${name}@${version}`;
       if (tarballs.has(id)) {
         continue;
@@ -94,30 +142,38 @@ function consumer(names, verify) {
         ],
         { cwd: archives }
       );
-      tarballs.set(id, `file:../${filename}`);
+      recordArchive(id, filename);
     }
+    trace('third-party archives');
     if (missing.length) {
       for (const { name, version, filename } of JSON.parse(
         npm('pack', '--json', '--pack-destination', '..', ...missing)
       )) {
-        tarballs.set(`${name}@${version}`, `file:../${filename}`);
+        recordArchive(`${name}@${version}`, filename);
       }
     }
-    for (const { name, version } of modules.values()) {
-      // Vue and parse5 use different major versions of entities.
-      const section = roots.includes(name)
-        ? manifest.dependencies
-        : manifest.overrides;
-      const multiple = [...modules.values()].some(
-        (m) => m.name === name && m.version !== version
-      );
-      section[multiple ? `${name}@${version}` : name] = tarballs.get(
-        `${name}@${version}`
-      );
+    trace('workspace archives');
+    // npm otherwise unpacks every file: archive into its cache just to read
+    // package.json, then extracts it again for the actual install.
+    const manifest = { private: true, dependencies: {} };
+    const packages = { '': manifest };
+    for (const [location, { name, version, dependencies, bin }] of modules) {
+      const archive = tarballs.get(`${name}@${version}`);
+      if (roots.includes(name)) {
+        manifest.dependencies[name] = archive.resolved;
+      }
+      packages[location] = { version, dependencies, bin, ...archive };
     }
     writeFileSync(join(cwd, 'package.json'), JSON.stringify(manifest));
-    npm('install', '--omit=dev', '--no-audit', '--no-fund');
+    writeFileSync(
+      join(cwd, 'package-lock.json'),
+      JSON.stringify({ lockfileVersion: 3, packages })
+    );
+    trace('lockfile');
+    npm('ci', '--omit=dev', '--no-audit', '--no-fund');
+    trace('install');
     const tree = npm('ls', '--omit=dev', '--all', '--json');
+    trace('ls');
     const run = (source) =>
       execFileSync(
         'node',
@@ -128,9 +184,27 @@ function consumer(names, verify) {
         ],
         { cwd }
       );
+    // Every dependency must be a physical install from a local archive.
+    const installed = read(
+      join(cwd, 'node_modules/.package-lock.json')
+    ).packages;
+    for (const location of modules.keys()) {
+      assert.equal(
+        installed[location].resolved,
+        packages[location].resolved,
+        location
+      );
+      assert.equal(
+        installed[location].integrity,
+        packages[location].integrity,
+        location
+      );
+    }
     verify(tree, run, cwd);
+    trace('exports');
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    remove(cwd);
+    trace('cleanup');
   }
 }
 

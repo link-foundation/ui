@@ -422,6 +422,7 @@ jobs:
         shell: bash
         env:
           BUN_SHARD: ${{ matrix.shard || '1/1' }}
+          UI_INSTALL_TRACE: ${{ runner.os == 'Windows' && '1' || '' }}
         # --timeout caps an *individual* test at 30s, matching Node's
         # --test-timeout budget while leaving headroom for cold runners.
         # It is a per-test bound and does not bound the suite: 25 tests of
