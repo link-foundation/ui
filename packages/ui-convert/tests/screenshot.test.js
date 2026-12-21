@@ -46,3 +46,14 @@ it('rejects missing, malformed and ambiguous captures', () => {
     expect(() => screenshotSvg(frames)).toThrow();
   }
 });
+
+it('preserves the last run across a full batch boundary', () => {
+  const data = new Uint8Array(4097 * 4);
+  for (let x = 0; x < 4097; x++) {
+    data[x * 4] = x % 2;
+    data[x * 4 + 3] = 255;
+  }
+  const svg = screenshotSvg([{ width: 4097, height: 1, data }]);
+  expect(svg.includes('M4096 0h1v1H4096Z')).toBe(true);
+  expect(svg.split('Z').length).toBe(4098);
+});

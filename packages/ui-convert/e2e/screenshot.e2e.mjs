@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
-import { URL } from 'node:url';
+import { readFile, writeFile } from 'node:fs/promises';
+import { URL, pathToFileURL } from 'node:url';
 import {
   screenshotSvg,
   differentPixels,
@@ -15,7 +15,7 @@ test('one vector document reproduces real captures at every recorded size', asyn
   browser,
   page,
   browserName,
-}) => {
+}, testInfo) => {
   test.skip(browserName !== 'chromium', 'The capture example targets Chromium');
   for (const source of ['web', 'native']) {
     const frames = [];
@@ -39,7 +39,8 @@ test('one vector document reproduces real captures at every recorded size', asyn
             );
       frames.push(await decode(page, png));
     }
-    const svg = screenshotSvg(frames);
+    const svg = pathToFileURL(testInfo.outputPath(`${source}.svg`));
+    await writeFile(svg, screenshotSvg(frames));
     for (const frame of frames) {
       const actual = await decode(page, await render(page, svg, frame));
       expect(differentPixels(frame, actual)).toBe(0);

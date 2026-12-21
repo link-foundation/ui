@@ -1,4 +1,5 @@
 /* global Image, document, btoa, URL, Blob */
+import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import {
@@ -30,16 +31,29 @@ export async function decode(page, png) {
 
 export async function render(page, svg, { width, height }) {
   await page.setViewportSize({ width, height });
-  await page.setContent(
-    '<style>body{margin:0}img{display:block;width:100vw;height:100vh}</style><img alt="">'
-  );
-  await page.locator('img').evaluate(async (img, source) => {
-    img.src = URL.createObjectURL(
-      new Blob([source], { type: 'image/svg+xml' })
-    );
-    await img.decode();
-    URL.revokeObjectURL(img.src);
-  }, svg);
+  const viewer = new URL('./viewer.html', import.meta.url).href;
+  if (page.url() !== viewer) {
+    await page.goto(viewer);
+  }
+  // A file URL keeps large SVGs out of Playwright's JSON transport.
+  if (svg instanceof URL) {
+    await page.locator('img').evaluate(async (img, source) => {
+      // Resizing the same image re-evaluates its viewport queries without
+      // keeping multiple parsed copies of the document in browser memory.
+      if (img.src !== source) {
+        img.src = source;
+      }
+      await img.decode();
+    }, svg.href);
+  } else {
+    await page.locator('img').evaluate(async (img, source) => {
+      img.src = URL.createObjectURL(
+        new Blob([source], { type: 'image/svg+xml' })
+      );
+      await img.decode();
+      URL.revokeObjectURL(img.src);
+    }, svg);
+  }
   return page.screenshot({ omitBackground: true });
 }
 
@@ -74,11 +88,28 @@ export async function convert(output, source, ...args) {
       URL.canParse(source) &&
       ['file:', 'http:', 'https:'].includes(new URL(source).protocol)
     ) {
+      let viewport;
+      if (args[0]?.startsWith('--viewport=')) {
+        const parts = args
+          .shift()
+          .slice('--viewport='.length)
+          .split('x')
+          .map(Number);
+        if (
+          parts.length !== 2 ||
+          parts.some((n) => !Number.isSafeInteger(n) || n < 1)
+        ) {
+          throw new RangeError(
+            'Expected --viewport=WIDTHxHEIGHT in CSS pixels'
+          );
+        }
+        viewport = { width: parts[0], height: parts[1] };
+      }
       for (const scale of args.length ? args : ['1']) {
         if (!Number.isFinite(Number(scale)) || Number(scale) <= 0) {
           throw new RangeError('Expected a positive device scale');
         }
-        const png = await capture(browser, source, Number(scale));
+        const png = await capture(browser, source, Number(scale), viewport);
         frames.push(await decode(page, png));
       }
     } else {
@@ -86,8 +117,8 @@ export async function convert(output, source, ...args) {
         frames.push(await decode(page, await readFile(file)));
       }
     }
-    const svg = screenshotSvg(frames);
-    await writeFile(output, svg, { flag: 'wx' });
+    await writeFile(output, screenshotSvg(frames), { flag: 'wx' });
+    const svg = pathToFileURL(output);
     for (const frame of frames) {
       const png = await render(page, svg, frame);
       const diff = differentPixels(frame, await decode(page, png));

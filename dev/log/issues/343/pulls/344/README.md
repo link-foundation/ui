@@ -105,3 +105,16 @@ columns are width, height, single-frame errors and multi-frame errors.
 The automated tests use fresh web captures and the stored native inputs.
 See [usage](../../../../../../packages/ui-convert/README.md#svg-screenshots)
 for creating SVG files.
+
+## Larger viewport probe
+
+At the default 1280 × 720 viewport the same gradient produced an 86,033,910
+byte SVG across three scales. Passing the entire document to the browser as a
+JavaScript string exhausted the development container's memory. The CLI now
+loads the generated file as an image, reuses it across sizes and flattens
+path batches during conversion. With a 384 MiB Node heap the revised run
+measured zero differences at 1280 × 720 and 1600 × 900. A guard stopped the
+run when total container anonymous and shared memory crossed 1.58 GB while
+resizing for 2560 × 1440. That last comparison remains unverified. The
+documented CLI command uses an explicit viewport to reproduce the smaller
+study. Input complexity and renderer memory still limit practical sizes.

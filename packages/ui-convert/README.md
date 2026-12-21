@@ -595,10 +595,10 @@ states from one frame. Compare same-size frames with `differentPixels` to
 count every pixel with any changed channel. Size mismatches throw.
 
 From the repository root with Playwright Chromium installed, use a trusted
-URL followed by device scales, or supply existing native or web PNGs.
+URL followed by an optional CSS viewport and device scales, or supply existing native or web PNGs.
 
 ```sh
-node examples/svg-screenshot/index.mjs page.svg "file://$PWD/experiments/issue-343/card.html" 1 1.25 2
+node examples/svg-screenshot/index.mjs page.svg "file://$PWD/experiments/issue-343/card.html" --viewport=200x84 1 1.25 2
 node examples/svg-screenshot/index.mjs app.svg dev/log/issues/343/pulls/344/native-{1,2}.png
 ```
 

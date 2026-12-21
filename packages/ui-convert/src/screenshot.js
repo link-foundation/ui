@@ -70,12 +70,16 @@ function paths(frame) {
   const chunks = [];
   const colors = new Map();
   function flush() {
+    const batch = [];
     for (const [color, d] of colors) {
       const fill = (color >>> 8).toString(16).padStart(6, '0');
       const alpha = color & 255;
       const opacity = alpha === 255 ? '' : ` fill-opacity="${alpha / 255}"`;
-      chunks.push(`<path${opacity} fill="#${fill}" d="${d}"/>`);
+      batch.push(`<path${opacity} fill="#${fill}" d="${d}"/>`);
     }
+    // Flatten this batch now so concatenated path strings do not keep
+    // millions of individual coordinate fragments alive until the end.
+    chunks.push(batch.join(''));
     colors.clear();
   }
   let count = 0;
