@@ -8,6 +8,10 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
+    "./screenshot": {
+      "types": "./src/screenshot.d.ts",
+      "default": "./src/screenshot.js"
+    },
     "./interop": "./src/interop/index.js",
     "./browser": {
       "types": "./src/browser.d.ts",

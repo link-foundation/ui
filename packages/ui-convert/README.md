@@ -570,3 +570,40 @@ The basic native APIs were checked against the official
 [SwiftUI state/binding documentation](https://developer.apple.com/documentation/swiftui/managing-model-data-in-your-app)
 and [Compose text field documentation](https://developer.android.com/develop/ui/compose/text/user-input).
 A runnable generated-code preview is in [examples/code-export](../../examples/code-export/).
+
+## SVG screenshots
+
+`@link-foundation/ui-convert/screenshot` works without a DOM. Pass an array of
+ImageData objects or equivalent sRGB RGBA byte buffers. Each size must be unique.
+
+```js
+import {
+  screenshotSvg,
+  differentPixels,
+} from '@link-foundation/ui-convert/screenshot';
+
+const svg = screenshotSvg([original, highResolution]);
+const changed = differentPixels(original, rendered);
+```
+
+The first capture defines the intrinsic size and scales at unrecorded sizes.
+Each additional capture replaces it at that exact SVG image viewport in CSS
+pixels. Render as an external image at device scale 1 with explicit width and
+height in a browser supporting CSS media queries in SVG. The paths reproduce
+sampled colors. They cannot infer hidden detail, font outlines or new layout
+states from one frame. Compare same-size frames with `differentPixels` to
+count every pixel with any changed channel. Size mismatches throw.
+
+From the repository root with Playwright Chromium installed, use a trusted
+URL followed by device scales, or supply existing native or web PNGs.
+
+```sh
+node examples/svg-screenshot/index.mjs page.svg "file://$PWD/experiments/issue-343/card.html" 1 1.25 2
+node examples/svg-screenshot/index.mjs app.svg dev/log/issues/343/pulls/344/native-{1,2}.png
+```
+
+The example requires a fresh output filename, renders each recorded size,
+prints exact differences and exits unsuccessfully on mismatch. Use stable
+pages and opaque sRGB screenshots. Browser canvas decoding may normalize
+color profiles and transparent pixels. Photographs can require a path per
+pixel and large intermediate strings. See the [measurements and limitations](../../dev/log/issues/343/pulls/344/README.md).
