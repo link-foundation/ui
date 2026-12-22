@@ -1,5 +1,15 @@
 # @link-foundation/ui-components
 
+## 0.10.5
+
+### Patch Changes
+
+- Verify independent offline component installs on Windows using local archive lockfiles.
+
+  Verify that bundling the packed controls package keeps opt-in embed providers and drops unused brand icons.
+
+  Export screenshotSvg and differentPixels from the screenshot subpath for SVG path conversion and exact comparisons of captured frames.
+
 ## 0.10.4
 
 ### Patch Changes
