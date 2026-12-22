@@ -4,6 +4,17 @@ import { formatValue, equalValue } from '@link-foundation/ui-settings';
 import { mountControls } from '../controls/index.js';
 import { controlFor } from './control-for.js';
 
+function configureEditor(element, props, labelId) {
+  if (element === 'color-field') {
+    props.rgb ??= true;
+  }
+  if (element === 'select' && labelId) {
+    props['external-label'] = true;
+    props['aria-labelledby'] = labelId;
+    props['list-labelledby'] = labelId;
+  }
+}
+
 /** Mount the existing basic controls; vectors and chips compose native inputs. */
 export function mountField(
   container,
@@ -11,7 +22,7 @@ export function mountField(
   value,
   onChange,
   id,
-  { messages } = {}
+  { messages, labelId } = {}
 ) {
   const doc = container.ownerDocument;
   const { element, props } = controlFor(field);
@@ -23,9 +34,7 @@ export function mountField(
       id,
     });
   }
-  if (element === 'color-field') {
-    props.rgb ??= true;
-  }
+  configureEditor(element, props, labelId);
   const editorLabels = () => {
     const names =
       element === 'number-field'
@@ -87,6 +96,7 @@ export function mountField(
     container.append(number);
   }
   return {
+    displaysValue: element !== 'switch' && !field.unit,
     update(next) {
       if (labelsRevision !== messages?.revision) {
         labelsRevision = messages?.revision;
@@ -187,6 +197,7 @@ function mountCollection(
   };
   render();
   return {
+    displaysValue: !field.unit,
     update(next) {
       const nextMessages = messages?.revision;
       if (element === 'vector' && current.length === next.length) {

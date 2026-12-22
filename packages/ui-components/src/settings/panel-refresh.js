@@ -51,7 +51,9 @@ export function refreshPanel(
   count.textContent =
     options.formatCount?.(model) ??
     messages.text('count', { count: model.changedCount });
-  presets.value = model.activePreset ?? '';
+  if (presets) {
+    presets.value = model.activePreset ?? '';
+  }
   cards?.update(values);
   peek.setAttribute('aria-pressed', String(peeking));
   changes.value = options.codec?.write(values) ?? toLino(schema, values);
