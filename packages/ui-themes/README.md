@@ -19,6 +19,33 @@ automatically. Unknown IDs reject with a `RangeError`.
 After adding, moving or removing a shipped `.lino` file, regenerate its static
 URL map with `node packages/ui-themes/scripts/generate-theme-file-urls.mjs`.
 
+## Choosing a palette for a component overlay
+
+`listThemes()` still returns IDs. Use `listThemes({ metadata: true })` for
+`{ id, kind }` entries in the same order. A `palette` supplies core colors
+in light and dark schemes. An `overlay` relies on a host for normal contrast
+colors, even when it defines high contrast colors.
+
+```js
+const entries = listThemes({ metadata: true });
+const { id, kind } = entries.find(
+  (entry) => entry.id === 'composer-glass-soft'
+);
+const theme = await loadTheme(
+  id,
+  kind === 'overlay' ? { basePalette: 'base' } : {}
+);
+document.documentElement.dataset.theme = id;
+const style = document.head.appendChild(document.createElement('style'));
+style.textContent = compileThemeCss(theme);
+```
+
+The overlay inherits the selected shipped palette through normal theme
+inheritance, including styles and templates. Its own tokens and mode overrides
+win. The selector keeps the overlay ID. Passing `basePalette` requires an
+overlay ID and a palette ID, otherwise the call rejects with a `RangeError`.
+Inside a chat host, omit the option to inherit the host's colors as before.
+
 When the host app supplies its own palette, scope the fallback to the host,
 lower its selector specificity, or order it below the theme in a cascade layer.
 See the [host palette guide](../ui-tokens/README.md#combining-a-theme-with-a-host-palette).

@@ -1,6 +1,17 @@
 import type { Theme } from '@link-foundation/ui-tokens/themes';
-export function listThemes(): string[];
-export function loadTheme(id: string): Promise<Theme>;
+export interface ThemeEntry {
+  id: string;
+  kind: 'palette' | 'overlay';
+}
+export function listThemes(options?: { metadata?: false }): string[];
+export function listThemes(options: { metadata: true }): ThemeEntry[];
+export function listThemes(options: {
+  metadata?: boolean;
+}): string[] | ThemeEntry[];
+export function loadTheme(
+  id: string,
+  options?: { basePalette?: string }
+): Promise<Theme>;
 
 export function fluentBrandRamp(seed: string): Record<number, string>;
 export function fluentThemeFromBrand(
