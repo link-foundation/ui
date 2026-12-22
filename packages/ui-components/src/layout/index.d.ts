@@ -303,6 +303,6 @@ export function createSettingsShortcuts(
   schema: import('@link-foundation/ui-settings').SettingsSchema,
   options: WorkspaceOptions & {
     keys: readonly string[];
-    target: import('../settings/index.js').SettingsTarget;
+    target: import('../settings/index.d.ts').SettingsTarget;
   }
 ): { element: HTMLElement; refresh(): void; destroy(): void };
