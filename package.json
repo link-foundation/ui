@@ -106,6 +106,9 @@
     "command-stream": {
       "cross-spawn": "^7.1.2"
     },
-    "dompurify": "^3.5.1"
+    "dompurify": "^3.5.1",
+    "css-select": {
+      "domutils": "^4.1.2"
+    }
   }
 }
