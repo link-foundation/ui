@@ -46,10 +46,12 @@ export function createPanelHeader({
   const { node, button } = panelNodes(doc, element, messages);
   const heading = node('h2', options.label ?? messages.message('settings'));
   heading.tabIndex = -1;
+  const actions = options.mode === 'drawer' ? node('div') : element;
   if (options.mode === 'drawer') {
-    button(messages.message('close'), close);
+    actions.className = 'settings-toolbar';
+    button(messages.message('close'), close, actions);
   }
-  const search = node('input');
+  const search = node('input', undefined, actions);
   search.type = 'search';
   messages.bind(() => {
     search.placeholder = messages.text('search');
