@@ -9,21 +9,11 @@ import {
 
 import { presetCards } from './preset-cards.js';
 
-export function createToolbar(context) {
-  const {
-    node,
-    button,
-    schema,
-    options,
-    messages,
-    win,
-    commit,
-    getValues,
-    isPeeking,
-    setPeek,
-  } = context;
-  const toolbar = node('div');
-  toolbar.className = 'settings-toolbar';
+function createPresets(context, toolbar) {
+  const { node, schema, options, messages, commit, getValues } = context;
+  if (!schema.presets.size) {
+    return {};
+  }
   const presets = node('select', undefined, toolbar);
   messages.attr(presets, 'aria-label', 'preset');
   const custom = node('option', messages.message('custom'), presets);
@@ -40,6 +30,25 @@ export function createToolbar(context) {
       commit(applyPreset(schema, getValues(), presets.value));
     }
   });
+  return { presets, cards };
+}
+
+export function createToolbar(context) {
+  const {
+    node,
+    button,
+    schema,
+    options,
+    messages,
+    win,
+    commit,
+    getValues,
+    isPeeking,
+    setPeek,
+  } = context;
+  const toolbar = node('div');
+  toolbar.className = 'settings-toolbar';
+  const { presets, cards } = createPresets(context, toolbar);
   button(
     messages.message('randomize'),
     () =>
@@ -158,7 +167,10 @@ export function createSharing({
       messages.content(status, 'copyFallback');
     }
   }
-  button(messages.message('copyChanges'), () => copy(exportText()));
+  const actions = node('div');
+  actions.className = 'settings-toolbar';
+  const action = (key, run) => button(messages.message(key), run, actions);
+  action('copyChanges', () => copy(exportText()));
   const exportText = () =>
     options.codec?.write(getValues()) ?? toLino(schema, getValues());
   const importText = (text) => {
@@ -183,13 +195,13 @@ export function createSharing({
     messages.content(status, 'applied');
     return true;
   };
-  button(messages.message('pasteChanges'), () => importText(changes.value));
+  action('pasteChanges', () => importText(changes.value));
   const file = node('input');
   file.type = 'file';
   file.hidden = true;
   file.accept = '.lino,.json,text/plain,application/json';
   messages.attr(file, 'aria-label', 'import');
-  button(messages.message('import'), () => file.click());
+  action('import', () => file.click());
   file.addEventListener('change', async () => {
     const selected = file.files?.[0];
     if (!selected) {
@@ -207,7 +219,7 @@ export function createSharing({
     }
     file.value = '';
   });
-  button(messages.message('export'), () => {
+  action('export', () => {
     const url = win.URL.createObjectURL(
       new win.Blob([exportText()], { type: 'text/plain' })
     );
@@ -218,7 +230,7 @@ export function createSharing({
     link.remove();
     win.setTimeout(() => win.URL.revokeObjectURL(url), 0);
   });
-  button(messages.message('share'), () => {
+  action('share', () => {
     try {
       const url = new win.URL(options.shareUrl ?? win.location.href);
       url.hash = toShareHash(schema, getValues());

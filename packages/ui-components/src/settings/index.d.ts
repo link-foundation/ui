@@ -171,7 +171,7 @@ export function mountField(
   value: unknown,
   onChange: (value: unknown) => void,
   id: string,
-  context?: Pick<FieldPresentationContext, 'messages'>
+  context?: Partial<Pick<FieldPresentationContext, 'messages' | 'labelId'>>
 ): FieldControl;
 export function mountSettingsRow(
   container: HTMLElement,

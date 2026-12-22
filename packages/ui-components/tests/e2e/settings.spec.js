@@ -202,3 +202,67 @@ test('narrow drawer fits the viewport and Escape works from the preview', async 
     page.getByRole('button', { name: 'Open settings drawer' })
   ).toBeFocused();
 });
+
+test('translated drawer choices reflow at 320px and 200% zoom', async ({
+  page,
+}) => {
+  await page.evaluate(async () => {
+    window.panel.destroy();
+    const { readSchema } = await import('@link-foundation/ui-settings');
+    const { createSettingsPanel } = await import('../src/settings/index.js');
+    const { schema } = readSchema(`settings: schema
+  version 1
+look: section
+  label Look
+theme:
+  type choice
+  default app
+  options app glass
+  option-labels
+    app Translator
+    glass Glass
+  section look
+  label Skin`);
+    document.body.style.colorScheme = 'dark';
+    window.panel = createSettingsPanel(schema, {
+      mode: 'drawer',
+      messages: {
+        reset: ({ label }) =>
+          `${label} auf die Standardeinstellungen zurücksetzen`,
+      },
+    });
+    document.body.append(window.panel.element);
+    window.panel.open();
+  });
+  const panel = page.locator('settings-panel');
+  const theme = row(page, 'theme');
+  const combo = theme.getByRole('combobox', { name: 'Skin', exact: true });
+  await expect(combo).toHaveText('Translator');
+  await expect(theme.getByText('Skin', { exact: true })).toHaveCount(1);
+  await expect(theme.locator('output')).toHaveCount(0);
+  await expect(panel.locator('select')).toHaveCount(0);
+  await expect(panel).toHaveCSS('color-scheme', 'dark');
+  await theme.locator('.settings-label').click();
+  await page.getByRole('listbox', { name: 'Skin' }).getByText('Glass').click();
+  await expect(combo).toHaveText('Glass');
+  const reset = theme.getByRole('button', { name: /Standardeinstellungen/ });
+  // Doubling browser zoom halves the available CSS viewport.
+  for (const width of [320, 160]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(reset).toBeVisible();
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true
+    );
+    expect(
+      await reset.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight
+      )
+    ).toBe(true);
+    const close = await panel.getByText('Close settings').boundingBox();
+    const search = await panel.getByRole('searchbox').boundingBox();
+    expect(search.y).toBeGreaterThan(close.y + close.height);
+  }
+  await reset.click();
+  await expect(combo).toHaveText('Translator');
+});
