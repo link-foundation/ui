@@ -2,9 +2,10 @@ settings-panel {
   display: block;
   box-sizing: border-box;
   max-inline-size: 64rem;
+  overflow-wrap: anywhere;
   padding: 1.25rem;
-  background: var(--color-surface, #fffbfe);
-  color: var(--color-on-surface, #1d1b20);
+  background: var(--color-surface, Canvas);
+  color: var(--color-on-surface, CanvasText);
   font:
     1rem/1.5 system-ui,
     sans-serif;
@@ -38,6 +39,9 @@ settings-panel .settings-row {
   padding-block: 1rem;
   border-block-end: 1px solid var(--color-outline, #79747e);
 }
+settings-panel .settings-row:not(:has(> output)) {
+  grid-template-columns: minmax(7rem, 1fr) minmax(10rem, 2fr) minmax(0, auto);
+}
 settings-panel .settings-changed {
   display: block;
   font-size: 0.85rem;
@@ -59,7 +63,8 @@ settings-panel button {
   box-sizing: border-box;
 }
 settings-panel > textarea,
-settings-panel > input {
+settings-panel > input,
+settings-panel input[type='search'] {
   inline-size: 100%;
 }
 settings-panel button,
@@ -92,21 +97,14 @@ settings-panel summary {
   font-weight: bold;
 }
 @media (max-width: 700px) {
-  settings-panel .settings-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+  settings-panel .settings-row,
+  settings-panel .settings-row:not(:has(> output)) {
+    grid-template-columns: minmax(0, 1fr);
   }
   settings-panel .settings-control {
     grid-column: 1 / -1;
   }
 }
-@media (prefers-color-scheme: dark) {
-  settings-panel {
-    background: var(--color-surface, #1d1b20);
-    color: var(--color-on-surface, #fffbfe);
-    color-scheme: dark;
-  }
-}
-
 settings-panel .settings-sections {
   display: grid;
   grid-template-columns: repeat(var(--settings-columns, 1), minmax(0, 1fr));
@@ -147,15 +145,15 @@ settings-panel .settings-miniature {
   padding: 0.75rem;
   border: 2px solid var(--accent, #6750a4);
   border-radius: 0.5rem;
-  background: var(--color-surface, #fffbfe);
-  color: var(--color-on-surface, #1d1b20);
+  background: var(--color-surface, Canvas);
+  color: var(--color-on-surface, CanvasText);
   font-size: calc(1rem * var(--scale, 1));
 }
 settings-panel .settings-sticky-preview {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--color-surface, #fffbfe);
+  background: var(--color-surface, Canvas);
 }
 settings-panel .settings-peek-back {
   position: fixed;

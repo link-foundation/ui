@@ -1,6 +1,6 @@
 import { equalValue, merge } from '@link-foundation/ui-settings';
 import { uid } from '../layout/dom.js';
-import { mountField } from './field-control.js';
+import { choiceLabels, mountField } from './field-control.js';
 import { createMessages } from './messages.js';
 
 function element(parent, tag, text) {
@@ -18,7 +18,9 @@ function associate(input, { id, label, control, hint, output, useLabel }) {
   }
   input.id ||= `${id}-input`;
   label.htmlFor = input.id;
-  output.htmlFor.value = input.id;
+  if (output) {
+    output.htmlFor.value = input.id;
+  }
   // A detached panel can have an editor label before input.labels includes it.
   const hasInlineLabel = Array.from(control.querySelectorAll('label')).some(
     (other) =>
@@ -77,6 +79,28 @@ export function mountSettingsRow(container, schema, field, options = {}) {
   };
 }
 
+function createOutput(row, current, field, context, params) {
+  const { slots = {}, layout, messages } = context;
+  // Host layouts and slots explicitly own the value presentation.
+  if (current.displaysValue && !layout && !slots.value) {
+    return {};
+  }
+  const output = element(row, 'output');
+  messages.attr(output, 'aria-label', 'value', params);
+  const labels = choiceLabels(field);
+  const display = (item) => labels.get(item) ?? item;
+  function updateOutput(state) {
+    const { value } = state;
+    const formatted = Array.isArray(value)
+      ? value.map(display).join(', ')
+      : display(value);
+    output.replaceChildren(
+      slots.value?.(state) ?? `${formatted}${field.unit ?? ''}`
+    );
+  }
+  return { output, updateOutput };
+}
+
 export function createFieldRow(parent, field, context, initial, change) {
   const { slots = {}, layout, mountControl, mountPreview, messages } = context;
   const id = context.id ?? uid('settings-field');
@@ -111,7 +135,14 @@ export function createFieldRow(parent, field, context, initial, change) {
     id,
     details
   );
-  const output = element(row, 'output');
+  const params = { label: field.label ?? field.key };
+  const { output, updateOutput } = createOutput(
+    row,
+    current,
+    field,
+    context,
+    params
+  );
   function associateControl() {
     const input =
       current.element ??
@@ -131,8 +162,6 @@ export function createFieldRow(parent, field, context, initial, change) {
           )),
     });
   }
-  const params = { label: field.label ?? field.key };
-  messages.attr(output, 'aria-label', 'value', params);
   const marker = element(title, 'span');
   marker.className = 'settings-changed';
   messages.bind(() => {
@@ -167,7 +196,6 @@ export function createFieldRow(parent, field, context, initial, change) {
   });
 
   function updateSlots(state) {
-    const { value } = state;
     if (slots.label) {
       label.replaceChildren(slots.label(state) ?? params.label);
     }
@@ -177,10 +205,7 @@ export function createFieldRow(parent, field, context, initial, change) {
     if (slots.reset) {
       reset.replaceChildren(slots.reset(state) ?? state.resetLabel);
     }
-    const formatted = Array.isArray(value) ? value.join(', ') : value;
-    output.replaceChildren(
-      slots.value?.(state) ?? `${formatted}${field.unit ?? ''}`
-    );
+    updateOutput?.(state);
   }
 
   function update(

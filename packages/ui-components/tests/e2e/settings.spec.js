@@ -202,3 +202,80 @@ test('narrow drawer fits the viewport and Escape works from the preview', async 
     page.getByRole('button', { name: 'Open settings drawer' })
   ).toBeFocused();
 });
+
+test('translated drawer choices reflow at 320px and 200% zoom', async ({
+  page,
+}) => {
+  await page.evaluate(async () => {
+    window.panel.destroy();
+    const { readSchema } = await import('@link-foundation/ui-settings');
+    const { createSettingsPanel } = await import('../src/settings/index.js');
+    const { schema } = readSchema(`settings: schema
+  version 1
+look: section
+  label Look
+theme:
+  type choice
+  default app
+  options app glass
+  option-labels
+    app Translator
+    glass Glass
+  section look
+  label Skin`);
+    document.body.style.colorScheme = 'dark';
+    window.panel = createSettingsPanel(schema, {
+      mode: 'drawer',
+      messages: {
+        reset: ({ label }) =>
+          `${label} auf die Standardeinstellungen zurücksetzen`,
+      },
+    });
+    document.body.append(window.panel.element);
+    window.panel.open();
+  });
+  const panel = page.locator('settings-panel');
+  const theme = row(page, 'theme');
+  const combo = theme.getByRole('combobox', { name: 'Skin', exact: true });
+  await expect(combo).toHaveText('Translator');
+  await expect(theme.getByText('Skin', { exact: true })).toHaveCount(1);
+  await expect(theme.locator('output')).toHaveCount(0);
+  await expect(panel.locator('select')).toHaveCount(0);
+  await expect(panel).toHaveCSS('color-scheme', 'dark');
+  await theme.locator('.settings-label').click();
+  await page.getByRole('listbox', { name: 'Skin' }).getByText('Glass').click();
+  await expect(combo).toHaveText('Glass');
+  const reset = theme.getByRole('button', { name: /Standardeinstellungen/ });
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const zoom of ['100%', '200%']) {
+    await panel.evaluate((el, scale) => {
+      el.style.zoom = scale;
+    }, zoom);
+    const bounds = await panel.boundingBox();
+    expect(bounds.width).toBeLessThanOrEqual(320);
+    await expect(reset).toBeVisible();
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true
+    );
+    expect(
+      await reset.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight
+      )
+    ).toBe(true);
+    const close = await panel.getByText('Close settings').boundingBox();
+    const search = await panel.getByRole('searchbox').boundingBox();
+    expect(search.y).toBeGreaterThan(close.y + close.height);
+    const copy = await panel
+      .getByText('Copy changes', { exact: true })
+      .boundingBox();
+    const paste = await panel
+      .getByText('Paste changes', { exact: true })
+      .boundingBox();
+    expect(
+      paste.y > copy.y + copy.height || paste.x > copy.x + copy.width
+    ).toBe(true);
+  }
+  await reset.click();
+  await expect(combo).toHaveText('Translator');
+});

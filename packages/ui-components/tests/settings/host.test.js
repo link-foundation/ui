@@ -253,3 +253,29 @@ motion:
   panel.destroy();
   dom.window.close();
 });
+
+test('retained choice outputs use option labels and fall back to unlabelled IDs', () => {
+  const dom = new JSDOM('<main></main>');
+  const { schema: choices } = readSchema(`theme:
+  type choice
+  options app glass
+  default app
+  option-labels
+    app Translator`);
+  let output;
+  const row = settings.mountSettingsRow(
+    dom.window.document.querySelector('main'),
+    choices,
+    choices.fields.get('theme'),
+    {
+      layout: ({ value }) => {
+        output = value;
+      },
+    }
+  );
+  assert.equal(output.textContent, 'Translator');
+  row.update({ theme: 'glass' });
+  assert.equal(output.textContent, 'glass');
+  row.destroy();
+  dom.window.close();
+});
