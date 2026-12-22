@@ -137,36 +137,43 @@ export const classicThemes = [
   },
   {
     id: 'chat-cards',
+    kind: 'overlay',
     path: 'classic/formal-ai/chat-cards.lino',
     family: 'formal-ai',
   },
   {
     id: 'chat-compact',
+    kind: 'overlay',
     path: 'classic/formal-ai/chat-compact.lino',
     family: 'formal-ai',
   },
   {
     id: 'chat-bubbles',
+    kind: 'overlay',
     path: 'classic/formal-ai/chat-bubbles.lino',
     family: 'formal-ai',
   },
   {
     id: 'composer-flat',
+    kind: 'overlay',
     path: 'classic/formal-ai/composer.lino',
     family: 'formal-ai',
   },
   {
     id: 'composer-glass-soft',
+    kind: 'overlay',
     path: 'classic/formal-ai/composer.lino',
     family: 'formal-ai',
   },
   {
     id: 'composer-glass-clear',
+    kind: 'overlay',
     path: 'classic/formal-ai/composer.lino',
     family: 'formal-ai',
   },
   {
     id: 'composer-bubble',
+    kind: 'overlay',
     path: 'classic/formal-ai/composer.lino',
     family: 'formal-ai',
   },
