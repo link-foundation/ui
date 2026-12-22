@@ -10,16 +10,12 @@ export { muiThemeToLino } from './material3/mui.js';
 import { classicThemes } from './classic/catalog.js';
 import { loadThemes, resolveTheme } from '@link-foundation/ui-tokens/themes';
 
-export function listThemes() {
-  return [
-    'base',
-    'material3',
-    'fluent2',
-    'hig',
-    'hig-ios',
-    'hig-macos',
-    ...classicThemes.map((t) => t.id),
-  ];
+const catalog = ['base', 'material3', 'fluent2', 'hig', 'hig-ios', 'hig-macos']
+  .map((id) => ({ id, kind: 'palette' }))
+  .concat(classicThemes.map(({ id, kind = 'palette' }) => ({ id, kind })));
+
+export function listThemes({ metadata = false } = {}) {
+  return catalog.map((entry) => (metadata ? { ...entry } : entry.id));
 }
 
 // Share source reads within one runtime, while resolving a fresh theme per caller.
@@ -60,16 +56,44 @@ async function registry() {
   }
   return new Map(themes.map((t) => [t.id, t]));
 }
-/** @param {string} id @returns {Promise<import('@link-foundation/ui-tokens/themes').Theme>} */
-export async function loadTheme(id) {
-  if (!listThemes().includes(id)) {
+/** @param {string} id
+ * @param {{basePalette?: string}} [options]
+ * @returns {Promise<import('@link-foundation/ui-tokens/themes').Theme>} */
+export async function loadTheme(id, { basePalette } = {}) {
+  const entry = catalog.find((item) => item.id === id);
+  if (!entry) {
     throw new RangeError(`Unknown theme: ${id}`);
+  }
+  if (
+    basePalette !== undefined &&
+    (entry.kind !== 'overlay' ||
+      !catalog.some(
+        (item) => item.id === basePalette && item.kind === 'palette'
+      ))
+  ) {
+    throw new RangeError(
+      'Composition requires an overlay and a known base palette'
+    );
   }
   registryPromise ??= registry().catch((error) => {
     registryPromise = undefined;
     throw error;
   });
-  return resolveTheme(await registryPromise, id);
+  const themes = await registryPromise;
+  if (basePalette === undefined) {
+    return resolveTheme(themes, id);
+  }
+  // Apply the palette first through normal inheritance, local to this load.
+  const overlay = themes.get(id);
+  const parents = [basePalette, ...overlay.extends];
+  return resolveTheme(
+    new Map(themes).set(id, {
+      ...overlay,
+      extends: parents,
+      set: { ...overlay.set, extends: parents },
+    }),
+    id
+  );
 }
 
 /** SwiftUI view/modifier rows in the shared mapping format. */
