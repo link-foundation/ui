@@ -266,11 +266,15 @@ theme:
     const close = await panel.getByText('Close settings').boundingBox();
     const search = await panel.getByRole('searchbox').boundingBox();
     expect(search.y).toBeGreaterThan(close.y + close.height);
-    const sharing = panel
+    const copy = await panel
       .getByText('Copy changes', { exact: true })
-      .locator('..');
-    await expect(sharing).toHaveCSS('flex-wrap', 'wrap');
-    await expect(sharing).toHaveCSS('gap', '8px');
+      .boundingBox();
+    const paste = await panel
+      .getByText('Paste changes', { exact: true })
+      .boundingBox();
+    expect(
+      paste.y > copy.y + copy.height || paste.x > copy.x + copy.width
+    ).toBe(true);
   }
   await reset.click();
   await expect(combo).toHaveText('Translator');
