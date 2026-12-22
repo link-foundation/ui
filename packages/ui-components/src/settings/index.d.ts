@@ -24,6 +24,8 @@ export interface PanelModel {
   activePreset?: string;
 }
 export interface FieldControl {
+  /** Omit the default output when this editor already shows the value. */
+  displaysValue?: boolean;
   /** The primary focusable control, if it cannot be inferred from the DOM. */
   element?: Element;
   update(value: unknown): void;

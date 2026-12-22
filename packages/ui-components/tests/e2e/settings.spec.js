@@ -246,9 +246,13 @@ theme:
   await page.getByRole('listbox', { name: 'Skin' }).getByText('Glass').click();
   await expect(combo).toHaveText('Glass');
   const reset = theme.getByRole('button', { name: /Standardeinstellungen/ });
-  // Doubling browser zoom halves the available CSS viewport.
-  for (const width of [320, 160]) {
-    await page.setViewportSize({ width, height: 800 });
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const zoom of ['100%', '200%']) {
+    await panel.evaluate((el, scale) => {
+      el.style.zoom = scale;
+    }, zoom);
+    const bounds = await panel.boundingBox();
+    expect(bounds.width).toBeLessThanOrEqual(320);
     await expect(reset).toBeVisible();
     expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
       true
@@ -262,6 +266,11 @@ theme:
     const close = await panel.getByText('Close settings').boundingBox();
     const search = await panel.getByRole('searchbox').boundingBox();
     expect(search.y).toBeGreaterThan(close.y + close.height);
+    const sharing = panel
+      .getByText('Copy changes', { exact: true })
+      .locator('..');
+    await expect(sharing).toHaveCSS('flex-wrap', 'wrap');
+    await expect(sharing).toHaveCSS('gap', '8px');
   }
   await reset.click();
   await expect(combo).toHaveText('Translator');
