@@ -59,3 +59,4 @@ import './page-links.js';
 import './nav-strip.js';
 export { createPrefSwitches, PREF_SWITCHES_SCHEMA } from './pref-switches.js';
 export { attachScrollNavigation } from './scroll-navigation.js';
+export { createWorkspaceTabs, createSettingsShortcuts } from './workspace.js';

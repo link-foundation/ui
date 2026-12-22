@@ -281,3 +281,28 @@ export function createPrefSwitches(options?: PrefSwitchOptions): {
   refresh(): void;
   destroy(): void;
 };
+
+interface WorkspaceOptions {
+  document?: Document;
+  label: string;
+  dir?: 'ltr' | 'rtl';
+}
+export function createWorkspaceTabs(
+  options: WorkspaceOptions & {
+    tabs: readonly {
+      id: string;
+      label: string;
+      panel: HTMLElement;
+      icon?: Element;
+    }[];
+    selected: string;
+    onChange: (id: string) => void;
+  }
+): { element: HTMLElement; select(id: string): boolean; destroy(): void };
+export function createSettingsShortcuts(
+  schema: import('@link-foundation/ui-settings').SettingsSchema,
+  options: WorkspaceOptions & {
+    keys: readonly string[];
+    target: import('../settings/index.js').SettingsTarget;
+  }
+): { element: HTMLElement; refresh(): void; destroy(): void };

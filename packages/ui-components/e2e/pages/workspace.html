@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Arbeitsbereich</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "@link-foundation/ui-tokens/themes": "/packages/ui-tokens/src/themes/index.js",
+          "@material/material-color-utilities": "/node_modules/@material/material-color-utilities/index.js",
+          "@link-foundation/ui-config": "/packages/ui-config/src/index.js",
+          "@link-foundation/ui-settings": "/packages/ui-settings/src/index.js",
+          "@link-foundation/ui-core": "/packages/ui-core/src/index.js",
+          "@link-foundation/ui-store": "/packages/ui-store/src/index.js",
+          "@link-foundation/ui-store/memory": "/packages/ui-store/src/memory.js",
+          "@link-foundation/ui-style": "/packages/ui-style/src/index.js",
+          "@link-foundation/ui-tokens": "/packages/ui-tokens/src/index.js",
+          "@link-foundation/ui-dom": "/packages/ui-dom/src/index.js",
+          "links-notation": "/node_modules/links-notation/dist/index.js"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="../../src/layout/layout.css" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font:
+          150%/1.35 Arial,
+          sans-serif;
+        --color-primary: #28559f;
+        --color-on-primary: white;
+        --color-surface-container: #e5edfc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --color-primary: #adcaff;
+          --color-on-primary: #0c244e;
+          --color-surface-container: #202f49;
+        }
+      }
+      main {
+        display: grid;
+        gap: 0.6rem;
+      }
+      h1 {
+        font-size: 1em;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main><h1>Arbeitsbereich</h1></main>
+    <script type="module">
+      import { readSchema } from '@link-foundation/ui-settings';
+      import {
+        createWorkspaceTabs,
+        createSettingsShortcuts,
+      } from '../../src/layout/index.js';
+      const { schema } = readSchema(`prefs: schema
+  version 1
+theme:
+  type choice
+  label Design
+  default classic
+  options classic modern
+  option-labels
+    classic Klassisch
+    modern Modern
+scheme:
+  type choice
+  label Farbschema
+  options light dark
+  default light
+  option-labels
+    light Hell
+    dark Dunkel
+locale:
+  type choice
+  label Sprache
+  options de en
+  default de
+  option-labels
+    de Deutsch
+    en Englisch`);
+      const dir = location.search === '?rtl' ? 'rtl' : 'ltr';
+      const values = {
+        scheme: matchMedia('(prefers-color-scheme:dark)').matches
+          ? 'dark'
+          : 'light',
+      };
+      const target = {
+        values: () => values,
+        update: (changes) => Object.assign(values, changes),
+      };
+      const shortcuts = createSettingsShortcuts(schema, {
+        keys: ['theme', 'scheme', 'locale'],
+        label: 'Einstellungen',
+        dir,
+        target,
+      });
+      const tabs = ['Übersetzen', 'Regeln', 'Standards'].map((label, i) => {
+        const panel = document.createElement('section');
+        panel.textContent = label;
+        return { id: String(i), label, panel };
+      });
+      const icon = document.createElement('span');
+      icon.textContent = '⇄';
+      tabs[0].icon = icon;
+      const strip = createWorkspaceTabs({
+        tabs,
+        dir,
+        label: 'Werkzeuge',
+        selected: '0',
+        onChange: (id) => strip.select(id),
+      });
+      document
+        .querySelector('main')
+        .append(
+          shortcuts.element,
+          strip.element,
+          ...tabs.map((tab) => tab.panel)
+        );
+    </script>
+  </body>
+</html>
