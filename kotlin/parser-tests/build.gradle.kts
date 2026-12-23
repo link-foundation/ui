@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.NpmExtension
 // Runs UI’s parser fixtures against the published Links Notation library.
 
 plugins {
-    kotlin("multiplatform") version "2.4.21"
+    kotlin("multiplatform") version "2.5.0"
     id("com.android.kotlin.multiplatform.library") version "9.5.0" apply false
 }
 
@@ -119,10 +119,6 @@ kotlin {
     js {
         compilations.configureEach {
             packageJson { customField("license", "Unlicense") }
-        }
-        compilations.named("test") {
-            // The Node reporter in 3.3.0 requests both HTML and a custom base.
-            packageJson { devDependencies["kotlin-web-helpers"] = "3.5.4" }
         }
         nodejs()
     }
