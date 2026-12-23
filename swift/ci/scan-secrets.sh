@@ -2,6 +2,11 @@
 set -euo pipefail
 
 image=zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+# Exercise the pinned scanner itself once, including positive controls.
+if [[ "${SWIFT_MODE:-}" == embedded && "${SWIFT_PACKAGE:-}" == . ]]; then
+  python3 experiments/issue-353/check-secret-scan.py "$image"
+fi
+
 if git cat-file -e "$CI_BASE^{commit}" 2>/dev/null; then
   # Scan every new commit, including secrets removed by a later commit.
   args=(git --log-opts="$CI_BASE..HEAD" /repo)
