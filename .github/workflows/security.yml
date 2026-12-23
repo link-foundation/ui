@@ -117,6 +117,11 @@ jobs:
         uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
+          # js template #284. Keep the scores visible as context. Switching
+          # lock formats also lists unchanged packages as additions (#1212
+          # in actions/dependency-review-action). Audit all nine locks below.
+          show-openssf-scorecard: true
+          warn-on-openssf-scorecard-level: 0
           comment-summary-in-pr: on-failure
           # Licence policy (requirement R25): only permissive
           # licences are allowed, so GPL-family, AGPL, non-commercial and

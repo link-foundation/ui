@@ -80,6 +80,12 @@ describe('security workflow', () => {
     );
     expect(dependencyReview).toContain('          fail-on-severity: high');
     expect(dependencyReview).toContain(
+      '          show-openssf-scorecard: true'
+    );
+    expect(dependencyReview).toContain(
+      '          warn-on-openssf-scorecard-level: 0'
+    );
+    expect(dependencyReview).toContain(
       '          comment-summary-in-pr: on-failure'
     );
   });
