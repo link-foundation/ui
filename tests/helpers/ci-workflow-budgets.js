@@ -125,7 +125,10 @@ function repetitions(step, env) {
   const attempts = step.run.match(/for attempt in ([0-9 ]+); do/);
   const shards = step.run.match(/read -r -a shards <<< "\$(\w+_SHARD)"/);
   return shards
-    ? (env[shards[1]]?.match(/\d+\/\d+/g)?.length ?? NaN)
+    ? (env[shards[1]]
+        ?.match(/\|\| '([^']+)'/u)?.[1]
+        .trim()
+        .split(/\s+/).length ?? NaN)
     : attempts
       ? attempts[1].trim().split(/\s+/).length
       : 1;

@@ -128,7 +128,9 @@ neither of which was involved in the original failure.
 | `instant-release`       | 65 min   | install 180s, npm update 90s, npm publish 1800s, smoke test 600s |
 
 Node.js and Bun run two sequential shards on Linux and macOS, with a combined
-budget of 530s plus 100s for installation. Deno uses one 300s budget on Linux and
+budget of 530s plus 100s for installation. Bun runs `./tests/` and `./packages/`
+separately so the Git and npm fixtures run apart from layout and rendering tests.
+Deno uses one 300s budget on Linux and
 two sequential 300s budgets on macOS. This keeps one macOS runner per runtime.
 Windows shards run independently. Deno sorts discovered paths into consecutive
 groups. On Windows, split each configured root (`tests/` and `packages/`) three

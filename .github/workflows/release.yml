@@ -428,7 +428,8 @@ jobs:
         if: matrix.runtime == 'bun'
         shell: bash
         env:
-          BUN_SHARD: ${{ matrix.shard || '1/2 2/2' }}
+          # Separate CPU-heavy package tests from slow Git and npm fixtures.
+          BUN_SHARD: ${{ matrix.shard || './tests/ ./packages/' }}
           UI_INSTALL_TRACE: ${{ runner.os == 'Windows' && '1' || '' }}
         # --timeout caps an *individual* test at 30s, matching Node's
         # --test-timeout budget while leaving headroom for cold runners.
@@ -442,7 +443,9 @@ jobs:
           status=0
           for BUN_SHARD in "${shards[@]}"; do
             echo "Testing shard $BUN_SHARD"
-            bash scripts/run-with-budget-warning.sh 265 "Bun test suite" bun test --timeout 30000 --isolate --shard "$BUN_SHARD" || status=$?
+            args=("$BUN_SHARD")
+            if [[ "$BUN_SHARD" != ./* ]]; then args=(--shard "$BUN_SHARD"); fi
+            bash scripts/run-with-budget-warning.sh 265 "Bun test suite" bun test --timeout 30000 --isolate "${args[@]}" || status=$?
           done
           exit "$status"
 

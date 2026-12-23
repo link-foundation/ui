@@ -20,19 +20,19 @@ const workflow = readFileSync(
 ).replaceAll('\r\n', '\n');
 const testJob = workflow.split('\n  test:\n')[1].split('\n  docker-build:')[0];
 
-describe('Windows Bun file shards', () => {
-  it('replaces the Windows Bun leg with three independent shards', () => {
+describe('Bun file shards', () => {
+  it('uses directory groups locally and independent Windows shards', () => {
     assert.match(testJob, /os: \[ubuntu-24\.04, macos-26, windows-2025\]/);
     assert.match(testJob, /runtime: \[node, bun, deno\]/);
     // ci-audit.test.js checks every matrix entry against the discovery roots.
     assert.match(testJob, /group: .*matrix\.shard/);
     assert.match(
       testJob,
-      /BUN_SHARD: \$\{\{ matrix\.shard \|\| '1\/2 2\/2' \}\}/
+      /BUN_SHARD: \$\{\{ matrix\.shard \|\| '\.\/tests\/ \.\/packages\/' \}\}/
     );
     assert.match(
       testJob,
-      /run-with-budget-warning\.sh 265 "Bun test suite" bun test --timeout 30000 --isolate --shard "\$BUN_SHARD"/
+      /run-with-budget-warning\.sh 265 "Bun test suite" bun test --timeout 30000 --isolate "\$\{args\[@\]\}"/
     );
     assert.match(testJob, /timeout-minutes: 15/);
     assert.match(testJob, /fail-fast: false/);
@@ -62,7 +62,14 @@ describe('Windows Bun file shards', () => {
       const run = (shard) =>
         spawnSync(
           'bun',
-          ['test', '--timeout', '30000', '--isolate', '--shard', shard],
+          [
+            'test',
+            '--timeout',
+            '30000',
+            '--isolate',
+            ...(shard.startsWith('./') ? [] : ['--shard']),
+            shard,
+          ],
           {
             cwd,
             encoding: 'utf8',
@@ -104,21 +111,26 @@ test('sentinel', () => {
             "throw new Error('EXCLUDED_FILE_RAN');\n"
           );
         }
-        const seen = [];
-        for (const shard of ['1/3', '2/3', '3/3']) {
-          const result = run(shard);
-          assert.equal(result.status, 0, result.stdout + result.stderr);
-          assert.doesNotMatch(
-            result.stdout + result.stderr,
-            /EXCLUDED_FILE_RAN/
-          );
-          seen.push(
-            ...[...result.stdout.matchAll(/OWNED:(.+)/g)].map((m) =>
-              m[1].trim()
-            )
-          );
+        for (const group of [
+          ['1/3', '2/3', '3/3'],
+          ['./tests/', './packages/'],
+        ]) {
+          const seen = [];
+          for (const shard of group) {
+            const result = run(shard);
+            assert.equal(result.status, 0, result.stdout + result.stderr);
+            assert.doesNotMatch(
+              result.stdout + result.stderr,
+              /EXCLUDED_FILE_RAN/
+            );
+            seen.push(
+              ...[...result.stdout.matchAll(/OWNED:(.+)/g)].map((m) =>
+                m[1].trim()
+              )
+            );
+          }
+          assert.deepEqual(seen.sort(), [...files].sort());
         }
-        assert.deepEqual(seen.sort(), [...files].sort());
         write(
           files[0],
           "import { test } from 'bun:test'; test('failure sentinel', () => { throw new Error('EXPECTED_FAILURE'); });\n"

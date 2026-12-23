@@ -131,16 +131,29 @@ itUnless(sandboxed, noPosixShell)(
       const step = release
         .split(`          ${key}: `)[1]
         .split('      - name:')[0];
-      assert.ok(step.startsWith("${{ matrix.shard || '1/2 2/2' }}"));
+      const local = runtime === 'BUN' ? './tests/ ./packages/' : '1/2 2/2';
+      assert.equal(step.split('\n')[0], `\${{ matrix.shard || '${local}' }}`);
       const body = step.split('        run: |')[1];
-      for (const shards of ['1/2 2/2', '2/3']) {
+      for (const shards of [local, '2/3']) {
         const result = spawnSync(
           'bash',
           [
             '-e',
             '-c',
             `
-          bash() { echo "$${key}"; [ "$${key}" != '1/2' ] || return 7; }
+          bash() {
+            if [[ ${runtime} == BUN ]]; then
+              if [[ "$BUN_SHARD" == ./* ]]; then
+                [[ "$9" == "$BUN_SHARD" ]] || return 9
+              else
+                [[ "$9" == --shard ]] || return 9
+              fi
+              echo "\${@: -1}"
+            else
+              echo "$${key}"
+            fi
+            [ "$${key}" != '${local.split(' ')[0]}' ] || return 7
+          }
           ${body}
         `,
           ],
@@ -150,7 +163,7 @@ itUnless(sandboxed, noPosixShell)(
         assert.equal(
           result.stdout
             .split('\n')
-            .filter((line) => /^\d/.test(line))
+            .filter((line) => /^(?:\d|\.\/)/.test(line))
             .join(' '),
           shards
         );
