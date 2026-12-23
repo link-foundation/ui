@@ -70,3 +70,23 @@ it('rejects unknown names, negative dimensions, duplicate levels and inheritance
   );
   assert.throws(() => resolveFrame(cyclic, 'panel'), /cycle/u);
 });
+
+it('escapes SVG attributes when a caller supplies its own frame object', () => {
+  const panel = resolveFrame(readFrames(text), 'panel');
+  const label = 'a&"<b>';
+  const frame = {
+    ...panel,
+    opacity: label,
+    edges: {
+      ...panel.edges,
+      top: { ...panel.edges.top, line: 'gap', stroke: label, gap: label },
+    },
+  };
+  const { borderSvg } = frameGeometry(frame, 320, 200);
+  const encoded = 'a&amp;&quot;&lt;b&gt;';
+  assert.ok(borderSvg.includes(`opacity="${encoded}"`));
+  assert.ok(borderSvg.includes(`stroke-width="${encoded}"`));
+  assert.ok(borderSvg.includes(`stroke-dasharray="${encoded} ${encoded}"`));
+  assert.throws(() => frameGeometry(panel, label, 200), RangeError);
+  assert.throws(() => frameGeometry(panel, 320, label), RangeError);
+});

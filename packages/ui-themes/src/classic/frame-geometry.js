@@ -90,13 +90,13 @@ export function frameGeometry(frame, width, height) {
     path,
     clipPath: `path("${path}")`,
     corners: Object.fromEntries(FRAME_CORNERS.map((id, i) => [id, cs[i]])),
-    borderSvg: `<svg xmlns="http://www.w3.org/2000/svg" style="overflow:visible" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><g opacity="${frame.opacity ?? 1}">${strokes}</g></svg>`,
+    borderSvg: `<svg xmlns="http://www.w3.org/2000/svg" style="overflow:visible" width="${esc(width)}" height="${esc(height)}" viewBox="0 0 ${esc(width)} ${esc(height)}" aria-hidden="true"><g opacity="${esc(frame.opacity ?? 1)}">${strokes}</g></svg>`,
   };
 }
 
 function frameStrokes(frame, cs, { starts, ends, curves, transforms }, scale) {
   const stroke = (d, c, extra = '') =>
-    `<path d="${esc(d)}" fill="none" stroke="${esc(colorCss(c.color))}" stroke-width="${c.stroke}" ${extra}/>`;
+    `<path d="${esc(d)}" fill="none" stroke="${esc(colorCss(c.color))}" stroke-width="${esc(c.stroke)}" ${extra}/>`;
   const strokes = cs
     .map((c, i) => {
       if (['none', 'gap'].includes(c.line) || frame.mode === 'border') {
@@ -183,7 +183,7 @@ function edgeStrokes(frame, cs, starts, ends, scale, stroke) {
         segment(a, b),
         edge,
         edge.line === 'gap'
-          ? `stroke-dasharray="${edge.gap} ${edge.gap}"`
+          ? `stroke-dasharray="${esc(edge.gap)} ${esc(edge.gap)}"`
           : pattern
       );
     }
