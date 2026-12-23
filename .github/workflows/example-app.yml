@@ -64,7 +64,7 @@ jobs:
           package-manager-cache: false
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       - name: Build app
         run: npm run example:web:build
@@ -100,7 +100,7 @@ jobs:
           cache-dependency-path: examples/react/package-lock.json
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/react --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/react --no-audit --no-fund
 
       - name: Build app
         run: npm --prefix examples/react run build
@@ -129,7 +129,8 @@ jobs:
           cache-dependency-path: examples/universal-app/package-lock.json
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        shell: bash
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       - name: Verify desktop compatibility APIs
         run: node --pending-deprecation --throw-deprecation scripts/check-desktop-compat.mjs
@@ -188,7 +189,7 @@ jobs:
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       - name: Add Android project
         run: npm --prefix examples/universal-app run mobile:android:add
@@ -225,7 +226,7 @@ jobs:
           package-manager-cache: false
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       - name: Add iOS project
         run: npm --prefix examples/universal-app run mobile:ios:add
@@ -283,14 +284,14 @@ jobs:
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Install example app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       # Deliberately installed outside the lockfile: these tools are only used
       # by this preview-image job and both versions are pinned exactly.
       - name: Install browser automation dependencies
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-        run: npm install --no-save --package-lock=false --no-audit --no-fund browser-commander@0.8.1 playwright@1.59.1 # zizmor: ignore[adhoc-packages]
+        run: bash scripts/run-with-budget-warning.sh 180 "Browser automation install" npm install --no-save --package-lock=false --no-audit --no-fund browser-commander@0.8.1 playwright@1.59.1 # zizmor: ignore[adhoc-packages]
 
       - name: Regenerate preview images
         id: regenerate
@@ -323,14 +324,14 @@ jobs:
           keyring=/etc/apt/keyrings/githubcli-archive-keyring.gpg
           install -d -m 755 /etc/apt/keyrings
           tmp_keyring="$(mktemp)"
-          wget -nv -O "$tmp_keyring" https://cli.github.com/packages/githubcli-archive-keyring.gpg
+          bash scripts/run-with-budget-warning.sh 60 "Download CLI key" wget -nv -O "$tmp_keyring" https://cli.github.com/packages/githubcli-archive-keyring.gpg
           # Fail unless the downloaded keyring is the GitHub CLI signing key.
           gpg --show-keys --with-colons "$tmp_keyring" | grep -q '^fpr:::::::::2C6106201985B60E6C7AC87323F3D4EA75716059:$'
           install -m 644 "$tmp_keyring" "$keyring"
           rm -f "$tmp_keyring"
           echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
-          apt-get update
-          apt-get install -y --no-install-recommends gh
+          bash scripts/run-with-budget-warning.sh 120 "Refresh package lists" apt-get update
+          bash scripts/run-with-budget-warning.sh 120 "Install GitHub CLI" apt-get install -y --no-install-recommends gh
           gh --version
 
       - name: Commit drift back to main

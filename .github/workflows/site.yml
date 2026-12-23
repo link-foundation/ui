@@ -34,7 +34,7 @@ jobs:
           node-version: '24.x'
           cache: npm
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --no-audit --no-fund
       # Pull requests never deploy, so they only warn; main fails with the
       # setting a maintainer has to change.
       - name: Check GitHub Pages source

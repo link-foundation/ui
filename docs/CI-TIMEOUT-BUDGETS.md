@@ -116,21 +116,23 @@ neither of which was involved in the original failure.
 
 ## Current budgets
 
-| Job                     | Backstop | Step budgets                                     |
-| ----------------------- | -------- | ------------------------------------------------ |
-| `test`                  | 15 min   | 300s per shard, 30s per Windows Deno probe       |
-| `docker-build`          | 30 min   | image build 20 min                               |
-| `docker-publish-config` | 45 min   | npm availability wait 1800s                      |
-| `docker-publish-build`  | 30 min   | image build and push 20 min                      |
-| `release`               | 65 min   | install 240s, npm publish 1800s, smoke test 600s |
-| `instant-release`       | 65 min   | npm publish 1800s, smoke test 600s               |
+| Job                     | Backstop | Step budgets                                                     |
+| ----------------------- | -------- | ---------------------------------------------------------------- |
+| `test`                  | 15 min   | Node/Bun 265s per shard, Deno 300s, probes 30s                   |
+| `docker-build`          | 30 min   | image build 20 min                                               |
+| `docker-publish-config` | 45 min   | npm availability wait 1800s                                      |
+| `docker-publish-build`  | 30 min   | image build and push 20 min, SDK install 60s                     |
+| `release`               | 65 min   | install 240s, npm update 90s, npm publish 1800s, smoke test 600s |
+| `instant-release`       | 65 min   | install 180s, npm update 90s, npm publish 1800s, smoke test 600s |
 
 Node.js and Bun run two sequential shards on Linux and macOS, with a combined
-budget of 600s. This keeps one macOS runner per runtime. Windows shards run
+budget of 530s plus 100s for installation. This keeps one macOS runner per runtime. Windows shards run
 independently. Each Windows Deno shard runs two formatter checks three times
 and three pipe probes, for 300 + 9 × 30 = 570s. Both totals fit within 630s
 of the 15-minute backstop. The budget test counts these repetitions and adds
-Windows-only steps to the matching runtime.
+Windows-only steps to the matching runtime. It parses every workflow and
+local composite action. Each caller pays for its own SDK installs. Package
+downloads use the same deadline wrapper, and local CLI calls run offline.
 
 ## Reference
 

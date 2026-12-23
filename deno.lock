@@ -25,7 +25,7 @@
     "npm:@material/material-color-utilities@0.3.0": "0.3.0",
     "npm:@playwright/test@1.59.1": "1.59.1",
     "npm:@tabler/icons@^3.50.0": "3.61.0",
-    "npm:@vitejs/plugin-vue@^6.0.10": "6.1.2_vite@7.3.8_vue@3.5.48",
+    "npm:@vitejs/plugin-vue@^6.0.10": "6.1.2_vite@7.3.8_vue@3.5.48_yaml@2.9.1",
     "npm:@vue/compiler-dom@^3.5.44": "3.5.48",
     "npm:@vue/test-utils@^2.5.1": "2.6.0_@vue+compiler-dom@3.5.48_vue@3.5.48",
     "npm:ajv@^6.15.0": "6.15.0",
@@ -63,11 +63,12 @@
     "npm:svgo@^4.1.0": "4.1.0",
     "npm:test-anywhere@~0.8.48": "0.8.50",
     "npm:test-renderer@1.3.3": "1.3.3_react@19.3.1_@types+react@19.3.4",
-    "npm:vite@^6.4.5": "6.4.6",
-    "npm:vite@^7.3.1": "7.3.8",
-    "npm:vite@^7.3.7": "7.3.8",
+    "npm:vite@^6.4.5": "6.4.6_yaml@2.9.1",
+    "npm:vite@^7.3.1": "7.3.8_yaml@2.9.1",
+    "npm:vite@^7.3.7": "7.3.8_yaml@2.9.1",
     "npm:vue@^3.5.44": "3.5.48",
-    "npm:ws@^8.22.1": "8.23.4"
+    "npm:ws@^8.22.1": "8.23.4",
+    "npm:yaml@^2.9.1": "2.9.1"
   },
   "npm": {
     "@antfu/install-pkg@2.1.0": {
@@ -1470,11 +1471,11 @@
         "d3-transition"
       ]
     },
-    "@vitejs/plugin-vue@6.1.2_vite@7.3.8_vue@3.5.48": {
+    "@vitejs/plugin-vue@6.1.2_vite@7.3.8_vue@3.5.48_yaml@2.9.1": {
       "integrity": "sha512-y8jggAgWIHNKA9/L15iEosqYrxIev4pj2akrYMfJ2VSLpLjRSJOakEj36g/QF1pxwN+I68B1PfayJ6kPREBdAA==",
       "dependencies": [
         "@rolldown/pluginutils",
-        "vite@7.3.8",
+        "vite@7.3.8_yaml@2.9.1",
         "vue"
       ]
     },
@@ -3357,7 +3358,7 @@
       "integrity": "sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==",
       "bin": true
     },
-    "vite@6.4.6": {
+    "vite@6.4.6_yaml@2.9.1": {
       "integrity": "sha512-RtsraAwEG68idOA6iUOoIpOlcSKROnf815aIq9qHTSrDNpLoBrBa12suyfcEd8qn0xwOVQI1Yhm1GbmTjF600A==",
       "dependencies": [
         "esbuild@0.25.12",
@@ -3365,14 +3366,18 @@
         "picomatch",
         "postcss",
         "rollup",
-        "tinyglobby"
+        "tinyglobby",
+        "yaml"
       ],
       "optionalDependencies": [
         "fsevents@2.3.3"
       ],
+      "optionalPeers": [
+        "yaml"
+      ],
       "bin": true
     },
-    "vite@7.3.8": {
+    "vite@7.3.8_yaml@2.9.1": {
       "integrity": "sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==",
       "dependencies": [
         "esbuild@0.27.0",
@@ -3380,10 +3385,14 @@
         "picomatch",
         "postcss",
         "rollup",
-        "tinyglobby"
+        "tinyglobby",
+        "yaml"
       ],
       "optionalDependencies": [
         "fsevents@2.3.3"
+      ],
+      "optionalPeers": [
+        "yaml"
       ],
       "bin": true
     },
@@ -3532,7 +3541,8 @@
         "npm:lint-staged@^16.4.0",
         "npm:prettier@^3.6.2",
         "npm:svgo@^4.1.0",
-        "npm:test-anywhere@~0.8.48"
+        "npm:test-anywhere@~0.8.48",
+        "npm:yaml@^2.9.1"
       ],
       "overrides": {
         "command-stream": {

@@ -210,7 +210,7 @@ jobs:
           package-manager-cache: false
 
       - name: Install dependencies
-        run: npm ci
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
 
       - name: Check for changesets
         env:
@@ -269,10 +269,10 @@ jobs:
           package-manager-cache: false
 
       - name: Check for secrets
-        run: npx --yes -p secretlint@14.0.1 secretlint "**/*"
+        run: bash scripts/run-with-budget-warning.sh 180 "Install and run Secretlint" npx --yes -p secretlint@14.0.1 secretlint "**/*"
 
       - name: Install dependencies
-        run: npm ci
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
 
       - name: Check for pending changesets (PR only)
         id: pending_changesets
@@ -415,7 +415,8 @@ jobs:
 
       - name: Install dependencies (Node.js)
         if: matrix.runtime == 'node'
-        run: npm ci
+        shell: bash
+        run: bash scripts/run-with-budget-warning.sh 100 "Dependency install" npm ci
 
       - name: Run tests (Node.js)
         if: matrix.runtime == 'node'
@@ -427,7 +428,7 @@ jobs:
           status=0
           for NODE_SHARD in "${shards[@]}"; do
             echo "Testing shard $NODE_SHARD"
-            bash scripts/run-with-budget-warning.sh 300 "Node.js test suite" node --test --test-shard="$NODE_SHARD" --test-timeout=30000 tests/*.test.js packages/*/tests/*.test.js packages/*/tests/*/*.test.js || status=$?
+            bash scripts/run-with-budget-warning.sh 265 "Node.js test suite" node --test --test-shard="$NODE_SHARD" --test-timeout=30000 tests/*.test.js packages/*/tests/*.test.js packages/*/tests/*/*.test.js || status=$?
           done
           exit "$status"
 
@@ -440,7 +441,8 @@ jobs:
       # Reuse the npm lockfile; Bun still executes this matrix leg's tests.
       - name: Install dependencies (Bun)
         if: matrix.runtime == 'bun'
-        run: npm ci
+        shell: bash
+        run: bash scripts/run-with-budget-warning.sh 100 "Dependency install" npm ci
 
       - name: Run tests (Bun)
         if: matrix.runtime == 'bun'
@@ -460,7 +462,7 @@ jobs:
           status=0
           for BUN_SHARD in "${shards[@]}"; do
             echo "Testing shard $BUN_SHARD"
-            bash scripts/run-with-budget-warning.sh 300 "Bun test suite" bun test --timeout 30000 --isolate --shard "$BUN_SHARD" || status=$?
+            bash scripts/run-with-budget-warning.sh 265 "Bun test suite" bun test --timeout 30000 --isolate --shard "$BUN_SHARD" || status=$?
           done
           exit "$status"
 
@@ -739,7 +741,7 @@ jobs:
         run: bash scripts/run-with-budget-warning.sh 240 "Release dependency install" npm ci
 
       - name: Update npm for OIDC trusted publishing
-        run: node scripts/setup-npm.mjs
+        run: bash scripts/run-with-budget-warning.sh 90 "Update npm" node scripts/setup-npm.mjs
 
       - name: Check for changesets
         id: check_changesets
@@ -902,10 +904,10 @@ jobs:
         run: node scripts/sanitize-npm-userconfig.mjs
 
       - name: Install dependencies
-        run: npm ci
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
 
       - name: Update npm for OIDC trusted publishing
-        run: node scripts/setup-npm.mjs
+        run: bash scripts/run-with-budget-warning.sh 90 "Update npm" node scripts/setup-npm.mjs
 
       - name: Version packages and commit to main
         id: version
@@ -1178,7 +1180,7 @@ jobs:
           package-manager-cache: false
 
       - name: Install dependencies
-        run: npm ci
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
 
       - name: Create changeset file
         env:
@@ -1189,7 +1191,7 @@ jobs:
       - name: Format changeset with Prettier
         run: |
           # Run Prettier on the changeset file to ensure it matches project style
-          npx prettier --write ".changeset/*.md"
+          npx --offline prettier --write ".changeset/*.md"
 
           echo "Formatted changeset files"
 
@@ -1240,11 +1242,11 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.x
-      - run: npm ci
+      - run: bash scripts/run-with-budget-warning.sh 90 "Dependency install" npm ci
       - name: Install released server with permissions and subscriptions
         env:
           CARGO_BUILD_JOBS: '1'
-        run: cargo install link-cli --version 3.8.0 --locked
+        run: bash scripts/run-with-budget-warning.sh 350 "Build clink" cargo install link-cli --version 3.8.0 --locked
       - name: Replay client tests against both servers on Node, Bun and Deno
         env:
           CLINK: clink
@@ -1258,10 +1260,10 @@ jobs:
         env:
           CLINK: clink
         run: |
-          npm --prefix examples/deepcase ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+          bash scripts/run-with-budget-warning.sh 80 "Deepcase install" npm --prefix examples/deepcase ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
           node examples/deepcase/build.mjs
-          npx playwright install --with-deps chromium
-          npx playwright test --config examples/deepcase/playwright.config.mjs
+          bash scripts/run-with-budget-warning.sh 110 "Install Chromium" npx playwright install --with-deps chromium
+          npx --offline playwright test --config examples/deepcase/playwright.config.mjs
 
   # GitHub reports jobs killed by timeout-minutes as cancelled rather than
   # failed. Observe every job and excuse only cancellations that the tested

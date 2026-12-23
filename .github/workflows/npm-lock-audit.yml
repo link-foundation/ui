@@ -48,7 +48,7 @@ jobs:
         if: matrix.directory == '.github/actions/artifact-transport'
         working-directory: .github/actions/artifact-transport
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
+          bash "$GITHUB_WORKSPACE/scripts/run-with-budget-warning.sh" 120 "Dependency install" npm ci --ignore-scripts --no-audit --no-fund
           node check-search.mjs
 
       # Every advisory is annotated and listed in the step summary; only

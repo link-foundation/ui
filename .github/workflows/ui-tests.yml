@@ -64,10 +64,10 @@ jobs:
         run: node scripts/check-playwright-version.mjs
 
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --no-audit --no-fund
 
       - name: Install example app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       - name: Build example app
         run: npm run example:web:build
@@ -85,20 +85,20 @@ jobs:
         run: npm run build --workspace @link-foundation/ui-devmode-extension
 
       - name: Install Expo example dependencies
-        run: npm ci --prefix examples/react-native --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/react-native --no-audit --no-fund
 
       - name: Export Expo example through React Native Web
         run: npm --prefix examples/react-native run build
 
       - name: Test native web keyboard actions and accessibility
-        run: npx playwright test --config examples/react-native/playwright.config.mjs
+        run: npx --offline playwright test --config examples/react-native/playwright.config.mjs
 
       - name: Repeat WebKit overlay theme matrix without retries
         if: env.UPDATE_SNAPSHOTS != 'true'
         env:
           PLAYWRIGHT_HTML_REPORT: playwright-overlay-report
         run: >-
-          npx playwright test packages/ui-components/e2e/overlays.e2e.mjs
+          npx --offline playwright test packages/ui-components/e2e/overlays.e2e.mjs
           --project webkit --grep 'accessible light/dark screenshots|matrix audits settled'
           --repeat-each 3 --workers 1 --retries 0 --output test-results-overlay
 
@@ -116,11 +116,11 @@ jobs:
 
       - name: Run Playwright tests
         if: env.UPDATE_SNAPSHOTS != 'true'
-        run: npx playwright test
+        run: npx --offline playwright test
 
       - name: Update screenshot baselines
         if: env.UPDATE_SNAPSHOTS == 'true'
-        run: npx playwright test --update-snapshots
+        run: npx --offline playwright test --update-snapshots
 
       - name: Retain network performance traces
         if: always()

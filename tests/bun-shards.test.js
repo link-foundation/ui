@@ -38,7 +38,7 @@ describe('Windows Bun file shards', () => {
     );
     assert.match(
       testJob,
-      /run-with-budget-warning\.sh 300 "Bun test suite" bun test --timeout 30000 --isolate --shard "\$BUN_SHARD"/
+      /run-with-budget-warning\.sh 265 "Bun test suite" bun test --timeout 30000 --isolate --shard "\$BUN_SHARD"/
     );
     assert.match(testJob, /timeout-minutes: 15/);
     assert.match(testJob, /fail-fast: false/);

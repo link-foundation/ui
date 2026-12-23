@@ -43,7 +43,7 @@ jobs:
           package-manager-cache: false
 
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --ignore-scripts
 
       - name: Check asset records and REUSE.toml
         run: node scripts/check-assets.mjs
@@ -58,7 +58,7 @@ jobs:
 
       # reuse is GPL-3.0: it runs in CI only and is never shipped or imported.
       - name: REUSE lint
-        run: pipx run --spec reuse==6.3.0 reuse lint
+        run: bash scripts/run-with-budget-warning.sh 180 "Install and run checker" pipx run --spec reuse==6.3.0 reuse lint
 
   # Terminal status gate: runs even when the jobs above fail or are
   # cancelled, and turns a `timeout-minutes` kill (reported as cancelled)
