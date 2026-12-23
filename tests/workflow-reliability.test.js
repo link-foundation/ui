@@ -98,13 +98,9 @@ function getMultilineIfExpression(jobBlock) {
 
 function evaluateWorkflowIf(expression, context) {
   const javaScriptExpression = expression
-    .replaceAll(
-      "contains(needs.*.result, 'failure')",
-      "Object.values(context.needs).some((job) => job.result === 'failure')"
-    )
-    .replaceAll(
-      "contains(needs.*.result, 'cancelled')",
-      "Object.values(context.needs).some((job) => job.result === 'cancelled')"
+    .replace(
+      /contains\(needs\.\*\.result, '(failure|cancelled|abandoned)'\)/g,
+      "Object.values(context.needs).some((job) => job.result === '$1')"
     )
     .replaceAll('!cancelled()', '!context.cancelled')
     .replaceAll('github.event_name', 'context.github.event_name')
@@ -595,6 +591,16 @@ describe('manual release quality gates', () => {
       );
     });
   }
+
+  it('blocks an instant release when GitHub abandons a dependency', () => {
+    const workflow = readWorkflow('.github/workflows/release.yml');
+    const condition = getMultilineIfExpression(
+      getJobBlock(workflow, 'instant-release')
+    );
+    const context = getManualReleaseContext({ releaseMode: 'instant' });
+    context.needs['docker-build'] = { result: 'abandoned' };
+    expect(evaluateWorkflowIf(condition, context)).toBe(false);
+  });
 
   it('blocks an instant manual release after lint or tests fail', () => {
     const workflow = readWorkflow('.github/workflows/release.yml');
