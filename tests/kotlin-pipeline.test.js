@@ -165,8 +165,25 @@ exit 7
       expect(run(lookup, 'xx')).toEqual([0, 'xx']);
       expect(run(lookup, 'never')).toEqual([7, 'xxx']);
       expect(run('There were failing tests', 'xx')).toEqual([7, 'x']);
+      expect(run(`> Task :build\n${lookup}`, 'xx')).toEqual([7, 'x']);
     } finally {
       rmSync(cwd, { recursive: true, force: true });
+    }
+  }
+);
+
+itUnless(sandboxed)(
+  'uses plugin recovery before staging and when building the Kotlin consumer',
+  () => {
+    for (const name of ['kotlin-quality', 'publish-kotlin']) {
+      const file = readFileSync(`.github/workflows/${name}.yml`, 'utf8');
+      expect(file).toContain(
+        'bash ../../kotlin/scripts/gradle-check.sh --no-configuration-cache'
+      );
+      expect(file).not.toContain('gradlew --no-daemon');
+      if (name === 'kotlin-quality') {
+        expect(file).toContain('-p ../../examples/kotlin');
+      }
     }
   }
 );

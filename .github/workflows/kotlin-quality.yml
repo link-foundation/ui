@@ -281,7 +281,7 @@ jobs:
           export ORG_GRADLE_PROJECT_signingInMemoryKey
           ORG_GRADLE_PROJECT_signingInMemoryKey="$(gpg --batch --armor --export-secret-keys)"
           export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=''
-          ./gradlew --no-daemon --no-configuration-cache --console=plain \
+          bash ../../kotlin/scripts/gradle-check.sh --no-configuration-cache \
             -PuiKotlinRequireAndroid=true publishAllPublicationsToStagingRepository
 
           cd build/staging-repository/io/github/link-foundation/kotlin
@@ -294,9 +294,9 @@ jobs:
           done
 
       - name: Build the desktop example against the staged artifacts
-        working-directory: examples/kotlin
+        working-directory: packages/ui-kotlin
         run: |
-          ../../packages/ui-kotlin/gradlew --no-daemon --console=plain \
+          bash ../../kotlin/scripts/gradle-check.sh -p ../../examples/kotlin \
             -PuiKotlinStagingRepository="$GITHUB_WORKSPACE/packages/ui-kotlin/build/staging-repository" build
 
   # Terminal status gate: runs even when the jobs above fail or are

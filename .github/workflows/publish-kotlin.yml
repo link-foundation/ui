@@ -55,5 +55,5 @@ jobs:
               exit 1
             fi
           done
-          ./gradlew --no-daemon --no-configuration-cache --console=plain \
+          bash ../../kotlin/scripts/gradle-check.sh --no-configuration-cache \
             -PuiKotlinRequireAndroid=true publishToMavenCentral

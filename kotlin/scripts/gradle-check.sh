@@ -23,7 +23,9 @@ for attempt in 1 2 3; do
   else
     status=$?
   fi
-  if (( attempt == 3 )) || ! grep -q '^- Plugin Repositories (could not resolve plugin artifact ' "$log"; then
+  # Local staging and Central upload use this wrapper too. Never repeat a
+  # command that reached task execution, even if its output mentions a plugin.
+  if (( attempt == 3 )) || grep -q '^> Task ' "$log" || ! grep -q '^- Plugin Repositories (could not resolve plugin artifact ' "$log"; then
     exit "$status"
   fi
   echo "::warning::Gradle plugin lookup failed on attempt $attempt. Retrying in $((attempt * 10)) seconds."
