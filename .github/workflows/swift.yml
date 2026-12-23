@@ -14,6 +14,11 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   root:
     uses: ./.github/workflows/swift-ci.yml
@@ -88,6 +93,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - uses: ./.github/actions/artifact-transport
         with:
@@ -128,6 +134,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Fail the run when a required job was cancelled or failed
         env:

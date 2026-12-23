@@ -61,8 +61,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
-          cache: npm
-          cache-dependency-path: examples/universal-app/package-lock.json
+          package-manager-cache: false
 
       - name: Install app dependencies
         run: npm ci --prefix examples/universal-app --no-audit --no-fund
@@ -177,8 +176,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
-          cache: npm
-          cache-dependency-path: examples/universal-app/package-lock.json
+          package-manager-cache: false
 
       - name: Setup Java
         uses: actions/setup-java@v6
@@ -224,8 +222,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
-          cache: npm
-          cache-dependency-path: examples/universal-app/package-lock.json
+          package-manager-cache: false
 
       - name: Install app dependencies
         run: npm ci --prefix examples/universal-app --no-audit --no-fund
@@ -444,6 +441,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Fail the run when a required job was cancelled or failed
         env:

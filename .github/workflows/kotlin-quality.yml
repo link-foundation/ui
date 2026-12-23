@@ -32,6 +32,8 @@ env:
   GIT_CONFIG_COUNT: '1'
   GIT_CONFIG_KEY_0: init.defaultBranch
   GIT_CONFIG_VALUE_0: main
+  # Only interactive builds need the Compose development runtime.
+  GRADLE_OPTS: -Dorg.gradle.project.org.jetbrains.compose.hot.reload.disable=true
 
 jobs:
   plan:
@@ -319,6 +321,7 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       # The shared status script below classifies cancelled jobs.
       - name: Check that Gradle jobs match the plan

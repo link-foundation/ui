@@ -306,11 +306,9 @@ describe('workflow concurrency policy', () => {
 
 describe('workflow reliability policy', () => {
   it('sets Git default branch config before checkout initializes repositories', () => {
-    const workflowPaths = [
-      '.github/workflows/example-app.yml',
-      '.github/workflows/release.yml',
-      '.github/workflows/links.yml',
-    ];
+    const workflowPaths = listWorkflowPaths().filter((file) =>
+      readWorkflow(file).includes('uses: actions/checkout@')
+    );
     const gitDefaultBranchEnv = [
       'env:',
       "  GIT_CONFIG_COUNT: '1'",
@@ -322,12 +320,30 @@ describe('workflow reliability policy', () => {
       const workflow = readWorkflow(workflowPath);
       expect(workflow).toContain(gitDefaultBranchEnv);
       expectOrdered(workflow, [
-        'workflow_dispatch:',
         gitDefaultBranchEnv,
         'jobs:',
-        '- uses: actions/checkout@v7',
+        'uses: actions/checkout@',
       ]);
     }
+  });
+
+  it('makes npm cache writers explicit to avoid concurrent saves', () => {
+    const writers = [];
+    for (const file of listWorkflowPaths()) {
+      for (const step of readWorkflow(file)
+        .split(/uses: actions\/setup-node@/)
+        .slice(1)) {
+        const inputs = step.split(/\n {6}- /)[0];
+        if (!inputs.includes('package-manager-cache: false')) {
+          expect(inputs).toContain('cache: npm');
+          writers.push(
+            inputs.match(/cache-dependency-path: (\S+)/)?.[1] ??
+              'package-lock.json'
+          );
+        }
+      }
+    }
+    expect(new Set(writers).size).toBe(writers.length);
   });
 
   it('excludes Vite source HTML from raw lychee file scans', () => {
