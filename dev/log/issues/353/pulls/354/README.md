@@ -169,3 +169,11 @@ All [twelve workflows](36117f54/runs.tsv) started on December 23 at 14:18:37 UTC
 Nine workflows passed. GitHub [confirmed](36117f54/annotations.json) that it could not assign a macOS runner to desktop packaging, either Swift test, Node or Bun. The dependent gates failed as intended.
 
 GitHub refused to serve the combined PR diff at 301 files (HTTP 406). The paginated files API matched all 301 Git objects and all 278 available text patches. Grouping each revision's annotations by job in one file preserved all 91 original responses and restored a reviewable diff. The recorded replay still identifies the same three unacquired jobs across the two historical attempts.
+
+## PR verification on 08f1c807
+
+On December 23 at 14:47:03–04 UTC [twelve workflows](08f1c807/runs.tsv) started. [Windows Deno 5/5](https://github.com/link-foundation/ui/actions/runs/51360112071/job/158679413561) passed 1,204 tests but warned at 210 seconds and finished in 248 seconds (lines 4835 and 5853–5855 in the [job transcripts](08f1c807/runs.zip)). The other four shards took 123, 131, 118 and 85 seconds. Deno sorts discovered paths into consecutive groups (see `deno test --help`). One shard held most Git and npm fixtures. The five lightweight install cases alone took 125 seconds (4327, 4730, 4747, 4827 and 4953), overlapping change detection and PR guard cases.
+
+Split each configured root into three independent shards with a distinct concurrency group. This adds one Windows job and preserves the 300-second deadline, 70% warning and all nine probes per runner. [Local tests](08f1c807/local.zip) cover discovery, exclusion, nonempty shards, injected failure, concurrency and budgets. Run `node --test tests/{deno-shards,ci-audit,ci-timeouts,workflow-reliability}.test.js` in Bash. All 63 passed.
+
+Seven workflows passed including 724 browser tests. GitHub [confirmed](08f1c807/annotations.json) no macOS runner for desktop packaging, SwiftPM verification, the simulator, Swift parser or the three runtimes. Only the dependent verdicts failed.
