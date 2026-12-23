@@ -13,6 +13,13 @@ paths = ['''^dev/log/issues/[0-9]+/pulls/[0-9]+/sessions/[a-f0-9-]+/(codex-[a-f0
 regexTarget = "secret"
 regexes = ['''^[a-f0-9]{40}$''']
 
+# The reproduction records the rule name and four API responses for the
+# same public, previously tested commit. Match just this value in this file.
+[[rules.allowlists]]
+condition = "AND"
+paths = ['''^dev/log/issues/353/pulls/354/d171b4e0/replay\.txt$''']
+regexes = ['''^2004d10575db06c4f7bd22e491f6ed6c635717d4$''']
+
 # For the legacy bare format, require local service context in these logs.
 [[rules]]
 id = "session-sourcegraph-legacy"
