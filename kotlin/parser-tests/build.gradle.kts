@@ -124,6 +124,9 @@ kotlin {
     }
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs {
+        compilations.configureEach {
+            packageJson { customField("license", "Unlicense") }
+        }
         nodejs()
     }
     iosArm64()
