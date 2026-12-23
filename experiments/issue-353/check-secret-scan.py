@@ -28,7 +28,7 @@ def check(directory, image):
     ]
     run = subprocess.run([
         *command, "dir", ".", "--redact", "--no-banner", "--exit-code", "0",
-        "--report-path", "/dev/stdout", "--report-format", "json"
+        "--report-path", "-", "--report-format", "json"
     ], cwd=directory, capture_output=True, check=False)
     if run.returncode:
         raise RuntimeError(run.stderr.decode(errors="replace"))
