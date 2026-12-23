@@ -18,8 +18,10 @@ exports, declaration and CLI targets, README and LICENSE files, generated icon
 sets and their attribution and license files, and the bundled network worker
 with its dependency licenses.
 
-It installs those archives with `npm install --omit=dev --legacy-peer-deps` in a
-standalone application. React, React DOM, Vue and Vite use versions from the
+It installs those archives in a standalone application with
+`npm install --omit=dev --legacy-peer-deps --strict-allow-scripts`. The app
+approves reviewed build tools, denies the already packed workspaces' prepare
+hooks and rejects new, unreviewed install scripts. React, React DOM, Vue and Vite use versions from the
 repository lockfile; optional peer integrations are not installed automatically.
 The app has no monorepo aliases, source patches or links to development
 dependencies. The staged release directory is removed before building. Vite is

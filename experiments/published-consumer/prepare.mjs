@@ -200,6 +200,20 @@ export async function prepareConsumer() {
     for (const name of ['react', 'react-dom', 'vue', 'vite']) {
       dependencies[name] = locked.packages[`node_modules/${name}`].version;
     }
+    const allowScripts = {
+      'esbuild@0.25.12': true,
+      'fsevents@2.3.3': true,
+    };
+    // These prepare hooks ran at pack time. npm matches local tarballs by
+    // file specifier and registry packages by name and version.
+    for (const name of [
+      '@link-foundation/ui-charts',
+      '@link-foundation/ui-controls',
+      '@link-foundation/ui-editor',
+    ]) {
+      const spec = dependencies[name];
+      allowScripts[registry ? `${name}@${spec}` : spec] = false;
+    }
     await writeFile(
       join(app, 'package.json'),
       JSON.stringify(
@@ -208,13 +222,19 @@ export async function prepareConsumer() {
           private: true,
           type: 'module',
           dependencies,
+          allowScripts,
         },
         null,
         2
       )
     );
-    // No symlinks, source aliases, devDependencies, or lifecycle bypass.
-    const installArgs = ['install', '--omit=dev', '--legacy-peer-deps'];
+    // Fail on any unreviewed install script in the real dependency graph.
+    const installArgs = [
+      'install',
+      '--omit=dev',
+      '--legacy-peer-deps',
+      '--strict-allow-scripts',
+    ];
     if (registry) {
       installArgs.push(`--registry=${registryUrl}`, '--prefer-online');
     }
