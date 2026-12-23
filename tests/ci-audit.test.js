@@ -118,6 +118,7 @@ it('partitions long runtime suites without gaps or duplicate unsharded runs', ()
 it('makes the lock audit and clink checks prerequisites of both npm writers', () => {
   for (const name of ['release', 'instant-release']) {
     const job = release.split(`\n  ${name}:\n`)[1].split('    steps:')[0];
+    assert.ok(job.includes("!contains(needs.*.result, 'abandoned')"));
     const ids = [
       'npm-audit',
       'clink-client',
@@ -162,5 +163,42 @@ itUnless(sandboxed, noPosixShell)(
       );
       assert.equal(result.stdout.trim(), `test\t${value}`);
     }
+  }
+);
+
+itUnless(sandboxed, noPosixShell)(
+  'lets only the terminal verdict fail for an abandoned Kotlin runner',
+  () => {
+    // Job 158457987637 was cancelled in REST, but abandoned in needs.
+    const plan = workflow('kotlin-quality')
+      .split("jq -e '")
+      .at(-1)
+      .split("' <<<")[0];
+    assert.match(
+      plan,
+      /if \.result == "cancelled" or \.result == "abandoned" then true/
+    );
+    if (spawnSync('jq', ['--version']).status === 0) {
+      for (const [result, expected] of [
+        ['abandoned', 0],
+        ['skipped', 1],
+      ]) {
+        const input = JSON.stringify({
+          plan: { result: 'success', outputs: { kotlin: 'true' } },
+          ios: { result },
+        });
+        assert.equal(spawnSync('jq', ['-e', plan], { input }).status, expected);
+      }
+    }
+    const verdict = spawnSync('bash', ['scripts/check-pipeline-status.sh'], {
+      env: {
+        ...process.env,
+        NEEDS_JSON: JSON.stringify({ ios: { result: 'abandoned' } }),
+        JOBS_JSON: '{"jobs":[]}',
+      },
+      encoding: 'utf8',
+    });
+    assert.equal(verdict.status, 1);
+    assert.match(verdict.stdout, /Failing jobs: ios/);
   }
 );

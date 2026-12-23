@@ -53,7 +53,7 @@ function aggregateFailure(job, gateJobs = GATE_JOBS) {
 function reportedDependency(job) {
   if (job.name.split(' / ').at(-1) === 'Swift pipeline status') {
     return job.annotations?.some(({ message }) =>
-      /^(detect|quality|workflows|docs|dependencies|tests|container): (failure|cancelled)$/.test(
+      /^(detect|quality|workflows|docs|dependencies|tests|container): (failure|cancelled|abandoned)$/.test(
         message
       )
     );

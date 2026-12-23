@@ -323,7 +323,8 @@ jobs:
           node-version: '24.x'
           package-manager-cache: false
 
-      # The shared status script below classifies cancelled jobs.
+      # The terminal script fails on abandoned runners and classifies
+      # cancellations. A second failure here would block safe recovery.
       - name: Check that Gradle jobs match the plan
         if: needs.plan.result == 'success'
         env:
@@ -334,7 +335,7 @@ jobs:
             .plan.outputs.kotlin as $kotlin
             | ($kotlin == "true" or $kotlin == "false")
               and (del(.plan) | all(.[];
-                if .result == "cancelled" then true
+                if .result == "cancelled" or .result == "abandoned" then true
                 elif $kotlin == "true" then .result == "success"
                 else .result == "skipped" end))
           ' <<< "$NEEDS_JSON"

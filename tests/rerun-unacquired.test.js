@@ -420,6 +420,7 @@ it('requires a Swift dependency verdict, not just a failed reusable status job',
   const jobs = [
     notAcquired,
     { ...swift, annotations: [{ message: 'tests: failure' }] },
+    { ...swift, annotations: [{ message: 'tests: abandoned' }] },
   ];
   expect(classifyJobs(jobs).failed).toEqual([]);
   expect(classifyJobs([notAcquired, swift]).failed).toEqual([swift.name]);
