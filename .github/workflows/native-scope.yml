@@ -4,7 +4,7 @@ on:
   workflow_call:
     outputs:
       tested-base:
-        description: Previous tested head for a PR adding only development logs
+        description: Previous tested head for a PR changing only development logs
         value: ${{ jobs.scope.outputs.tested-base }}
 
 permissions:

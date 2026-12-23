@@ -11,7 +11,7 @@ on:
         value: ${{ jobs.detect.outputs.swift }}
     inputs:
       tested-base:
-        description: Previously tested PR head before development logs were added
+        description: Previously tested PR head before development logs were updated
         type: string
         default: ''
       full-validation:

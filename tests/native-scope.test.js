@@ -20,8 +20,8 @@ itUnless(sandboxed)(
     const cwd = mkdtempSync(join(tmpdir(), 'ui-native-scope-'));
     const git = (...args) =>
       execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
-    const commit = (path) => {
-      writeFileSync(join(cwd, path), path);
+    const commit = (path, content = path) => {
+      writeFileSync(join(cwd, path), content);
       git('add', path);
       git(
         '-c',
@@ -101,6 +101,23 @@ itUnless(sandboxed)(
           ''
         );
       }
+      const resumed = commit('dev/log/session.log', 'resumed');
+      const resumedEvent = {
+        ...event,
+        before: after,
+        after: resumed,
+        pull_request: { ...event.pull_request, head: { sha: resumed } },
+      };
+      assert.equal(
+        await testedLogBase({
+          ...options,
+          event: resumedEvent,
+          request: async () => ({
+            workflow_runs: [{ ...run, head_sha: after }],
+          }),
+        }),
+        after
+      );
       const next = commit('code');
       assert.equal(await testedLogBase(options), '');
       event.after = next;

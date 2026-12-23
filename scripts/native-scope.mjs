@@ -16,7 +16,7 @@ function coversPreviousHead(run, before, workflow, number) {
 
 // A PR path filter sees the whole PR again when the solver appends a log.
 // Only reuse a successful native build when its tree already included the
-// current base and *every* new path is an addition under dev/log/.
+// current base and *every* change adds or updates a file under dev/log/.
 export async function testedLogBase({
   event,
   repository,
@@ -63,7 +63,9 @@ export async function testedLogBase({
     if (
       !changes.length ||
       changes.some((value, i) =>
-        i % 2 === 0 ? value !== 'A' : !value.startsWith('dev/log/')
+        i % 2 === 0
+          ? !['A', 'M'].includes(value)
+          : !value.startsWith('dev/log/')
       )
     ) {
       return '';
@@ -97,7 +99,7 @@ if (
   });
   if (base) {
     console.log(
-      `::notice::Only development logs added since successful run on ${base}. Reusing native checks.`
+      `::notice::Only development logs changed since successful run on ${base}. Reusing native checks.`
     );
   }
   appendFileSync(env.GITHUB_OUTPUT, `tested-base=${base}\n`);
