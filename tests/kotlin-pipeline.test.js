@@ -118,7 +118,7 @@ itUnless(sandboxed, noPosixShell)(
   () => {
     const cwd = mkdtempSync(join(tmpdir(), 'ui-gradle-'));
     const script = join(process.cwd(), 'kotlin/scripts/gradle-check.sh');
-    function run(message, succeedOn, trace = '0') {
+    function run(message, succeedOn, trace = '0', verbose = '0') {
       writeFileSync(join(cwd, 'attempts'), '');
       const result = spawnSync(
         'bash',
@@ -132,6 +132,7 @@ itUnless(sandboxed, noPosixShell)(
             message,
             succeedOn,
             GRADLE_DEPRECATION_TRACE: trace,
+            GRADLE_RESOLUTION_VERBOSE: verbose,
           },
         }
       );
@@ -144,6 +145,7 @@ itUnless(sandboxed, noPosixShell)(
         `#!/bin/sh
 flags="--no-daemon --console=plain --warning-mode all"
 if [ "$GRADLE_DEPRECATION_TRACE" = 1 ]; then flags="$flags -Dorg.gradle.deprecation.trace=true"; fi
+if [ "$GRADLE_RESOLUTION_VERBOSE" = 1 ]; then flags="$flags --info"; fi
 [ "$*" = "$flags :parser-tests:testAndroidHostTest" ] || exit 2
 printf x >> attempts
 [ "$(cat attempts)" = "$succeedOn" ] && exit 0
@@ -155,6 +157,7 @@ exit 7
       const lookup =
         "- Plugin Repositories (could not resolve plugin artifact 'plugin:2.4.21')";
       expect(run(lookup, 'x', '1')).toEqual([0, 'x']);
+      expect(run(lookup, 'xx', '0', '1')).toEqual([0, 'xx']);
       expect(run(lookup, 'xx')).toEqual([0, 'xx']);
       expect(run(lookup, 'never')).toEqual([7, 'xxx']);
       expect(run('There were failing tests', 'xx')).toEqual([7, 'x']);
@@ -177,5 +180,27 @@ itUnless(sandboxed)(
       ];
     expect(pinned).toBe('3.5.4');
     expect(packages[`node_modules/${helper}`].version).toBe(pinned);
+  }
+);
+
+itUnless(sandboxed)(
+  'keeps Kotlin plugin and dependency lookup independent of Google Maven',
+  () => {
+    for (const project of ['kotlin', 'packages/ui-kotlin', 'examples/kotlin']) {
+      const settings = readFileSync(
+        join(project, 'settings.gradle.kts'),
+        'utf8'
+      );
+      const blocks = settings
+        .split(/(?:pluginManagement|dependencyResolutionManagement) \{/)
+        .slice(1);
+      expect(blocks.length).toBe(2);
+      for (const block of blocks) {
+        expect(block).toContain('mavenCentral()');
+        expect(block).toContain(
+          'google { content { excludeGroupAndSubgroups("org.jetbrains") } }'
+        );
+      }
+    }
   }
 );

@@ -2,7 +2,10 @@
 # Plugin repositories can intermittently fail before Gradle starts any tasks.
 set -euo pipefail
 
-# Show individual warnings in CI. Enable plugin stack traces only on demand.
+# Show individual warnings in CI. Enable repository details and stack traces only on demand.
+if [[ "${GRADLE_RESOLUTION_VERBOSE:-0}" == 1 ]]; then
+  set -- --info "$@"
+fi
 if [[ "${GRADLE_DEPRECATION_TRACE:-0}" == 1 ]]; then
   set -- -Dorg.gradle.deprecation.trace=true "$@"
 fi

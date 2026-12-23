@@ -3,7 +3,8 @@
 
 pluginManagement {
     repositories {
-        google()
+        // A Google Maven outage must not block Kotlin artifacts on Central.
+        google { content { excludeGroupAndSubgroups("org.jetbrains") } }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -16,7 +17,7 @@ dependencyResolutionManagement {
         }
     }
     repositories {
-        google()
+        google { content { excludeGroupAndSubgroups("org.jetbrains") } }
         mavenCentral()
     }
 }
