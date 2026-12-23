@@ -9,7 +9,7 @@ describe('version-and-commit.mjs formats the release commit', () => {
   it('checks staged files with prettier between staging and committing', () => {
     // The formatting logic lives in checkStagedFormatting(), which is defined
     // above main(); the ordering that matters is at the call site.
-    const staged = script.indexOf('await $`git add -A`');
+    const staged = script.indexOf('await stageReleaseMetadata()');
     const checkCall = script.indexOf('await checkStagedFormatting();');
     const prettier = formatting.indexOf("'prettier', '--check'");
     const commit = script.indexOf("await runStrict('git', ['commit'");
@@ -43,5 +43,15 @@ describe('version-and-commit.mjs push failure reporting', () => {
 describe('loadCommandStream shell semantics', () => {
   it('enables errexit, the semantics the release scripts are written for', () => {
     expect(useModule).toContain('shell.errexit(true)');
+  });
+});
+
+describe('validated release tree', () => {
+  it('never rebases or pulls a new source revision before publication', () => {
+    const workflow = readFileSync('.github/workflows/release.yml', 'utf8');
+    expect(script).not.toContain('git rebase');
+    expect(script).toContain('--release-parent ${localHead}');
+    expect(script).toContain('await assertSameReleaseTree(');
+    expect(workflow).not.toContain('publish-to-npm.mjs --should-pull');
   });
 });

@@ -31,7 +31,10 @@
  */
 
 import { CommandFailedError, runCommand, runStrict } from './run-command.mjs';
-import { assertReleaseMetadataOnly } from './release-metadata.mjs';
+import {
+  assertReleaseMetadataOnly,
+  assertSameReleaseTree,
+} from './release-metadata.mjs';
 
 export const DEFAULT_MERGE_ATTEMPTS = 10;
 export const DEFAULT_MERGE_DELAY_MS = 5000;
@@ -499,6 +502,9 @@ export async function landViaPullRequest(options = {}) {
   // Fast-forward the local checkout so later steps in the same job operate on
   // the tree that is now on the base branch.
   await strict('git', ['fetch', remote, branch]);
+  if (options.requireValidatedTree) {
+    await assertSameReleaseTree(`${remote}/${branch}`, { runner, logger });
+  }
   await strict('git', ['reset', '--hard', `${remote}/${branch}`]);
 
   return { landed: true, head, url };
