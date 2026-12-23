@@ -4,6 +4,17 @@
 # so the log shows every target really ran the parity cases.
 set -eu
 
+# After a failed build, print partial results without reporting an
+# additional failure just because Gradle stopped before running tests.
+has_report() { [ -f "$1" ]; }
+status=0
+for target do
+  if ! has_report "build/test-results/$target/"*.xml; then
+    echo "Missing test results for $target" >&2
+    status=1
+  fi
+done
+
 found=0
 for dir in build/test-results/*/; do
   set -- "$dir"*.xml
@@ -22,9 +33,14 @@ for dir in build/test-results/*/; do
     END {
       printf "%s: %d tests, %d failures, %d errors, %d skipped\n",
         target, total["tests"], total["failures"], total["errors"], total["skipped"]
-    }' "$@"
+      if (total["tests"] <= total["skipped"] || total["failures"] || total["errors"]) exit 1
+    }' "$@" || status=1
 done
+if [ "${TEST_JOB_STATUS:-}" = failure ]; then
+  exit 0
+fi
 if [ "$found" = 0 ]; then
   echo "No test results under build/test-results" >&2
   exit 1
 fi
+exit "$status"

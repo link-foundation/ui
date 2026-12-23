@@ -113,7 +113,9 @@ jobs:
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
         working-directory: ${{ inputs.project-directory }}/parser-tests
-        run: sh ../scripts/test-summary.sh
+        env:
+          TEST_JOB_STATUS: ${{ job.status }}
+        run: sh ../scripts/test-summary.sh jvmTest jsNodeTest wasmJsNodeTest
 
   android:
     name: Android host tests
@@ -148,7 +150,9 @@ jobs:
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
         working-directory: ${{ inputs.project-directory }}/parser-tests
-        run: sh ../scripts/test-summary.sh
+        env:
+          TEST_JOB_STATUS: ${{ job.status }}
+        run: sh ../scripts/test-summary.sh testAndroidHostTest
 
   ios:
     name: iOS simulator tests
@@ -182,7 +186,9 @@ jobs:
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
         working-directory: ${{ inputs.project-directory }}/parser-tests
-        run: sh ../scripts/test-summary.sh
+        env:
+          TEST_JOB_STATUS: ${{ job.status }}
+        run: sh ../scripts/test-summary.sh iosSimulatorArm64Test
 
   ui-kotlin:
     name: ui-kotlin desktop tests
@@ -229,7 +235,9 @@ jobs:
       - name: Show how many tests ran
         if: ${{ !cancelled() }}
         working-directory: packages/ui-kotlin
-        run: sh ../../kotlin/scripts/test-summary.sh
+        env:
+          TEST_JOB_STATUS: ${{ job.status }}
+        run: sh ../../kotlin/scripts/test-summary.sh desktopTest
 
   ui-kotlin-android:
     name: ui-kotlin signed publication and desktop consumer

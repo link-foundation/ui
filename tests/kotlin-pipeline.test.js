@@ -226,3 +226,43 @@ itUnless(sandboxed)(
     );
   }
 );
+
+itUnless(sandboxed, noPosixShell)(
+  'requires an executed suite per Kotlin target after a successful build',
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'ui-kotlin-summary-'));
+    const script = join(process.cwd(), 'kotlin/scripts/test-summary.sh');
+    function report(target, tests, skipped = 0, failures = 0) {
+      const dir = join(cwd, 'build/test-results', target);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, 'TEST-case.xml'),
+        `<testsuite tests="${tests}" skipped="${skipped}" failures="${failures}" errors="0"/>\n`
+      );
+    }
+    function run(status = 'success') {
+      return spawnSync('sh', [script, 'jvmTest', 'jsNodeTest'], {
+        cwd,
+        encoding: 'utf8',
+        env: { ...process.env, TEST_JOB_STATUS: status },
+      });
+    }
+    try {
+      expect(run().status).toBe(1);
+      expect(run('failure').status).toBe(0);
+      report('jvmTest', 1);
+      expect(run().status).toBe(1);
+      expect(run('failure').stdout).toContain('jvmTest: 1 tests');
+      report('jsNodeTest', 0);
+      expect(run().status).toBe(1);
+      report('jsNodeTest', 1, 1);
+      expect(run().status).toBe(1);
+      report('jsNodeTest', 1, 0, 1);
+      expect(run().status).toBe(1);
+      report('jsNodeTest', 2);
+      expect(run().status).toBe(0);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }
+);
