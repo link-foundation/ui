@@ -256,3 +256,12 @@ it('builds the same locked clink in CI and both reproduction guides', () => {
     assert.ok(read(guide).includes(command), guide);
   }
 });
+
+it('runs the pinned Playwright CLI without forcing npm consumers offline', () => {
+  const ui = workflow('ui-tests');
+  assert.match(ui, /run: npm run test:ui\s*$/m);
+  assert.match(ui, /run: npm run test:ui:update\s*$/m);
+  for (const source of [ui, release]) {
+    assert.doesNotMatch(source, /npx --offline playwright test/);
+  }
+});

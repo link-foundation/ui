@@ -91,14 +91,14 @@ jobs:
         run: npm --prefix examples/react-native run build
 
       - name: Test native web keyboard actions and accessibility
-        run: npx --offline playwright test --config examples/react-native/playwright.config.mjs
+        run: npm run test:ui -- --config examples/react-native/playwright.config.mjs
 
       - name: Repeat WebKit overlay theme matrix without retries
         if: env.UPDATE_SNAPSHOTS != 'true'
         env:
           PLAYWRIGHT_HTML_REPORT: playwright-overlay-report
         run: >-
-          npx --offline playwright test packages/ui-components/e2e/overlays.e2e.mjs
+          npm run test:ui -- packages/ui-components/e2e/overlays.e2e.mjs
           --project webkit --grep 'accessible light/dark screenshots|matrix audits settled'
           --repeat-each 3 --workers 1 --retries 0 --output test-results-overlay
 
@@ -116,11 +116,11 @@ jobs:
 
       - name: Run Playwright tests
         if: env.UPDATE_SNAPSHOTS != 'true'
-        run: npx --offline playwright test
+        run: npm run test:ui
 
       - name: Update screenshot baselines
         if: env.UPDATE_SNAPSHOTS == 'true'
-        run: npx --offline playwright test --update-snapshots
+        run: npm run test:ui:update
 
       - name: Retain network performance traces
         if: always()
