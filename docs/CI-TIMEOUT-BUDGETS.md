@@ -130,7 +130,10 @@ neither of which was involved in the original failure.
 Node.js and Bun run two sequential shards on Linux and macOS, with a combined
 budget of 530s plus 100s for installation. Deno uses one 300s budget on Linux and
 two sequential 300s budgets on macOS. This keeps one macOS runner per runtime.
-Windows shards run independently. Each Windows Deno shard runs two formatter checks three times
+Windows shards run independently. Deno sorts discovered paths into consecutive
+groups. On Windows, split each configured root (`tests/` and `packages/`) three
+ways so Git and npm fixtures do not all land on the last runner.
+Each Windows Deno shard runs two formatter checks three times
 and three pipe probes, for 300 + 9 × 30 = 570s. All totals fit within 630s
 of the 15-minute backstop. The budget test counts these repetitions and adds
 Windows-only steps to the matching runtime. It parses every workflow and

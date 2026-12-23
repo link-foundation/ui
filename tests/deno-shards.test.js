@@ -18,6 +18,7 @@ const workflow = readFileSync(
   '.github/workflows/release.yml',
   'utf8'
 ).replaceAll('\r\n', '\n');
+const roots = JSON.parse(readFileSync('deno.json', 'utf8')).test.include;
 const testJob = workflow.split('\n  test:\n')[1].split('\n  docker-build:')[0];
 
 describe('Deno file shards', () => {
@@ -25,10 +26,18 @@ describe('Deno file shards', () => {
     assert.match(testJob, /exclude:[\s\S]*?- os: windows-2025\s+runtime: deno/);
     const shards = [
       ...testJob.matchAll(
-        /- os: windows-2025\s+runtime: deno\s+shard: (\d\/\d)/g
+        /- os: windows-2025\s+runtime: deno\s+shard: (\d\/\d)\s+root: (\w+\/)/g
       ),
-    ].map((match) => match[1]);
-    assert.deepEqual(shards, ['1/5', '2/5', '3/5', '4/5', '5/5']);
+    ].map(([, shard, root]) => [root, shard]);
+    assert.deepEqual(
+      shards,
+      roots.flatMap((root) =>
+        ['1/3', '2/3', '3/3'].map((shard) => [root, shard])
+      )
+    );
+    assert.ok(testJob.includes('DENO_ROOT: ${{ matrix.root }}'));
+    assert.ok(testJob.includes('"$DENO_SHARD" ${DENO_ROOT:+"$DENO_ROOT"}'));
+    assert.match(testJob, /group: .*matrix\.root/);
     assert.ok(
       testJob.includes(
         "DENO_SHARD: ${{ matrix.shard || (runner.os == 'macOS' && '1/2') || '1/1' }}"
@@ -79,6 +88,7 @@ describe('Deno file shards', () => {
       const files = [
         'tests/first.test.js',
         'tests/second.test.js',
+        'tests/nested/third.test.js',
         'packages/one/tests/first.test.js',
         'packages/one/tests/nested/second.test.js',
         'packages/two/tests/third.test.js',
@@ -87,11 +97,22 @@ describe('Deno file shards', () => {
         mkdirSync(dirname(join(cwd, file)), { recursive: true });
         writeFileSync(join(cwd, file), text);
       };
-      const run = (shard) =>
-        runBounded('deno', ['test', '-A', '--parallel', '--shard', shard], {
-          cwd,
-          timeout: HANG_GUARD_MS,
-        });
+      const run = (shard, root) =>
+        runBounded(
+          'deno',
+          [
+            'test',
+            '-A',
+            '--parallel',
+            '--shard',
+            shard,
+            ...(root ? [root] : []),
+          ],
+          {
+            cwd,
+            timeout: HANG_GUARD_MS,
+          }
+        );
       try {
         copyFileSync('deno.json', join(cwd, 'deno.json'));
         for (const file of files) {
@@ -108,21 +129,27 @@ describe('Deno file shards', () => {
           write(file, "throw new Error('EXCLUDED_FILE_RAN');\n");
         }
         let failingShard;
-        for (const total of [2, 5]) {
+        for (const [total, paths] of [
+          [2, [undefined]],
+          [3, roots],
+        ]) {
           const seen = [];
-          for (let i = 1; i <= total; i++) {
-            const shard = `${i}/${total}`;
-            const result = await run(shard);
-            assert.doesNotMatch(
-              result.stdout + result.stderr,
-              /EXCLUDED_FILE_RAN/
-            );
-            const owned = [...result.stdout.matchAll(/OWNED:([^\r\n]+)/g)].map(
-              (match) => match[1]
-            );
-            seen.push(...owned);
-            if (owned.includes(files[0])) {
-              failingShard = shard;
+          for (const root of paths) {
+            for (let i = 1; i <= total; i++) {
+              const shard = `${i}/${total}`;
+              const result = await run(shard, root);
+              assert.doesNotMatch(
+                result.stdout + result.stderr,
+                /EXCLUDED_FILE_RAN/
+              );
+              const owned = [
+                ...result.stdout.matchAll(/OWNED:([^\r\n]+)/g),
+              ].map((match) => match[1]);
+              assert.ok(owned.length > 0, `Empty shard ${shard} in ${root}`);
+              seen.push(...owned);
+              if (owned.includes(files[0])) {
+                failingShard = [shard, root];
+              }
             }
           }
           assert.deepEqual(seen.sort(), [...files].sort());
@@ -131,7 +158,7 @@ describe('Deno file shards', () => {
           files[0],
           "Deno.test('failure sentinel', () => { throw new Error('EXPECTED_FAILURE'); });\n"
         );
-        await assert.rejects(run(failingShard), (error) => {
+        await assert.rejects(run(...failingShard), (error) => {
           assert.equal(error.code, 1);
           assert.match(error.stdout + error.stderr, /EXPECTED_FAILURE/);
           return true;

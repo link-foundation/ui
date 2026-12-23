@@ -91,9 +91,9 @@ it('sets up supported Node before either browser container installs dependencies
 it('partitions long runtime suites without gaps or duplicate unsharded runs', () => {
   const matrix = release.split('  test:\n')[1].split('    steps:')[0];
   const [exclude, include] = matrix.split('exclude:')[1].split('include:');
-  for (const [os, runtime, count] of [
+  for (const [os, runtime, count, groups = 1] of [
     ['windows-2025', 'node', 2],
-    ['windows-2025', 'deno', 5],
+    ['windows-2025', 'deno', 3, 2],
     ['windows-2025', 'bun', 3],
   ]) {
     const pair = `- os: ${os}\n            runtime: ${runtime}`;
@@ -103,7 +103,10 @@ it('partitions long runtime suites without gaps or duplicate unsharded runs', ()
         .split(pair)
         .slice(1)
         .map((block) => block.trim().split('\n')[0]),
-      Array.from({ length: count }, (_, i) => `shard: ${i + 1}/${count}`)
+      Array.from(
+        { length: count * groups },
+        (_, i) => `shard: ${(i % count) + 1}/${count}`
+      )
     );
   }
   assert.ok(!exclude.includes('macos-26'));
