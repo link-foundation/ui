@@ -13,6 +13,13 @@ import zipfile
 base = '2f56a835163713dbc7390a1c7d0d94d1cc7d9a15'
 source = Path(sys.argv[1])
 output = Path('dev/log/issues/353/pulls/354')
+if len(sys.argv) > 2:
+    revision = sys.argv[2]
+    if not re.fullmatch('[a-f0-9]{8,40}', revision):
+        raise ValueError('Expected Git revision')
+    output /= revision
+    output.mkdir(exist_ok=True)
+
 # Keep line numbers stable. Omit signed download parameters, credentials,
 # address literals and the duplicate per-step copies of job output.
 private = re.compile(
@@ -39,6 +46,9 @@ with zipfile.ZipFile(output / 'runs.zip', 'w', zipfile.ZIP_DEFLATED) as dest:
         index.append('\t'.join(map(str, (path.stem, info['workflowName'], info['createdAt'],
                     info['updatedAt'], info['conclusion'], len(info['jobs']), count, lines))))
     (output / 'runs.tsv').write_text('\n'.join(index) + '\n')
+
+if len(sys.argv) > 2:
+    sys.exit(0)
 
 def git(*args):
     return subprocess.check_output(['git', *args])

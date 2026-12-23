@@ -1,0 +1,9 @@
+Registry check for examples/deepcase/package-lock.json: 303 locked versions, 0 deprecated, 0 lookup errors.
+Registry check for examples/react-native/package-lock.json: 475 locked versions, 0 deprecated, 0 lookup errors.
+Registry check for examples/react/package-lock.json: 117 locked versions, 0 deprecated, 0 lookup errors.
+Registry check for examples/universal-app/package-lock.json: 406 locked versions, 0 deprecated, 0 lookup errors.
+Registry check for examples/vue/package-lock.json: 87 locked versions, 0 deprecated, 0 lookup errors.
+Registry check for kotlin/kotlin-js-store/package-lock.json: 62 locked versions, 0 deprecated, 0 lookup errors.
+Registry check for kotlin/kotlin-js-store/wasm/package-lock.json: 0 locked versions, 0 deprecated, 0 lookup errors.
+Registry check for package-lock.json: 598 locked versions, 0 deprecated, 0 lookup errors.
+Registry check for .github/actions/artifact-transport/package-lock.json: 219 locked versions, 0 deprecated, 0 lookup errors.
