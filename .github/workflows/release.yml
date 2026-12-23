@@ -313,8 +313,8 @@ jobs:
   test:
     name: Test runtimes
     runs-on: ${{ matrix.os }}
-    # Node and Bun share one runner between two sequential shards on macOS
-    # and Linux. Each shard and each Windows probe owns an explicit
+    # Each runtime uses one runner for two sequential shards on macOS,
+    # as do Node and Bun on Linux. Each shard and each Windows probe owns an explicit
     # budget below (see scripts/run-with-budget-warning.sh); this cap is
     # only the backstop behind those budgets, sized so the budgets always
     # expire first. A job killed by timeout-minutes reports *cancelled*,
@@ -476,7 +476,7 @@ jobs:
         if: matrix.runtime == 'deno'
         shell: bash
         env:
-          DENO_SHARD: ${{ matrix.shard || '1/1' }}
+          DENO_SHARD: ${{ matrix.shard || (runner.os == 'macOS' && '1/2') || '1/1' }}
           SITE_BUILD_TRACE: '1'
           PREFLIGHT_FIXTURE_TRACE: ${{ runner.os == 'Windows' && '1' || '' }}
           REPOSITORY_GIT_TRACE: ${{ runner.os == 'Windows' && '1' || '' }}
@@ -491,6 +491,13 @@ jobs:
             export DENO_JOBS=2
           fi
           bash scripts/run-with-budget-warning.sh 300 "Deno test suite" deno test -A --parallel --shard "$DENO_SHARD"
+
+      - name: Complete macOS Deno tests
+        if: ${{ !cancelled() && matrix.runtime == 'deno' && runner.os == 'macOS' }}
+        shell: bash
+        env:
+          SITE_BUILD_TRACE: '1'
+        run: bash scripts/run-with-budget-warning.sh 300 "Deno test suite" deno test -A --parallel --shard 2/2
 
       - name: Repeat Windows Deno release formatter fixture
         if: ${{ !cancelled() && matrix.runtime == 'deno' && runner.os == 'Windows' }}

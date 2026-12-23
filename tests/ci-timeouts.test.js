@@ -285,9 +285,15 @@ describe('step budget grouping', () => {
         )
       );
       expect(getConcurrentBudgetSeconds(leg)).toBe(
-        runtime === 'deno' ? 570 : 630
+        runtime === 'deno' ? 600 : 630
       );
     }
+    const windows = budgets.filter(
+      ({ conditions }) =>
+        !conditions.some((guard) => guard.includes("runner.os == 'macOS'")) &&
+        conditions.some((guard) => guard.includes("matrix.runtime == 'deno'"))
+    );
+    expect(getConcurrentBudgetSeconds(windows)).toBe(570);
     expect(getConcurrentBudgetSeconds(budgets)).toBe(630);
   });
 

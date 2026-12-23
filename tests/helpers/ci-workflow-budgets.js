@@ -170,23 +170,54 @@ export function collectStepBudgets(steps, context) {
   return budgets;
 }
 
+// Distinct values of one axis are mutually exclusive. Unknown expressions
+// may run together, so conservatively include their full budgets.
+function equalityFor(conditions, axis) {
+  return conditions
+    .flatMap((guard) =>
+      String(guard).includes('||') ? [] : String(guard).split('&&')
+    )
+    .map((guard) =>
+      guard
+        .replaceAll(/\$\{\{|\}\}/g, '')
+        .trim()
+        .match(axis)
+    )
+    .find(Boolean);
+}
+
 export function getConcurrentBudgetSeconds(budgets) {
-  // Distinct equality values on the same matrix axis are mutually exclusive.
-  // Count other expressions as potentially simultaneous, even if they differ.
+  const common = [];
+  const byOS = new Map();
+  for (const budget of budgets) {
+    const os = equalityFor(
+      budget.conditions,
+      /^runner\.os\s*==\s*'([^']+)'$/
+    )?.[1];
+    if (!os) {
+      common.push(budget);
+      continue;
+    }
+    const key = os.toLowerCase();
+    if (!byOS.has(key)) {
+      byOS.set(key, []);
+    }
+    byOS.get(key).push(budget);
+  }
+  return Math.max(
+    matrixBudget(common),
+    ...[...byOS.values()].map((steps) => matrixBudget([...common, ...steps]))
+  );
+}
+
+function matrixBudget(budgets) {
   const axes = new Map();
   let total = 0;
   for (const { conditions, seconds } of budgets) {
-    const equality = conditions
-      .flatMap((guard) =>
-        String(guard).includes('||') ? [] : String(guard).split('&&')
-      )
-      .map((guard) =>
-        String(guard)
-          .replaceAll(/\$\{\{|\}\}/g, '')
-          .trim()
-      )
-      .map((guard) => guard.match(/^(matrix\.[\w-]+)\s*==\s*'([^']+)'$/))
-      .find(Boolean);
+    const equality = equalityFor(
+      conditions,
+      /^(matrix\.[\w-]+)\s*==\s*'([^']+)'$/
+    );
     if (!equality) {
       total += seconds;
       continue;

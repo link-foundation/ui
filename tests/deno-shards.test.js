@@ -20,8 +20,8 @@ const workflow = readFileSync(
 ).replaceAll('\r\n', '\n');
 const testJob = workflow.split('\n  test:\n')[1].split('\n  docker-build:')[0];
 
-describe('Windows Deno file shards', () => {
-  it('partitions only Windows Deno and preserves suite and job budgets', () => {
+describe('Deno file shards', () => {
+  it('partitions Windows and macOS Deno and preserves suite and job budgets', () => {
     assert.match(testJob, /exclude:[\s\S]*?- os: windows-2025\s+runtime: deno/);
     const shards = [
       ...testJob.matchAll(
@@ -29,7 +29,24 @@ describe('Windows Deno file shards', () => {
       ),
     ].map((match) => match[1]);
     assert.deepEqual(shards, ['1/5', '2/5', '3/5', '4/5', '5/5']);
-    assert.match(testJob, /DENO_SHARD: \$\{\{ matrix\.shard \|\| '1\/1' \}\}/);
+    assert.ok(
+      testJob.includes(
+        "DENO_SHARD: ${{ matrix.shard || (runner.os == 'macOS' && '1/2') || '1/1' }}"
+      )
+    );
+    const second = testJob
+      .split('- name: Complete macOS Deno tests')[1]
+      .split('- name:')[0];
+    assert.ok(
+      second.includes(
+        "!cancelled() && matrix.runtime == 'deno' && runner.os == 'macOS'"
+      )
+    );
+    assert.ok(
+      second.includes(
+        '300 "Deno test suite" deno test -A --parallel --shard 2/2'
+      )
+    );
     assert.match(
       testJob,
       /run-with-budget-warning\.sh 300 "Deno test suite" deno test -A --parallel --shard "\$DENO_SHARD"/
@@ -90,23 +107,26 @@ describe('Windows Deno file shards', () => {
         ]) {
           write(file, "throw new Error('EXCLUDED_FILE_RAN');\n");
         }
-        const seen = [];
         let failingShard;
-        for (const shard of ['1/5', '2/5', '3/5', '4/5', '5/5']) {
-          const result = await run(shard);
-          assert.doesNotMatch(
-            result.stdout + result.stderr,
-            /EXCLUDED_FILE_RAN/
-          );
-          const owned = [...result.stdout.matchAll(/OWNED:([^\r\n]+)/g)].map(
-            (match) => match[1]
-          );
-          seen.push(...owned);
-          if (owned.includes(files[0])) {
-            failingShard = shard;
+        for (const total of [2, 5]) {
+          const seen = [];
+          for (let i = 1; i <= total; i++) {
+            const shard = `${i}/${total}`;
+            const result = await run(shard);
+            assert.doesNotMatch(
+              result.stdout + result.stderr,
+              /EXCLUDED_FILE_RAN/
+            );
+            const owned = [...result.stdout.matchAll(/OWNED:([^\r\n]+)/g)].map(
+              (match) => match[1]
+            );
+            seen.push(...owned);
+            if (owned.includes(files[0])) {
+              failingShard = shard;
+            }
           }
+          assert.deepEqual(seen.sort(), [...files].sort());
         }
-        assert.deepEqual(seen.sort(), [...files].sort());
         write(
           files[0],
           "Deno.test('failure sentinel', () => { throw new Error('EXPECTED_FAILURE'); });\n"
