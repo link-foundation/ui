@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'test-anywhere';
@@ -16,7 +22,7 @@ const report = (results = []) => ({
     },
   ],
 });
-function check(reports) {
+function check(reports, log = 'INFO: interpreted') {
   const root = mkdtempSync(join(tmpdir(), 'sarif-gate-'));
   try {
     for (const [index, data] of reports.entries()) {
@@ -24,6 +30,10 @@ function check(reports) {
         join(root, `${index}.sarif`),
         typeof data === 'string' ? data : JSON.stringify(data)
       );
+    }
+    mkdirSync(join(root, 'interpreter'));
+    if (log !== null) {
+      writeFileSync(join(root, 'interpreter', 'interpret.log'), log);
     }
     return spawnSync(
       'node',
@@ -98,3 +108,133 @@ describe('CodeQL local result gate', () => {
     assert.match(workflow, /path: codeql-results/);
   });
 });
+
+describe('CodeQL extraction diagnostics', () => {
+  for (const key of [
+    'toolExecutionNotifications',
+    'toolConfigurationNotifications',
+  ]) {
+    for (const level of ['error', 'warning', undefined, 'note', 'none']) {
+      itUnless(sandboxed)(
+        `${key} enforces ${level ?? 'default warning'} even without findings`,
+        () => {
+          const data = report();
+          data.runs[0].invocations[0][key] = [
+            {
+              level,
+              descriptor: { id: 'extractor/failure' },
+              message: { text: 'Extraction diagnostic' },
+              locations: [
+                {
+                  physicalLocation: {
+                    artifactLocation: { uri: 'src/example.js' },
+                    region: { startLine: 42 },
+                  },
+                },
+              ],
+            },
+          ];
+          const result = check([data]);
+          assert.equal(
+            result.status,
+            ['note', 'none'].includes(level) ? 0 : 1,
+            result.stderr
+          );
+          if (result.status) {
+            for (const text of [
+              'extractor/failure',
+              'src/example.js:42',
+              'Extraction diagnostic',
+            ]) {
+              assert.ok(result.stderr.includes(text), result.stderr);
+            }
+          }
+        }
+      );
+    }
+    itUnless(sandboxed)(
+      `${key} accepts CodeQL's empty success diagnostic`,
+      () => {
+        const data = report();
+        data.runs[0].invocations[0][key] = [
+          {
+            level: 'none',
+            descriptor: { id: 'js/diagnostics/successfully-extracted-files' },
+            message: { text: '' },
+            locations: [
+              {
+                physicalLocation: { artifactLocation: { uri: 'src/index.js' } },
+              },
+            ],
+          },
+        ];
+        const result = check([data]);
+        assert.equal(result.status, 0, result.stderr);
+      }
+    );
+    for (const value of [
+      null,
+      {},
+      'broken',
+      [null],
+      [{}],
+      [{ level: 'invalid', message: { text: 'bad' } }],
+      [{ level: 'none' }],
+    ]) {
+      itUnless(sandboxed)(
+        `${key} rejects malformed evidence ${JSON.stringify(value)}`,
+        () => {
+          const data = report();
+          data.runs[0].invocations[0][key] = value;
+          assert.notEqual(check([data]).status, 0);
+        }
+      );
+    }
+  }
+});
+
+for (const field of ['message', 'ruleId', 'level', 'diagnostic']) {
+  itUnless(sandboxed)(`quotes workflow commands from SARIF ${field}`, () => {
+    const injected =
+      'x\n::error title=spoof::forged\r::add-mask::secret\n::stop-commands::token ##[error]legacy';
+    const data = report([
+      {
+        ruleId: field === 'ruleId' ? injected : 'rule',
+        level: field === 'level' ? injected : 'error',
+        message: { text: field === 'message' ? injected : 'finding' },
+      },
+    ]);
+    if (field === 'diagnostic') {
+      data.runs[0].invocations[0].toolExecutionNotifications = [
+        {
+          level: 'warning',
+          descriptor: { id: injected },
+          message: { text: injected },
+          locations: [
+            { physicalLocation: { artifactLocation: { uri: injected } } },
+          ],
+        },
+      ];
+    }
+    const result = check([data]);
+    assert.equal(result.status, 1);
+    assert.doesNotMatch(
+      result.stderr,
+      /::(?:error|add-mask|stop-commands)|##\[error\]/
+    );
+    assert.match(result.stderr, /spoof/);
+  });
+}
+
+itUnless(sandboxed)(
+  'requires clean interpreter evidence alongside successful SARIF',
+  () => {
+    for (const log of [
+      null,
+      '',
+      'ERROR: While processing path-problem rule actions/cache-poisoning/poisonable-step, got end node that does not appear in graph: Run Step.',
+    ]) {
+      assert.equal(check([report()], log).status, 1);
+    }
+  }
+);

@@ -3,6 +3,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// Quote newlines and escape modern and legacy workflow command delimiters.
+const quote = (value) =>
+  JSON.stringify(String(value))
+    .replaceAll('::', '\\u003a\\u003a')
+    .replaceAll('##[', '##\\u005b');
+
 function reportsIn(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const file = join(directory, entry.name);
@@ -12,6 +18,62 @@ function reportsIn(directory) {
         ? [file]
         : [];
   });
+}
+
+function describeNotification(notification) {
+  const descriptor =
+    notification?.descriptor?.id ??
+    notification?.associatedRule?.id ??
+    'unknown diagnostic';
+  const locations = Array.isArray(notification?.locations)
+    ? notification.locations
+        .map((location) => {
+          const physical = location?.physicalLocation;
+          return `${physical?.artifactLocation?.uri ?? 'unknown location'}:${physical?.region?.startLine ?? '?'}`;
+        })
+        .join(', ')
+    : '';
+  return `${descriptor} ${locations}`;
+}
+
+function validNotification(notification, message, level) {
+  return (
+    notification &&
+    !Array.isArray(notification) &&
+    typeof notification === 'object' &&
+    typeof message === 'string' &&
+    ['error', 'warning', 'note', 'none'].includes(level)
+  );
+}
+
+function invocationDiagnostics(invocation, file, runIndex) {
+  const failures = [];
+  for (const key of [
+    'toolExecutionNotifications',
+    'toolConfigurationNotifications',
+  ]) {
+    const notifications = invocation[key];
+    if (notifications === undefined) {
+      continue;
+    }
+    if (!Array.isArray(notifications)) {
+      failures.push(`${file} run ${runIndex}: malformed ${key}`);
+      continue;
+    }
+    for (const notification of notifications) {
+      const level = notification?.level ?? 'warning';
+      const message =
+        notification?.message?.text ?? notification?.message?.markdown;
+      if (!validNotification(notification, message, level)) {
+        failures.push(`${file} run ${runIndex}: malformed ${key} notification`);
+      } else if (level === 'error' || level === 'warning') {
+        failures.push(
+          `${file} run ${runIndex}: ${key} ${describeNotification(notification)} [${level}] ${message}`
+        );
+      }
+    }
+  }
+  return failures;
 }
 
 function checkRun(run, index, file) {
@@ -29,10 +91,15 @@ function checkRun(run, index, file) {
       `Invalid results/tool or unsuccessful invocation in run ${index}`
     );
   }
-  return run.results.map(
-    (finding) =>
-      `${file} run ${index}: ${finding?.ruleId ?? 'unknown rule'} [${finding?.level ?? 'unspecified severity'}] ${finding?.message?.text ?? 'CodeQL finding'}`
-  );
+  return [
+    ...(run.invocations ?? []).flatMap((invocation) =>
+      invocationDiagnostics(invocation, file, index)
+    ),
+    ...run.results.map(
+      (finding) =>
+        `${file} run ${index}: ${finding?.ruleId ?? 'unknown rule'} [${finding?.level ?? 'unspecified severity'}] ${finding?.message?.text ?? 'CodeQL finding'}`
+    ),
+  ];
 }
 
 function checkReport(file) {
@@ -53,12 +120,33 @@ function checkReport(file) {
   });
 }
 
+function checkInterpreter(directory, failures) {
+  const logs = join(directory, 'interpreter');
+  try {
+    const evidenceFiles = readdirSync(logs).filter((name) =>
+      name.endsWith('.log')
+    );
+    if (!evidenceFiles.length) {
+      failures.push('Missing CodeQL interpreter logs');
+    }
+    for (const name of evidenceFiles) {
+      const content = readFileSync(join(logs, name), 'utf8');
+      if (!content.trim() || /\b(?:ERROR|FATAL)\b/.test(content)) {
+        failures.push(`Empty or failed CodeQL interpreter log: ${name}`);
+      }
+    }
+  } catch (error) {
+    failures.push(error.message);
+  }
+}
+
 export function checkCodeqlResults(directory, log = console.error) {
   const files = reportsIn(directory);
   if (!files.length) {
     throw new Error(`Missing CodeQL SARIF reports: ${directory}`);
   }
   const failures = [];
+  checkInterpreter(directory, failures);
   for (const file of files) {
     try {
       failures.push(...checkReport(file));
@@ -67,7 +155,7 @@ export function checkCodeqlResults(directory, log = console.error) {
     }
   }
   for (const failure of failures) {
-    log(failure);
+    log(quote(failure));
   }
   if (failures.length) {
     throw new Error(
