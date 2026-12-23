@@ -130,14 +130,17 @@ describe('icon adapters', () => {
         canonical.set(alias[1], file);
       }
     }
-    const derived = new Set(listed.map((name) => canonical.get(pascal(name))));
+    const derived = new Set(
+      listed.map((name) => canonical.get(pascal(name))).filter(Boolean)
+    );
     for (const name of Object.values(LUCIDE.names)) {
+      const file = canonical.get(pascal(name)) ?? name;
       expect([name, FEATHER_DERIVED.has(name)]).toEqual([
         name,
-        derived.has(name),
+        derived.has(file),
       ]);
       expect(lucideRecord(name).license).toBe(
-        derived.has(name) ? 'ISC AND MIT' : 'ISC'
+        derived.has(file) ? 'ISC AND MIT' : 'ISC'
       );
     }
   });
