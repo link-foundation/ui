@@ -295,8 +295,9 @@ jobs:
 
       - name: Build the desktop example against the staged artifacts
         working-directory: packages/ui-kotlin
+        # Serialize access to shared Kotlin task properties (gradle/gradle#29004).
         run: |
-          bash ../../kotlin/scripts/gradle-check.sh -p ../../examples/kotlin \
+          bash ../../kotlin/scripts/gradle-check.sh --max-workers=1 -p ../../examples/kotlin \
             -PuiKotlinStagingRepository="$GITHUB_WORKSPACE/packages/ui-kotlin/build/staging-repository" build
 
   # Terminal status gate: runs even when the jobs above fail or are

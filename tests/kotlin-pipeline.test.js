@@ -144,12 +144,12 @@ itUnless(sandboxed, noPosixShell)(
       writeFileSync(
         join(cwd, 'gradlew'),
         `#!/bin/sh
-flags="--no-daemon --console=plain --warning-mode all"
+flags="--no-daemon --console=plain --warning-mode all --init-script $(dirname "$script")/kotlin-plugins.init.gradle.kts"
 if [ "$(cat attempts)" = x ]; then
   flags="$flags --init-script $(dirname "$script")/alternate-central.init.gradle.kts"
 fi
 if [ "$GRADLE_DEPRECATION_TRACE" = 1 ]; then flags="$flags -Dorg.gradle.deprecation.trace=true"; fi
-if [ "$GRADLE_RESOLUTION_VERBOSE" = 1 ]; then flags="$flags --info"; fi
+if [ "$GRADLE_RESOLUTION_VERBOSE" = 1 ]; then flags="$flags --info --stacktrace"; fi
 [ "$*" = "$flags :parser-tests:testAndroidHostTest" ] || exit 2
 printf x >> attempts
 [ "$(cat attempts)" = "$succeedOn" ] && exit 0
@@ -182,7 +182,7 @@ itUnless(sandboxed)(
       );
       expect(file).not.toContain('gradlew --no-daemon');
       if (name === 'kotlin-quality') {
-        expect(file).toContain('-p ../../examples/kotlin');
+        expect(file).toContain('--max-workers=1 -p ../../examples/kotlin');
       }
     }
   }

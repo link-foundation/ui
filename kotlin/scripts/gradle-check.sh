@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Show individual warnings in CI. Enable repository details and stack traces only on demand.
 if [[ "${GRADLE_RESOLUTION_VERBOSE:-0}" == 1 ]]; then
-  set -- --info "$@"
+  set -- --info --stacktrace "$@"
 fi
 if [[ "${GRADLE_DEPRECATION_TRACE:-0}" == 1 ]]; then
   set -- -Dorg.gradle.deprecation.trace=true "$@"
@@ -14,7 +14,7 @@ trap 'rm -f "$log"' EXIT
 for attempt in 1 2 3; do
   # A failed repository can stop Gradle before it tries the next one.
   # Keep the primary endpoint for the first and final attempts.
-  flags=(--no-daemon --console=plain --warning-mode all)
+  flags=(--no-daemon --console=plain --warning-mode all --init-script "$(dirname "$0")/kotlin-plugins.init.gradle.kts")
   if (( attempt == 2 )); then
     flags+=(--init-script "$(dirname "$0")/alternate-central.init.gradle.kts")
   fi

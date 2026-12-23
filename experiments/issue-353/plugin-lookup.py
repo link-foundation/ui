@@ -1,4 +1,4 @@
-"""Simulate Google Maven failure and, with --central, Central failure too."""
+"""Simulate Google Maven failure, a Central outage or a missing marker POM."""
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -31,6 +31,14 @@ with HTTPServer(('127.0.0.1', 0), Repository) as server, TemporaryDirectory() as
         # With --central, the default Central endpoint also returns 503.
         # Apply the fault after init scripts so the alternate stays reachable.
         central = '--central' in sys.argv
+        if '--marker' in sys.argv:
+            settings += """
+gradle.settingsEvaluated {
+    pluginManagement.repositories.withType<MavenArtifactRepository>().all {
+        content { excludeGroup("org.jetbrains.kotlin.multiplatform") }
+    }
+}
+"""
         if central:
             settings += """
 gradle.settingsEvaluated {
@@ -48,7 +56,7 @@ gradle.settingsEvaluated {
         Path(work, 'gradlew').symlink_to(Path('kotlin/gradlew').resolve())
         subprocess.run([
             'bash', str(Path('kotlin/scripts/gradle-check.sh').resolve()), '--max-workers=1',
-            '-Dorg.gradle.jvmargs=-Xmx320m -XX:MaxMetaspaceSize=256m',
+            '-Dorg.gradle.jvmargs=-Xmx288m -XX:MaxMetaspaceSize=224m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC',
             '--info', 'help',
         ], cwd=work, check=True)
         if bool(server.failures) != central:
