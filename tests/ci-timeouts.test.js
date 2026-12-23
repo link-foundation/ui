@@ -224,7 +224,20 @@ function getStepBudgetSeconds(workflow, jobName) {
         }
       }
 
-      budgets.push({ label: match[2], seconds, condition, source });
+      // A wrapper inside a loop consumes its budget once per iteration.
+      const attempts = stepBlock.match(/for attempt in ([0-9 ]+); do/);
+      const shards = stepBlock.match(/read -r -a shards <<< "\$(\w+_SHARD)"/);
+      const repeats = shards
+        ? (stepEnv[shards[1]]?.match(/\d+\/\d+/g)?.length ?? NaN)
+        : attempts
+          ? attempts[1].trim().split(/\s+/).length
+          : 1;
+      budgets.push({
+        label: match[2],
+        seconds: seconds * repeats,
+        condition,
+        source,
+      });
     }
 
     const stepTimeout = stepBlock.match(/^ {8}timeout-minutes:\s*(\d+)\s*$/m);
@@ -241,31 +254,35 @@ function getStepBudgetSeconds(workflow, jobName) {
   return budgets;
 }
 
-// The largest a job can spend is every unconditional budget plus the largest
-// single conditional group. Grouping by the condition text is deliberately
-// conservative: steps guarded by literally the same expression are summed,
-// and steps guarded by distinct expressions are treated as alternatives even
-// when the expressions could both be true -- deciding that would need
-// expression evaluation, and the per-budget check below still bounds each
-// step individually.
+// Adapt the JS template's per-axis grouping. Distinct equality values on
+// one axis are mutually exclusive. A narrower Windows guard can run on
+// the same clock as its runtime, even when the conditions differ.
 function getConcurrentBudgetSeconds(budgets) {
-  const groups = new Map();
-
-  for (const budget of budgets) {
-    groups.set(
-      budget.condition,
-      (groups.get(budget.condition) ?? 0) + budget.seconds
-    );
+  const axes = new Map();
+  let total = 0;
+  for (const { condition, seconds } of budgets) {
+    const guard = condition.replaceAll(/\$\{\{|\}\}/g, '');
+    const equality =
+      !guard.includes('||') &&
+      guard
+        .split('&&')
+        .map((part) => part.trim().match(/^(matrix\.[\w-]+)\s*==\s*'([^']+)'$/))
+        .find(Boolean);
+    if (!equality) {
+      total += seconds;
+      continue;
+    }
+    const [, axis, value] = equality;
+    if (!axes.has(axis)) {
+      axes.set(axis, new Map());
+    }
+    const values = axes.get(axis);
+    values.set(value, (values.get(value) ?? 0) + seconds);
   }
-
-  const unconditional = groups.get('') ?? 0;
-  const conditional = Array.from(groups.entries())
-    .filter(([condition]) => condition !== '')
-    .map(([, seconds]) => seconds);
-
-  return (
-    unconditional + (conditional.length > 0 ? Math.max(...conditional) : 0)
-  );
+  for (const values of axes.values()) {
+    total += Math.max(...values.values());
+  }
+  return total;
 }
 
 describe('CI timeout policy', () => {
@@ -483,6 +500,19 @@ describe('step budget grouping', () => {
       100, 200, 331,
     ]);
     expect(getConcurrentBudgetSeconds(budgets)).toBe(331);
+  });
+
+  it('counts sequential shards and every Windows probe with its Deno suite', () => {
+    const budgets = getStepBudgetSeconds(releaseWorkflow, 'test');
+    for (const runtime of ['node', 'bun', 'deno']) {
+      const leg = budgets.filter(({ condition }) =>
+        condition.includes(`matrix.runtime == '${runtime}'`)
+      );
+      expect(getConcurrentBudgetSeconds(leg)).toBe(
+        runtime === 'deno' ? 570 : 600
+      );
+    }
+    expect(getConcurrentBudgetSeconds(budgets)).toBe(600);
   });
 
   it('still fails when a single leg exceeds the allowance', () => {

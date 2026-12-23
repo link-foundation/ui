@@ -32,7 +32,10 @@ describe('Windows Bun file shards', () => {
     ].map((m) => m[1]);
     assert.deepEqual(shards, ['1/3', '2/3', '3/3']);
     assert.match(testJob, /group: .*matrix\.shard/);
-    assert.match(testJob, /BUN_SHARD: \$\{\{ matrix\.shard \|\| '1\/1' \}\}/);
+    assert.match(
+      testJob,
+      /BUN_SHARD: \$\{\{ matrix\.shard \|\| '1\/2 2\/2' \}\}/
+    );
     assert.match(
       testJob,
       /run-with-budget-warning\.sh 300 "Bun test suite" bun test --timeout 30000 --isolate --shard "\$BUN_SHARD"/

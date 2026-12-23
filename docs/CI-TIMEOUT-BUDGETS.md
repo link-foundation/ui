@@ -118,12 +118,19 @@ neither of which was involved in the original failure.
 
 | Job                     | Backstop | Step budgets                                     |
 | ----------------------- | -------- | ------------------------------------------------ |
-| `test`                  | 15 min   | Node.js 300s, Bun 200s, Deno 300s                |
+| `test`                  | 15 min   | 300s per shard, 30s per Windows Deno probe       |
 | `docker-build`          | 30 min   | image build 20 min                               |
 | `docker-publish-config` | 45 min   | npm availability wait 1800s                      |
 | `docker-publish-build`  | 30 min   | image build and push 20 min                      |
 | `release`               | 65 min   | install 240s, npm publish 1800s, smoke test 600s |
 | `instant-release`       | 65 min   | npm publish 1800s, smoke test 600s               |
+
+Node.js and Bun run two sequential shards on Linux and macOS, with a combined
+budget of 600s. This keeps one macOS runner per runtime. Windows shards run
+independently. Each Windows Deno shard runs two formatter checks three times
+and three pipe probes, for 300 + 9 × 30 = 570s. Both totals fit within 630s
+of the 15-minute backstop. The budget test counts these repetitions and adds
+Windows-only steps to the matching runtime.
 
 ## Reference
 

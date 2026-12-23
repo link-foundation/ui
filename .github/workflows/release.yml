@@ -313,8 +313,8 @@ jobs:
   test:
     name: Test runtimes
     runs-on: ${{ matrix.os }}
-    # Typical run: <1min per runtime/OS on warm runners, with Windows
-    # sometimes slower on cold starts. Each test step owns an explicit
+    # Node and Bun share one runner between two sequential shards on macOS
+    # and Linux. Each shard and each Windows probe owns an explicit
     # budget below (see scripts/run-with-budget-warning.sh); this cap is
     # only the backstop behind those budgets, sized so the budgets always
     # expire first. A job killed by timeout-minutes reports *cancelled*,
@@ -361,10 +361,6 @@ jobs:
             runtime: deno
           - os: windows-2025
             runtime: node
-          - os: macos-26
-            runtime: bun
-          - os: macos-26
-            runtime: node
         include:
           - os: windows-2025
             runtime: bun
@@ -396,18 +392,6 @@ jobs:
           - os: windows-2025
             runtime: node
             shard: 2/2
-          - os: macos-26
-            runtime: bun
-            shard: 1/2
-          - os: macos-26
-            runtime: bun
-            shard: 2/2
-          - os: macos-26
-            runtime: node
-            shard: 1/2
-          - os: macos-26
-            runtime: node
-            shard: 2/2
     steps:
       - uses: actions/checkout@v7
         with:
@@ -437,8 +421,15 @@ jobs:
         if: matrix.runtime == 'node'
         shell: bash
         env:
-          NODE_SHARD: ${{ matrix.shard || '1/1' }}
-        run: bash scripts/run-with-budget-warning.sh 300 "Node.js test suite" node --test --test-shard="$NODE_SHARD" --test-timeout=30000 tests/*.test.js packages/*/tests/*.test.js packages/*/tests/*/*.test.js
+          NODE_SHARD: ${{ matrix.shard || '1/2 2/2' }}
+        run: |
+          read -r -a shards <<< "$NODE_SHARD"
+          status=0
+          for NODE_SHARD in "${shards[@]}"; do
+            echo "Testing shard $NODE_SHARD"
+            bash scripts/run-with-budget-warning.sh 300 "Node.js test suite" node --test --test-shard="$NODE_SHARD" --test-timeout=30000 tests/*.test.js packages/*/tests/*.test.js packages/*/tests/*/*.test.js || status=$?
+          done
+          exit "$status"
 
       - name: Setup Bun
         if: matrix.runtime == 'bun'
@@ -455,7 +446,7 @@ jobs:
         if: matrix.runtime == 'bun'
         shell: bash
         env:
-          BUN_SHARD: ${{ matrix.shard || '1/1' }}
+          BUN_SHARD: ${{ matrix.shard || '1/2 2/2' }}
           UI_INSTALL_TRACE: ${{ runner.os == 'Windows' && '1' || '' }}
         # --timeout caps an *individual* test at 30s, matching Node's
         # --test-timeout budget while leaving headroom for cold runners.
@@ -464,7 +455,14 @@ jobs:
         # what bounds the whole run.
         # Shard sorting changes file order: isolate globals/module caches so
         # DOM fixtures cannot leak a cached framework runtime into another file.
-        run: bash scripts/run-with-budget-warning.sh 300 "Bun test suite" bun test --timeout 30000 --isolate --shard "$BUN_SHARD"
+        run: |
+          read -r -a shards <<< "$BUN_SHARD"
+          status=0
+          for BUN_SHARD in "${shards[@]}"; do
+            echo "Testing shard $BUN_SHARD"
+            bash scripts/run-with-budget-warning.sh 300 "Bun test suite" bun test --timeout 30000 --isolate --shard "$BUN_SHARD" || status=$?
+          done
+          exit "$status"
 
       - name: Setup Deno
         if: matrix.runtime == 'deno'
@@ -500,7 +498,7 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             echo "Release formatter repetition ${attempt}/3"
-            bash scripts/run-with-budget-warning.sh 60 "Windows Deno release formatter" deno test -A tests/changeset-config.test.js
+            bash scripts/run-with-budget-warning.sh 30 "Windows Deno release formatter" deno test -A tests/changeset-config.test.js
           done
 
       - name: Repeat Windows Deno formatter with competing fixture processes
@@ -513,16 +511,16 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             echo "Parallel release formatter repetition ${attempt}/3"
-            bash scripts/run-with-budget-warning.sh 60 "Windows Deno parallel release formatter" deno test -A --parallel tests/changeset-config.test.js tests/bounded-run.test.js tests/check-staged-formatting.test.js tests/check-release-needed.test.js packages/ui-themes/tests/material3-theme.test.js
+            bash scripts/run-with-budget-warning.sh 30 "Windows Deno parallel release formatter" deno test -A --parallel tests/changeset-config.test.js tests/bounded-run.test.js tests/check-staged-formatting.test.js tests/check-release-needed.test.js packages/ui-themes/tests/material3-theme.test.js
           done
 
       - name: Probe Windows pipe inheritance across workers
         if: ${{ !cancelled() && matrix.runtime == 'deno' && runner.os == 'Windows' }}
         shell: bash
         run: |
-          bash scripts/run-with-budget-warning.sh 60 "Node pipe inheritance probe" node experiments/issue-178/pipe-inheritance.mjs
-          bash scripts/run-with-budget-warning.sh 60 "Deno pipe inheritance probe" deno run -A experiments/issue-178/pipe-inheritance.mjs
-          bash scripts/run-with-budget-warning.sh 60 "Deno mixed spawn pipe inheritance probe" deno run -A experiments/issue-178/pipe-inheritance.mjs --mixed
+          bash scripts/run-with-budget-warning.sh 30 "Node pipe inheritance probe" node experiments/issue-178/pipe-inheritance.mjs
+          bash scripts/run-with-budget-warning.sh 30 "Deno pipe inheritance probe" deno run -A experiments/issue-178/pipe-inheritance.mjs
+          bash scripts/run-with-budget-warning.sh 30 "Deno mixed spawn pipe inheritance probe" deno run -A experiments/issue-178/pipe-inheritance.mjs --mixed
 
   # === DOCKER IMAGE BUILD CHECK (pull requests) ===
   # Builds the Dockerfile without pushing so a broken image fails the pull

@@ -94,8 +94,7 @@ it('partitions long runtime suites without gaps or duplicate unsharded runs', ()
   for (const [os, runtime, count] of [
     ['windows-2025', 'node', 2],
     ['windows-2025', 'deno', 5],
-    ['macos-26', 'bun', 2],
-    ['macos-26', 'node', 2],
+    ['windows-2025', 'bun', 3],
   ]) {
     const pair = `- os: ${os}\n            runtime: ${runtime}`;
     assert.ok(exclude.includes(pair));
@@ -107,6 +106,8 @@ it('partitions long runtime suites without gaps or duplicate unsharded runs', ()
       Array.from({ length: count }, (_, i) => `shard: ${i + 1}/${count}`)
     );
   }
+  assert.ok(!exclude.includes('macos-26'));
+  assert.ok(!include.includes('macos-26'));
   const command = JSON.parse(read('package.json')).scripts.test;
   assert.ok(
     release.includes(
@@ -114,6 +115,42 @@ it('partitions long runtime suites without gaps or duplicate unsharded runs', ()
     )
   );
 });
+
+itUnless(sandboxed, noPosixShell)(
+  'executes both local shards and retains a failed first result on the same runner',
+  () => {
+    for (const runtime of ['NODE', 'BUN']) {
+      const key = `${runtime}_SHARD`;
+      const step = release
+        .split(`          ${key}: `)[1]
+        .split('      - name:')[0];
+      assert.ok(step.startsWith("${{ matrix.shard || '1/2 2/2' }}"));
+      const body = step.split('        run: |')[1];
+      for (const shards of ['1/2 2/2', '2/3']) {
+        const result = spawnSync(
+          'bash',
+          [
+            '-e',
+            '-c',
+            `
+          bash() { echo "$${key}"; [ "$${key}" != '1/2' ] || return 7; }
+          ${body}
+        `,
+          ],
+          { encoding: 'utf8', env: { ...process.env, [key]: shards } }
+        );
+        assert.equal(result.status, shards === '2/3' ? 0 : 7, result.stderr);
+        assert.equal(
+          result.stdout
+            .split('\n')
+            .filter((line) => /^\d/.test(line))
+            .join(' '),
+          shards
+        );
+      }
+    }
+  }
+);
 
 it('makes the lock audit and clink checks prerequisites of both npm writers', () => {
   for (const name of ['release', 'instant-release']) {
