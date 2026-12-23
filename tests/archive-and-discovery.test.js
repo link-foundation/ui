@@ -91,7 +91,7 @@ describe('archive and test discovery boundaries', () => {
           '// archived fixture\n'
         );
         writeFileSync(join(cwd, 'src/maintained.js'), '// maintained\n');
-        execFileSync('git', ['add', '.'], { cwd });
+        execFileSync('git', ['-c', 'core.autocrlf=false', 'add', '.'], { cwd });
         const command = readFileSync('.husky/pre-commit', 'utf8')
           .split(/\r?\n/)
           .find((line) => line.startsWith('npx lint-staged'));
@@ -163,3 +163,32 @@ describe('archive and test discovery boundaries', () => {
     }
   );
 });
+
+itUnless(sandboxed)(
+  'syntax gate rejects an empty checkout and nested invalid JavaScript but ignores archived sources',
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'syntax-discovery-'));
+    const check = () =>
+      spawnSync('node', [resolve('scripts/check-javascript-syntax.mjs')], {
+        cwd,
+        encoding: 'utf8',
+      });
+    try {
+      execFileSync('git', ['init', '-q'], { cwd });
+      assert.equal(check().status, 1);
+      mkdirSync(join(cwd, 'packages/fixture/src'), { recursive: true });
+      mkdirSync(join(cwd, 'dev/log'), { recursive: true });
+      writeFileSync(join(cwd, 'dev/log/broken.js'), 'const =');
+      const nested = join(cwd, 'packages/fixture/src/index.js');
+      writeFileSync(nested, 'const =');
+      execFileSync('git', ['add', '.'], { cwd });
+      assert.equal(check().status, 1);
+      writeFileSync(nested, 'export default 1;');
+      const result = check();
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /1 file\(s\), 0 failure/);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }
+);

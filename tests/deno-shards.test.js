@@ -28,7 +28,7 @@ describe('Windows Deno file shards', () => {
         /- os: windows-2025\s+runtime: deno\s+shard: (\d\/\d)/g
       ),
     ].map((match) => match[1]);
-    assert.deepEqual(shards, ['1/3', '2/3', '3/3']);
+    assert.deepEqual(shards, ['1/5', '2/5', '3/5', '4/5', '5/5']);
     assert.match(testJob, /DENO_SHARD: \$\{\{ matrix\.shard \|\| '1\/1' \}\}/);
     assert.match(
       testJob,
@@ -92,7 +92,7 @@ describe('Windows Deno file shards', () => {
         }
         const seen = [];
         let failingShard;
-        for (const shard of ['1/3', '2/3', '3/3']) {
+        for (const shard of ['1/5', '2/5', '3/5', '4/5', '5/5']) {
           const result = await run(shard);
           assert.doesNotMatch(
             result.stdout + result.stderr,

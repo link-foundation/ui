@@ -32,7 +32,13 @@ export async function collectArtifactFiles(search, input, requiredFile = '') {
   }
   const files = [];
   for (const file of await search.glob()) {
-    if ((await stat(file)).isFile()) {
+    const info = await stat(file).catch((error) => {
+      if (error.code !== 'ENOENT') {
+        throw error;
+      }
+      return null; // A dangling symlink has no uploadable content.
+    });
+    if (info?.isFile()) {
       files.push(file);
     }
   }

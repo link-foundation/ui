@@ -25,9 +25,9 @@
 // - docs/case-studies/ folder (research documents)
 // - dev/log/ folder (development logs)
 // - experiments/ folder (experimental scripts)
-// - examples/ folder (example scripts)
 //
 // Additionally excluded from code changes (don't require changesets):
+// - examples/ folder (still syntax checked)
 // - Markdown files in any folder
 // - docs/ folder (documentation)
 //
@@ -346,9 +346,12 @@ async function detectChanges() {
     (file) => !ignoredPathPrefixes.some((prefix) => file.startsWith(prefix))
   );
 
-  const jsChanged = relevantChangedFiles.some((file) =>
-    /\.(mjs|cjs|js)$/.test(file)
-  );
+  const isScript = (file) => /\.(mjs|cjs|js)$/.test(file);
+  const jsChanged =
+    relevantChangedFiles.some(isScript) ||
+    packageChangedFiles.some(
+      (file) => file.startsWith('examples/') && isScript(file)
+    );
   setOutput('js-changed', jsChanged ? 'true' : 'false');
 
   const docsChanged = relevantChangedFiles.some((file) => file.endsWith('.md'));

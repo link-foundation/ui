@@ -229,7 +229,6 @@ describe('detect-code-changes multi-language layout', () => {
   // only after the js/ prefix has been stripped.
   for (const eventName of ['pull_request', 'push']) {
     for (const filePath of [
-      'js/examples/demo.mjs',
       'js/.changeset/tidy-cats-shine.md',
       'js/experiments/repro.mjs',
       'js/dev/log/repro.js',
@@ -261,6 +260,7 @@ describe('detect-code-changes multi-language layout', () => {
   }
 
   for (const [filePath, expectedOutputs] of [
+    ['js/examples/demo.mjs', ['js-changed=true\n', 'any-code-changed=false\n']],
     ['js/src/relevant.mjs', ['js-changed=true\n', 'any-code-changed=true\n']],
     ['js/docs/relevant.md', ['docs-changed=true\n']],
     ['.github/workflows/ci.yml', ['any-code-changed=true\n']],

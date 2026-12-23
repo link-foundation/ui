@@ -84,10 +84,11 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-detect-changes
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     if: github.event_name != 'workflow_dispatch'
+    # Full validation on main also covers earlier failed pushes and multi-commit ranges.
     outputs:
-      js-changed: ${{ steps.changes.outputs.js-changed }}
-      docs-changed: ${{ steps.changes.outputs.docs-changed }}
-      any-code-changed: ${{ steps.changes.outputs.any-code-changed }}
+      js-changed: ${{ github.event_name == 'push' && 'true' || steps.changes.outputs.js-changed }}
+      docs-changed: ${{ github.event_name == 'push' && 'true' || steps.changes.outputs.docs-changed }}
+      any-code-changed: ${{ github.event_name == 'push' && 'true' || steps.changes.outputs.any-code-changed }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -107,11 +108,11 @@ jobs:
   # === FAST CHECKS - run before slow tests for fastest feedback ===
   # See: hive-mind CI/CD best practices principle #5 (fast-fail job ordering)
 
-  # Syntax check all .mjs files with node --check (~7s)
+  # Check tracked JavaScript recursively, including local actions and packages.
   test-compilation:
     name: Test Compilation
     runs-on: ubuntu-24.04
-    # Typical run: <10s. Tight cap fails fast on syntax-check hangs.
+    # The job cap also bounds the full inventory on a cold runner.
     timeout-minutes: 5
     concurrency:
       group: check-${{ github.workflow }}-${{ github.ref }}-test-compilation
@@ -124,7 +125,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check .mjs syntax
+      - name: Check JavaScript syntax
         run: bash scripts/check-mjs-syntax.sh
 
   # Enforce 1500-line limit on .mjs files and release.yml
@@ -266,7 +267,7 @@ jobs:
           node-version: '24.x'
 
       - name: Check for secrets
-        run: npx --yes -p secretlint@13.0.7 -p @secretlint/secretlint-rule-preset-recommend@13.0.7 secretlint "**/*"
+        run: npx --yes -p secretlint@14.0.1 secretlint "**/*"
 
       - name: Install dependencies
         run: npm ci
@@ -350,14 +351,18 @@ jobs:
       matrix:
         os: [ubuntu-24.04, macos-15, windows-2025]
         runtime: [node, bun, deno]
-        # Windows fixture startup and late file scheduling exhaust Bun/Deno
-        # suite budgets. Native file shards retain discovery and coverage on
-        # independent runners, with unchanged limits (issues #149 and #180).
+        # Split slow suites by file without relaxing their budgets (#353).
         exclude:
           - os: windows-2025
             runtime: bun
           - os: windows-2025
             runtime: deno
+          - os: windows-2025
+            runtime: node
+          - os: macos-15
+            runtime: bun
+          - os: macos-15
+            runtime: node
         include:
           - os: windows-2025
             runtime: bun
@@ -370,13 +375,37 @@ jobs:
             shard: 3/3
           - os: windows-2025
             runtime: deno
-            shard: 1/3
+            shard: 1/5
           - os: windows-2025
             runtime: deno
-            shard: 2/3
+            shard: 2/5
           - os: windows-2025
             runtime: deno
-            shard: 3/3
+            shard: 3/5
+          - os: windows-2025
+            runtime: deno
+            shard: 4/5
+          - os: windows-2025
+            runtime: deno
+            shard: 5/5
+          - os: windows-2025
+            runtime: node
+            shard: 1/2
+          - os: windows-2025
+            runtime: node
+            shard: 2/2
+          - os: macos-15
+            runtime: bun
+            shard: 1/2
+          - os: macos-15
+            runtime: bun
+            shard: 2/2
+          - os: macos-15
+            runtime: node
+            shard: 1/2
+          - os: macos-15
+            runtime: node
+            shard: 2/2
     steps:
       - uses: actions/checkout@v7
         with:
@@ -404,7 +433,9 @@ jobs:
       - name: Run tests (Node.js)
         if: matrix.runtime == 'node'
         shell: bash
-        run: bash scripts/run-with-budget-warning.sh 300 "Node.js test suite" npm test
+        env:
+          NODE_SHARD: ${{ matrix.shard || '1/1' }}
+        run: bash scripts/run-with-budget-warning.sh 300 "Node.js test suite" node --test --test-shard="$NODE_SHARD" --test-timeout=30000 tests/*.test.js packages/*/tests/*.test.js packages/*/tests/*/*.test.js
 
       - name: Setup Bun
         if: matrix.runtime == 'bun'
@@ -575,6 +606,10 @@ jobs:
       - name: Check required documentation sections
         run: bash scripts/check-required-docs.sh
 
+  npm-audit:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant')
+    uses: ./.github/workflows/npm-lock-audit.yml
+
   # Principle 16 of the shared CI/CD best practices: prove the release
   # credentials can write before the expensive jobs spend their minutes
   # (issues #176, #181). A non-empty secret proves nothing -- an expired
@@ -629,6 +664,8 @@ jobs:
         changeset-check,
         lint,
         test,
+        npm-audit,
+        clink-client,
         docker-build,
         validate-docs,
         release-preflight,
@@ -646,9 +683,15 @@ jobs:
       !cancelled() &&
       github.ref == 'refs/heads/main' &&
       github.event_name == 'push' &&
+      needs.detect-changes.result == 'success' &&
+      needs.test-compilation.result == 'success' &&
+      needs.check-file-line-limits.result == 'success' &&
+      needs.validate-docs.result == 'success' &&
       needs.release-preflight.result == 'success' &&
       needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
+      needs.npm-audit.result == 'success' &&
+      needs.clink-client.result == 'success' &&
       !contains(needs.*.result, 'failure') &&
       !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-24.04
@@ -797,6 +840,8 @@ jobs:
         changeset-check,
         lint,
         test,
+        npm-audit,
+        clink-client,
         docker-build,
         validate-docs,
         release-preflight,
@@ -808,6 +853,8 @@ jobs:
       needs.release-preflight.result == 'success' &&
       needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
+      needs.npm-audit.result == 'success' &&
+      needs.clink-client.result == 'success' &&
       !contains(needs.*.result, 'failure') &&
       !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-24.04
@@ -1190,7 +1237,7 @@ jobs:
       - name: Install released server with permissions and subscriptions
         env:
           CARGO_BUILD_JOBS: '1'
-        run: cargo install link-cli --version 2.1.1 --locked
+        run: cargo install link-cli --version 3.8.0 --locked
       - name: Replay client tests against both servers on Node, Bun and Deno
         env:
           CLINK: clink
@@ -1230,6 +1277,7 @@ jobs:
       - lint
       - test
       - clink-client
+      - npm-audit
       - docker-build
       - docker-publish-config
       - docker-publish-build
@@ -1239,6 +1287,10 @@ jobs:
       - instant-release
       - docker-publish
       - changeset-pr
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1252,6 +1304,18 @@ jobs:
       - name: Fail the run when a required job was cancelled or failed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          REQUIRED_SUCCESS_JOBS: >-
+            clink-client release-preflight
+            ${{ github.event_name != 'workflow_dispatch' && 'detect-changes' || '' }}
+            ${{ github.event_name == 'pull_request' && 'version-check' || '' }}
+            ${{ needs.detect-changes.outputs.js-changed == 'true' && 'test-compilation' || '' }}
+            ${{ needs.detect-changes.outputs.docs-changed == 'true' && 'validate-docs' || '' }}
+            ${{ (needs.detect-changes.outputs.docs-changed == 'true' || needs.detect-changes.outputs.any-code-changed == 'true') && 'check-file-line-limits lint' || '' }}
+            ${{ github.event_name == 'pull_request' && needs.detect-changes.outputs.any-code-changed == 'true' && 'changeset-check test docker-build' || '' }}
+            ${{ github.event_name == 'push' && 'test-compilation check-file-line-limits lint test validate-docs npm-audit release' || '' }}
+            ${{ inputs.release_mode == 'instant' && 'lint test npm-audit instant-release' || '' }}
+            ${{ inputs.release_mode == 'changeset-pr' && 'lint changeset-pr' || '' }}
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
         run: bash scripts/check-pipeline-status.sh

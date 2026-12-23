@@ -542,6 +542,8 @@ describe('manual release quality gates', () => {
     context.cancelled = cancelled;
     context.needs.lint.result = lintResult;
     context.needs.test = { result: testResult };
+    context.needs['npm-audit'] = { result: 'success' };
+    context.needs['clink-client'] = { result: 'success' };
     return context;
   }
 
@@ -564,7 +566,21 @@ describe('manual release quality gates', () => {
     ).toBe(true);
   });
 
-  it('blocks an instant manual release after either quality gate fails', () => {
+  for (const id of ['npm-audit', 'clink-client']) {
+    it(`blocks an instant release when ${id} is skipped`, () => {
+      const job = getJobBlock(
+        readWorkflow('.github/workflows/release.yml'),
+        'instant-release'
+      );
+      const context = getManualReleaseContext({ releaseMode: 'instant' });
+      context.needs[id].result = 'skipped';
+      expect(evaluateWorkflowIf(getMultilineIfExpression(job), context)).toBe(
+        false
+      );
+    });
+  }
+
+  it('blocks an instant manual release after lint or tests fail', () => {
     const workflow = readWorkflow('.github/workflows/release.yml');
     const condition = getMultilineIfExpression(
       getJobBlock(workflow, 'instant-release')

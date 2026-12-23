@@ -289,6 +289,7 @@ describe('CI timeout policy', () => {
       'changeset-pr': 10,
       'pipeline-status': 5,
       'release-preflight': 5,
+      'npm-audit': 10,
     };
 
     expect(listWorkflowJobs(releaseWorkflow).sort()).toEqual(
@@ -296,7 +297,11 @@ describe('CI timeout policy', () => {
     );
 
     for (const [jobName, timeout] of Object.entries(expectedTimeouts)) {
-      expect(getTimeoutMinutes(releaseWorkflow, jobName)).toBe(timeout);
+      const source =
+        jobName === 'npm-audit'
+          ? readWorkflow('.github/workflows/npm-lock-audit.yml')
+          : releaseWorkflow;
+      expect(getTimeoutMinutes(source, jobName)).toBe(timeout);
     }
   });
 

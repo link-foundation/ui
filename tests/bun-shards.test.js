@@ -21,7 +21,7 @@ const workflow = readFileSync(
 const testJob = workflow.split('\n  test:\n')[1].split('\n  docker-build:')[0];
 
 describe('Windows Bun file shards', () => {
-  it('replaces only the Windows Bun leg with three independent shards', () => {
+  it('replaces the Windows Bun leg with three independent shards', () => {
     assert.match(testJob, /os: \[ubuntu-24\.04, macos-15, windows-2025\]/);
     assert.match(testJob, /runtime: \[node, bun, deno\]/);
     assert.match(testJob, /exclude:\s*- os: windows-2025\s+runtime: bun/);

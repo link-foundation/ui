@@ -306,6 +306,10 @@ jobs:
       - ios
       - ui-kotlin
       - ui-kotlin-android
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -337,6 +341,7 @@ jobs:
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
           WORKFLOW_FILE: .github/workflows/kotlin-quality.yml
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
         run: bash scripts/check-pipeline-status.sh

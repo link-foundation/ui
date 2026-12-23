@@ -1,0 +1,166 @@
+import { it } from 'test-anywhere';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { itUnless, sandboxed, noPosixShell } from './helpers/skip.js';
+
+const read = (file) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+const workflow = (name) => read(`.github/workflows/${name}.yml`);
+const release = workflow('release');
+
+itUnless(sandboxed, noPosixShell)(
+  'keeps an untested revision red and identifies the runner shortage',
+  () => {
+    const result = spawnSync('bash', ['scripts/check-pipeline-status.sh'], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        NEEDS_JSON: JSON.stringify({ test: { result: 'failure' } }),
+        JOBS_JSON: JSON.stringify({
+          jobs: [
+            {
+              name: 'Test runtimes (macos-15, deno)',
+              conclusion: 'cancelled',
+              runner_name: '',
+              steps: [],
+              annotations: [
+                {
+                  message:
+                    'The job was not acquired by Runner of type hosted even after multiple attempts',
+                },
+              ],
+            },
+          ],
+        }),
+      },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /Hosted runner not acquired.*macos-15, deno/);
+  }
+);
+
+itUnless(sandboxed, noPosixShell)(
+  'rejects skipped or missing mandatory jobs while allowing conditional skips',
+  () => {
+    for (const [required, status] of [
+      ['test', 1],
+      ['missing', 1],
+      ['lint', 0],
+    ]) {
+      const result = spawnSync('bash', ['scripts/check-pipeline-status.sh'], {
+        env: {
+          ...process.env,
+          NEEDS_JSON: JSON.stringify({
+            test: { result: 'skipped' },
+            lint: { result: 'success' },
+          }),
+          REQUIRED_SUCCESS_JOBS: required,
+        },
+      });
+      assert.equal(result.status, status);
+    }
+  }
+);
+
+it('checks every root install script at the reviewed version, including macOS', () => {
+  const { allowScripts } = JSON.parse(read('package.json'));
+  const scripts = Object.entries(JSON.parse(read('package-lock.json')).packages)
+    .filter(([, info]) => info.hasInstallScript)
+    .map(
+      ([path, info]) => `${path.split('node_modules/').at(-1)}@${info.version}`
+    );
+  assert.deepEqual(
+    Object.keys(allowScripts).sort(),
+    [...new Set(scripts)].sort()
+  );
+  assert.ok(
+    Object.values(allowScripts).every((value) => typeof value === 'boolean')
+  );
+});
+
+it('sets up supported Node before either browser container installs dependencies', () => {
+  for (const file of ['ui-tests', 'example-app']) {
+    const container = workflow(file).split('    container:')[1];
+    assert.match(
+      container.split('run: npm')[0],
+      /uses: actions\/setup-node@.*\s+with:\s+node-version: '24.x'/
+    );
+  }
+});
+
+it('partitions long runtime suites without gaps or duplicate unsharded runs', () => {
+  const matrix = release.split('  test:\n')[1].split('    steps:')[0];
+  const [exclude, include] = matrix.split('exclude:')[1].split('include:');
+  for (const [os, runtime, count] of [
+    ['windows-2025', 'node', 2],
+    ['windows-2025', 'deno', 5],
+    ['macos-15', 'bun', 2],
+    ['macos-15', 'node', 2],
+  ]) {
+    const pair = `- os: ${os}\n            runtime: ${runtime}`;
+    assert.ok(exclude.includes(pair));
+    assert.deepEqual(
+      include
+        .split(pair)
+        .slice(1)
+        .map((block) => block.trim().split('\n')[0]),
+      Array.from({ length: count }, (_, i) => `shard: ${i + 1}/${count}`)
+    );
+  }
+  const command = JSON.parse(read('package.json')).scripts.test;
+  assert.ok(
+    release.includes(
+      command.replace('node --test', 'node --test --test-shard="$NODE_SHARD"')
+    )
+  );
+});
+
+it('makes the lock audit and clink checks prerequisites of both npm writers', () => {
+  for (const name of ['release', 'instant-release']) {
+    const job = release.split(`\n  ${name}:\n`)[1].split('    steps:')[0];
+    const ids = [
+      'npm-audit',
+      'clink-client',
+      'test',
+      'lint',
+      'release-preflight',
+    ];
+    if (name === 'release') {
+      ids.push(
+        'detect-changes',
+        'test-compilation',
+        'check-file-line-limits',
+        'validate-docs'
+      );
+    }
+    for (const id of ids) {
+      assert.ok(job.includes(`        ${id},`));
+      assert.ok(job.includes(`needs.${id}.result == 'success'`));
+    }
+  }
+});
+
+itUnless(sandboxed, noPosixShell)(
+  'resolves the release concurrency policy only for a known ref',
+  () => {
+    for (const [ref, value] of [
+      ['refs/heads/main', 'false'],
+      ['refs/pull/354/merge', 'true'],
+      ['', 'unknown'],
+    ]) {
+      const result = spawnSync(
+        'bash',
+        ['scripts/read-job-cancel-in-progress.sh', 'test'],
+        {
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            GITHUB_REF: ref,
+            WORKFLOW_FILE: '.github/workflows/release.yml',
+          },
+        }
+      );
+      assert.equal(result.stdout.trim(), `test\t${value}`);
+    }
+  }
+);

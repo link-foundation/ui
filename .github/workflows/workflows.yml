@@ -11,6 +11,8 @@ on:
       - 'scripts/check-ci-workflows.mjs'
       - 'scripts/check-status-gate-covers-all-jobs.mjs'
       - 'scripts/check-pipeline-status.sh'
+      - 'scripts/rerun-unacquired.mjs'
+      - 'scripts/github-api.mjs'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
@@ -20,6 +22,8 @@ on:
       - 'scripts/check-ci-workflows.mjs'
       - 'scripts/check-status-gate-covers-all-jobs.mjs'
       - 'scripts/check-pipeline-status.sh'
+      - 'scripts/rerun-unacquired.mjs'
+      - 'scripts/github-api.mjs'
   workflow_dispatch:
 
 # Least-privilege default; these jobs only need to read the checked-out tree.
@@ -109,6 +113,7 @@ jobs:
           .github/workflows/licensing.yml
           .github/workflows/kotlin-quality.yml
           .github/workflows/swift.yml
+          .github/workflows/ui-tests.yml
 
   zizmor:
     name: zizmor
@@ -184,6 +189,10 @@ jobs:
       - status-gate-coverage
       - zizmor
       - shellcheck
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -197,6 +206,7 @@ jobs:
       - name: Fail the run when a required job was cancelled or failed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
         run: bash scripts/check-pipeline-status.sh
