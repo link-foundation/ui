@@ -20,6 +20,20 @@ if len(sys.argv) > 2:
     output /= revision
     output.mkdir(exist_ok=True)
 
+def bundle_annotations(files, dest):
+    # Keep one entry per line so links to a specific job stay readable.
+    rows = []
+    for path in sorted(files):
+        annotations = json.loads(path.read_text())
+        if isinstance(annotations, list):
+            rows.append(f'  "{path.stem}": ' + json.dumps(annotations, ensure_ascii=False))
+    if rows:
+        dest.write_text('{\n' + ',\n'.join(rows) + '\n}\n')
+
+
+if len(sys.argv) > 2:
+    bundle_annotations((source / 'annotations').glob('*.json'), output / 'annotations.json')
+
 # Keep line numbers stable. Omit signed download parameters, credentials,
 # address literals and the duplicate per-step copies of job output.
 private = re.compile(

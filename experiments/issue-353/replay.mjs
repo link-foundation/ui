@@ -23,10 +23,11 @@ assert.deepEqual(result, {
 // On PR 354 both Swift matrices were abandoned. The two reusable verdicts
 // and the parent gate all failed solely because their dependencies did.
 const swift = read('837e1a3c/swift');
+const annotations = read('837e1a3c/annotations');
 assert.equal(swift.jobs.length, swift.total_count);
 for (const job of swift.jobs) {
   if (['cancelled', 'failure'].includes(job.conclusion)) {
-    job.annotations = read(`837e1a3c/${job.id}`);
+    job.annotations = annotations[job.id];
   }
 }
 const nested = classifyJobs(swift.jobs);
