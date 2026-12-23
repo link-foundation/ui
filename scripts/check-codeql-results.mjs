@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { githubApi } from './github-api.mjs';
 
 // Quote newlines and escape modern and legacy workflow command delimiters.
 const quote = (value) =>
@@ -165,16 +166,67 @@ export function checkCodeqlResults(directory, log = console.error) {
   return files.length;
 }
 
+// The upload can say "complete" while its analysis has an error (#353).
+// Each matrix job submits exactly one language and one SARIF report.
+export async function checkCodeqlUpload(env, request) {
+  const { CODEQL_SARIF_ID: id, GITHUB_REPOSITORY: repo, GITHUB_SHA: sha } = env;
+  if (!id || !repo || !sha) {
+    throw new Error('Missing CodeQL SARIF ID, repository or revision');
+  }
+  const records = await request(
+    'GET',
+    `/repos/${repo}/code-scanning/analyses?sarif_id=${encodeURIComponent(id)}`
+  );
+  if (env.CODEQL_UPLOAD_VERBOSE === '1') {
+    console.log(
+      quote(
+        `SARIF ${id} on ${sha}, analysis ${records?.[0]?.id}, count ${records?.length}`
+      )
+    );
+  }
+  verifyStoredAnalysis(records, id, sha);
+}
+
+function verifyStoredAnalysis(records, id, sha) {
+  const analysis = records?.[0];
+  if (
+    !Array.isArray(records) ||
+    records.length !== 1 ||
+    analysis?.sarif_id !== id ||
+    analysis.commit_sha !== sha ||
+    analysis.tool?.name !== 'CodeQL'
+  ) {
+    throw new Error(`Missing or mismatched CodeQL analysis for SARIF ${id}`);
+  }
+  if (
+    analysis.error !== '' ||
+    analysis.warning !== '' ||
+    analysis.results_count !== 0
+  ) {
+    throw new Error(
+      `CodeQL analysis ${analysis.id} for SARIF ${id}: ${analysis.error || analysis.warning || 'expected zero findings and clean diagnostics'}. Inspect the stored analysis and rerun the affected job after resolving the error.`
+    );
+  }
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   try {
-    console.log(
-      `CodeQL result gate: ${checkCodeqlResults(process.argv[2] || 'codeql-results')} clean report(s)`
-    );
+    if (process.argv[2] === '--verify-upload') {
+      await checkCodeqlUpload(
+        process.env,
+        githubApi({ token: process.env.GITHUB_TOKEN })
+      );
+      console.log('Verified the stored CodeQL analysis for this revision.');
+    } else {
+      console.log(
+        `CodeQL result gate: ${checkCodeqlResults(process.argv[2] || 'codeql-results')} clean report(s)`
+      );
+    }
   } catch (error) {
-    console.error(error.message);
+    console.error(quote(error.message));
     process.exitCode = 1;
   }
 }

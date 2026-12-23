@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'test-anywhere';
 import { itUnless, sandboxed } from './helpers/skip.js';
+import { checkCodeqlUpload } from '../scripts/check-codeql-results.mjs';
 
 const report = (results = []) => ({
   version: '2.1.0',
@@ -106,6 +107,70 @@ describe('CodeQL local result gate', () => {
         workflow.indexOf('github/codeql-action/analyze@v4')
     );
     assert.match(workflow, /path: codeql-results/);
+    assert.match(workflow, /id: analyze\s+env:/);
+    assert.ok(
+      workflow.includes(
+        'CODEQL_SARIF_ID: ${{ steps.analyze.outputs.sarif-id }}'
+      )
+    );
+    assert.match(
+      workflow,
+      /node scripts\/check-codeql-results.mjs --verify-upload/
+    );
+  });
+});
+
+describe('CodeQL stored analysis', () => {
+  const env = {
+    CODEQL_SARIF_ID: 'upload-1',
+    GITHUB_SHA: 'tested',
+    GITHUB_REPOSITORY: 'owner/repo',
+  };
+  const clean = {
+    sarif_id: env.CODEQL_SARIF_ID,
+    commit_sha: env.GITHUB_SHA,
+    tool: { name: 'CodeQL' },
+    error: '',
+    warning: '',
+    results_count: 0,
+  };
+  it('checks the exact SARIF after GitHub reports a completed upload', async () => {
+    await checkCodeqlUpload(env, async (method, path) => {
+      assert.equal(method, 'GET');
+      assert.equal(
+        path,
+        '/repos/owner/repo/code-scanning/analyses?sarif_id=upload-1'
+      );
+      return [clean];
+    });
+    await assert.rejects(
+      checkCodeqlUpload(env, async () => [
+        { ...clean, error: 'Unknown Error' },
+      ]),
+      /Unknown Error/
+    );
+  });
+  it('rejects absent, ambiguous, stale or incomplete evidence and diagnostics', async () => {
+    await assert.rejects(
+      checkCodeqlUpload({}, async () => [clean]),
+      /Missing/
+    );
+    for (const data of [
+      null,
+      [],
+      [clean, clean],
+      [{}],
+      ...[
+        { sarif_id: 'other' },
+        { commit_sha: 'other' },
+        { warning: 'partial' },
+        { results_count: 1 },
+        { tool: {} },
+        { error: null },
+      ].map((fields) => [{ ...clean, ...fields }]),
+    ]) {
+      await assert.rejects(checkCodeqlUpload(env, async () => data));
+    }
   });
 });
 
