@@ -19,3 +19,19 @@ assert.deepEqual(result, {
   unacquired: ['Test runtimes (macos-15, deno)'],
   failed: [],
 });
+
+// On PR 354 both Swift matrices were abandoned. The two reusable verdicts
+// and the parent gate all failed solely because their dependencies did.
+const swift = read('837e1a3c/swift');
+assert.equal(swift.jobs.length, swift.total_count);
+for (const job of swift.jobs) {
+  if (['cancelled', 'failure'].includes(job.conclusion)) {
+    job.annotations = read(`837e1a3c/${job.id}`);
+  }
+}
+const nested = classifyJobs(swift.jobs);
+console.log(nested);
+assert.deepEqual(nested, {
+  unacquired: ['parser / tests (macos-15)', 'root / tests (macos-15)'],
+  failed: [],
+});
