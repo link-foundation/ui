@@ -10,7 +10,7 @@
     "@react-hook/debounce": "4.0.0",
     "apollo-link": "1.2.14",
     "atob": "2.1.2",
-    "axios": "1.21.0",
+    "axios": "1.22.0",
     "cytoscape": "3.34.4",
     "cytoscape-cola": "2.5.1",
     "cytoscape-cxtmenu": "3.5.0",
