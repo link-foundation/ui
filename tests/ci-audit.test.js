@@ -1,4 +1,5 @@
 import { it } from 'test-anywhere';
+import { parse } from 'yaml';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -89,28 +90,31 @@ it('sets up supported Node before either browser container installs dependencies
 });
 
 it('partitions long runtime suites without gaps or duplicate unsharded runs', () => {
-  const matrix = release.split('  test:\n')[1].split('    steps:')[0];
-  const [exclude, include] = matrix.split('exclude:')[1].split('include:');
-  for (const [os, runtime, count, groups = 1] of [
-    ['windows-2025', 'node', 2],
-    ['windows-2025', 'deno', 3, 2],
-    ['windows-2025', 'bun', 3],
-  ]) {
-    const pair = `- os: ${os}\n            runtime: ${runtime}`;
-    assert.ok(exclude.includes(pair));
-    assert.deepEqual(
-      include
-        .split(pair)
-        .slice(1)
-        .map((block) => block.trim().split('\n')[0]),
-      Array.from(
-        { length: count * groups },
-        (_, i) => `shard: ${(i % count) + 1}/${count}`
+  const { exclude, include } = parse(release).jobs.test.strategy.matrix;
+  const os = 'windows-2025';
+  const partitions = [
+    ['bun', 3],
+    ['deno', 3],
+    ['node', 2],
+  ];
+  assert.deepEqual(
+    exclude,
+    partitions.map(([runtime]) => ({ os, runtime }))
+  );
+  const roots = JSON.parse(read('deno.json')).test.include;
+  assert.deepEqual(
+    include,
+    partitions.flatMap(([runtime, count]) =>
+      (runtime === 'deno' ? roots : [undefined]).flatMap((root) =>
+        Array.from({ length: count }, (_, i) => ({
+          os,
+          runtime,
+          shard: `${i + 1}/${count}`,
+          ...(root && { root }),
+        }))
       )
-    );
-  }
-  assert.ok(!exclude.includes('macos-26'));
-  assert.ok(!include.includes('macos-26'));
+    )
+  );
   const command = JSON.parse(read('package.json')).scripts.test;
   assert.ok(
     release.includes(

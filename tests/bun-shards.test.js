@@ -24,13 +24,7 @@ describe('Windows Bun file shards', () => {
   it('replaces the Windows Bun leg with three independent shards', () => {
     assert.match(testJob, /os: \[ubuntu-24\.04, macos-26, windows-2025\]/);
     assert.match(testJob, /runtime: \[node, bun, deno\]/);
-    assert.match(testJob, /exclude:\s*- os: windows-2025\s+runtime: bun/);
-    const shards = [
-      ...testJob.matchAll(
-        /- os: windows-2025\s+runtime: bun\s+shard: (\d\/\d)/g
-      ),
-    ].map((m) => m[1]);
-    assert.deepEqual(shards, ['1/3', '2/3', '3/3']);
+    // ci-audit.test.js checks every matrix entry against the discovery roots.
     assert.match(testJob, /group: .*matrix\.shard/);
     assert.match(
       testJob,

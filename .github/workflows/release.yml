@@ -355,54 +355,23 @@ jobs:
         runtime: [node, bun, deno]
         # Split slow suites by file without relaxing their budgets (#353).
         exclude:
-          - os: windows-2025
-            runtime: bun
-          - os: windows-2025
-            runtime: deno
-          - os: windows-2025
-            runtime: node
+          - { os: windows-2025, runtime: bun }
+          - { os: windows-2025, runtime: deno }
+          - { os: windows-2025, runtime: node }
         include:
-          - os: windows-2025
-            runtime: bun
-            shard: 1/3
-          - os: windows-2025
-            runtime: bun
-            shard: 2/3
-          - os: windows-2025
-            runtime: bun
-            shard: 3/3
+          - { os: windows-2025, runtime: bun, shard: 1/3 }
+          - { os: windows-2025, runtime: bun, shard: 2/3 }
+          - { os: windows-2025, runtime: bun, shard: 3/3 }
           # Deno groups adjacent paths. Split each discovery root to spread
           # the expensive Git and npm fixtures across different runners.
-          - os: windows-2025
-            runtime: deno
-            shard: 1/3
-            root: tests/
-          - os: windows-2025
-            runtime: deno
-            shard: 2/3
-            root: tests/
-          - os: windows-2025
-            runtime: deno
-            shard: 3/3
-            root: tests/
-          - os: windows-2025
-            runtime: deno
-            shard: 1/3
-            root: packages/
-          - os: windows-2025
-            runtime: deno
-            shard: 2/3
-            root: packages/
-          - os: windows-2025
-            runtime: deno
-            shard: 3/3
-            root: packages/
-          - os: windows-2025
-            runtime: node
-            shard: 1/2
-          - os: windows-2025
-            runtime: node
-            shard: 2/2
+          - { os: windows-2025, runtime: deno, shard: 1/3, root: tests/ }
+          - { os: windows-2025, runtime: deno, shard: 2/3, root: tests/ }
+          - { os: windows-2025, runtime: deno, shard: 3/3, root: tests/ }
+          - { os: windows-2025, runtime: deno, shard: 1/3, root: packages/ }
+          - { os: windows-2025, runtime: deno, shard: 2/3, root: packages/ }
+          - { os: windows-2025, runtime: deno, shard: 3/3, root: packages/ }
+          - { os: windows-2025, runtime: node, shard: 1/2 }
+          - { os: windows-2025, runtime: node, shard: 2/2 }
     steps:
       - uses: actions/checkout@v7
         with:

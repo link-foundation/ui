@@ -23,18 +23,7 @@ const testJob = workflow.split('\n  test:\n')[1].split('\n  docker-build:')[0];
 
 describe('Deno file shards', () => {
   it('partitions Windows and macOS Deno and preserves suite and job budgets', () => {
-    assert.match(testJob, /exclude:[\s\S]*?- os: windows-2025\s+runtime: deno/);
-    const shards = [
-      ...testJob.matchAll(
-        /- os: windows-2025\s+runtime: deno\s+shard: (\d\/\d)\s+root: (\w+\/)/g
-      ),
-    ].map(([, shard, root]) => [root, shard]);
-    assert.deepEqual(
-      shards,
-      roots.flatMap((root) =>
-        ['1/3', '2/3', '3/3'].map((shard) => [root, shard])
-      )
-    );
+    // ci-audit.test.js checks every matrix entry against the discovery roots.
     assert.ok(testJob.includes('DENO_ROOT: ${{ matrix.root }}'));
     assert.ok(testJob.includes('"$DENO_SHARD" ${DENO_ROOT:+"$DENO_ROOT"}'));
     assert.match(testJob, /group: .*matrix\.root/);
