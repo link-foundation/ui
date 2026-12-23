@@ -8,6 +8,15 @@ const esc = (s) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;');
 
+// Resolved frames can come from callers outside the schema reader.
+// Serialize numeric attributes from numbers only, never arbitrary strings.
+function svgNumber(value) {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError('Expected a nonnegative finite SVG attribute');
+  }
+  return Number(value).toString();
+}
+
 function sizedCorners(frame) {
   return FRAME_CORNERS.map((id) => {
     const c = frame.corners[id];
@@ -33,6 +42,8 @@ export function frameGeometry(frame, width, height) {
   if (![width, height].every((n) => Number.isFinite(n) && n > 0)) {
     throw new RangeError('Frame dimensions must be positive finite pixels');
   }
+  const wAttr = svgNumber(width);
+  const hAttr = svgNumber(height);
   const cs = sizedCorners(frame);
   const scale = Math.min(
     1,
@@ -90,13 +101,13 @@ export function frameGeometry(frame, width, height) {
     path,
     clipPath: `path("${path}")`,
     corners: Object.fromEntries(FRAME_CORNERS.map((id, i) => [id, cs[i]])),
-    borderSvg: `<svg xmlns="http://www.w3.org/2000/svg" style="overflow:visible" width="${esc(width)}" height="${esc(height)}" viewBox="0 0 ${esc(width)} ${esc(height)}" aria-hidden="true"><g opacity="${esc(frame.opacity ?? 1)}">${strokes}</g></svg>`,
+    borderSvg: `<svg xmlns="http://www.w3.org/2000/svg" style="overflow:visible" width="${wAttr}" height="${hAttr}" viewBox="0 0 ${wAttr} ${hAttr}" aria-hidden="true"><g opacity="${svgNumber(frame.opacity ?? 1)}">${strokes}</g></svg>`,
   };
 }
 
 function frameStrokes(frame, cs, { starts, ends, curves, transforms }, scale) {
   const stroke = (d, c, extra = '') =>
-    `<path d="${esc(d)}" fill="none" stroke="${esc(colorCss(c.color))}" stroke-width="${esc(c.stroke)}" ${extra}/>`;
+    `<path d="${esc(d)}" fill="none" stroke="${esc(colorCss(c.color))}" stroke-width="${svgNumber(c.stroke)}" ${extra}/>`;
   const strokes = cs
     .map((c, i) => {
       if (['none', 'gap'].includes(c.line) || frame.mode === 'border') {
@@ -183,7 +194,7 @@ function edgeStrokes(frame, cs, starts, ends, scale, stroke) {
         segment(a, b),
         edge,
         edge.line === 'gap'
-          ? `stroke-dasharray="${esc(edge.gap)} ${esc(edge.gap)}"`
+          ? `stroke-dasharray="${svgNumber(edge.gap)} ${svgNumber(edge.gap)}"`
           : pattern
       );
     }

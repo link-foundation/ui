@@ -82,7 +82,16 @@ for (const [name, color, opacity] of [
   }
   const border = document.createElement('div');
   border.className = 'border';
-  border.innerHTML = legacy ? '' : geometry.borderSvg;
+  if (!legacy) {
+    const svg = new globalThis.DOMParser().parseFromString(
+      geometry.borderSvg,
+      'image/svg+xml'
+    ).documentElement;
+    if (!(svg instanceof globalThis.SVGSVGElement)) {
+      throw new TypeError('Expected a valid SVG frame');
+    }
+    border.append(svg);
+  }
   const content = document.createElement('div');
   content.className = 'content';
   const title = document.createElement('h2');
