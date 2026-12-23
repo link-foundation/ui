@@ -1,3 +1,4 @@
+import { choiceLabels } from './choice-labels.js';
 import { formatLinks } from '@link-foundation/ui-core';
 import { formatValue, equalValue } from '@link-foundation/ui-settings';
 import { mountControls } from '../controls/index.js';
@@ -219,12 +220,4 @@ function mountCollection(
       container.replaceChildren();
     },
   };
-}
-
-export function choiceLabels(field) {
-  const labels = field.props['option-labels'];
-  const pairs = Array.isArray(labels?.[0]) ? labels : [labels];
-  return new Map(
-    pairs.filter((pair) => Array.isArray(pair) && pair.length === 2)
-  );
 }

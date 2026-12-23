@@ -1,6 +1,7 @@
 import { equalValue, merge } from '@link-foundation/ui-settings';
 import { uid } from '../layout/dom.js';
-import { choiceLabels, mountField } from './field-control.js';
+import { choiceLabels } from './choice-labels.js';
+import { mountField } from './field-control.js';
 import { createMessages } from './messages.js';
 
 function element(parent, tag, text) {

@@ -129,3 +129,44 @@ system or saved preference. `renderButton(state)` can return an SVG or a
 text label and `tooltip(state)` supplies localized title text. State includes
 the persisted value, the effective value, the next value and the active
 locale. Both hooks use the same preference target as the default buttons.
+
+## Controlled workspace tabs and settings shortcuts
+
+Import `@link-foundation/ui-components/layout.css` once. Pass translated labels,
+a unique key per tab and the host's panel elements. The strip preserves panel
+IDs and manages visibility, accessible names and keyboard focus order.
+
+```js
+import {
+  createWorkspaceTabs,
+  createSettingsShortcuts,
+} from '@link-foundation/ui-components/layout';
+
+const strip = createWorkspaceTabs({
+  label: 'Workspace',
+  dir: 'ltr',
+  tabs: [
+    { id: 'edit', label: 'Edit', panel: editor, icon: pencilIcon },
+    { id: 'review', label: 'Review', panel: review },
+  ],
+  selected: 'edit',
+  onChange: (id) => strip.select(id),
+});
+const shortcuts = createSettingsShortcuts(schema, {
+  label: 'Preferences',
+  keys: ['theme', 'scheme', 'locale'],
+  target,
+});
+header.append(strip.element, shortcuts.element);
+```
+
+Clicks and keyboard navigation request a selection. In a controlled host,
+update application state in `onChange` and call `strip.select(id)` whenever the
+committed key changes, including route changes. This leaves focus in place.
+Supply a decorative element for each optional icon and set `dir` to `rtl` to
+reverse horizontal keys.
+
+Use the same schema and patch target as the settings panel. Keys specify the
+order of choice fields. Field labels and `option-labels` come from the schema.
+For targets without subscriptions call `shortcuts.refresh()` after external
+updates. Call both controllers' `destroy()` methods when unmounting.
