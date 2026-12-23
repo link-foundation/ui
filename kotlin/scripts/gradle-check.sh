@@ -2,10 +2,14 @@
 # Plugin repositories can intermittently fail before Gradle starts any tasks.
 set -euo pipefail
 
+# Show individual warnings in CI. Enable plugin stack traces only on demand.
+if [[ "${GRADLE_DEPRECATION_TRACE:-0}" == 1 ]]; then
+  set -- -Dorg.gradle.deprecation.trace=true "$@"
+fi
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 for attempt in 1 2 3; do
-  if ./gradlew --no-daemon --console=plain "$@" 2>&1 | tee "$log"; then
+  if ./gradlew --no-daemon --console=plain --warning-mode all "$@" 2>&1 | tee "$log"; then
     exit 0
   else
     status=$?

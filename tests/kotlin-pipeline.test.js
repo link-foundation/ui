@@ -118,7 +118,7 @@ itUnless(sandboxed, noPosixShell)(
   () => {
     const cwd = mkdtempSync(join(tmpdir(), 'ui-gradle-'));
     const script = join(process.cwd(), 'kotlin/scripts/gradle-check.sh');
-    function run(message, succeedOn) {
+    function run(message, succeedOn, trace = '0') {
       writeFileSync(join(cwd, 'attempts'), '');
       const result = spawnSync(
         'bash',
@@ -131,6 +131,7 @@ itUnless(sandboxed, noPosixShell)(
             PATH: `${cwd}:${process.env.PATH}`,
             message,
             succeedOn,
+            GRADLE_DEPRECATION_TRACE: trace,
           },
         }
       );
@@ -141,7 +142,9 @@ itUnless(sandboxed, noPosixShell)(
       writeFileSync(
         join(cwd, 'gradlew'),
         `#!/bin/sh
-[ "$*" = "--no-daemon --console=plain :parser-tests:testAndroidHostTest" ] || exit 2
+flags="--no-daemon --console=plain --warning-mode all"
+if [ "$GRADLE_DEPRECATION_TRACE" = 1 ]; then flags="$flags -Dorg.gradle.deprecation.trace=true"; fi
+[ "$*" = "$flags :parser-tests:testAndroidHostTest" ] || exit 2
 printf x >> attempts
 [ "$(cat attempts)" = "$succeedOn" ] && exit 0
 echo "$message" >&2
@@ -151,6 +154,7 @@ exit 7
       );
       const lookup =
         "- Plugin Repositories (could not resolve plugin artifact 'plugin:2.4.21')";
+      expect(run(lookup, 'x', '1')).toEqual([0, 'x']);
       expect(run(lookup, 'xx')).toEqual([0, 'xx']);
       expect(run(lookup, 'never')).toEqual([7, 'xxx']);
       expect(run('There were failing tests', 'xx')).toEqual([7, 'x']);
