@@ -94,8 +94,8 @@ it('partitions long runtime suites without gaps or duplicate unsharded runs', ()
   for (const [os, runtime, count] of [
     ['windows-2025', 'node', 2],
     ['windows-2025', 'deno', 5],
-    ['macos-15', 'bun', 2],
-    ['macos-15', 'node', 2],
+    ['macos-26', 'bun', 2],
+    ['macos-26', 'node', 2],
   ]) {
     const pair = `- os: ${os}\n            runtime: ${runtime}`;
     assert.ok(exclude.includes(pair));

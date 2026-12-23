@@ -153,7 +153,7 @@ jobs:
     name: iOS simulator tests
     needs: plan
     if: needs.plan.outputs.kotlin == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     # Typical run: about 8min (Kotlin/Native toolchain download, compile,
     # simulator boot). 30min stops a hung simulator from blocking the run.
     timeout-minutes: 30

@@ -49,7 +49,7 @@ jobs:
     name: UiDemo render and screenshots (macOS)
     needs: root
     if: github.event_name != 'schedule' && needs.root.outputs.swift == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     # Bound the demo build and capture of both appearances.
     timeout-minutes: 30
     concurrency:

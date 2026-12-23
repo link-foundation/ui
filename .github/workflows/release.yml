@@ -351,7 +351,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        os: [ubuntu-24.04, macos-26, windows-2025]
         runtime: [node, bun, deno]
         # Split slow suites by file without relaxing their budgets (#353).
         exclude:
@@ -361,9 +361,9 @@ jobs:
             runtime: deno
           - os: windows-2025
             runtime: node
-          - os: macos-15
+          - os: macos-26
             runtime: bun
-          - os: macos-15
+          - os: macos-26
             runtime: node
         include:
           - os: windows-2025
@@ -396,16 +396,16 @@ jobs:
           - os: windows-2025
             runtime: node
             shard: 2/2
-          - os: macos-15
+          - os: macos-26
             runtime: bun
             shard: 1/2
-          - os: macos-15
+          - os: macos-26
             runtime: bun
             shard: 2/2
-          - os: macos-15
+          - os: macos-26
             runtime: node
             shard: 1/2
-          - os: macos-15
+          - os: macos-26
             runtime: node
             shard: 2/2
     steps:

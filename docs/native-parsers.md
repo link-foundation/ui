@@ -111,7 +111,7 @@ cd native/swift/LinksNotation && swift test
   errors and invalid literals.
 
 The [Swift workflow](../.github/workflows/swift.yml) qualifies the standalone
-parser and the root renderer package on Ubuntu 24.04 and macOS 15. The
+parser and the root renderer package on Ubuntu 24.04 and macOS 26. The
 [embedded Swift CI guide](../swift/ci/README.md) describes the inputs and
 formatting checks.
 

@@ -4,7 +4,7 @@ The pipeline scripts and reusable workflow come from the
 [Swift pipeline template v0.1.0](https://github.com/link-foundation/swift-ai-driven-development-pipeline-template/tree/0d91d2c3debe528bf92222411806931f44559f40)
 under the Unlicense. The [Swift caller](../../.github/workflows/swift.yml)
 qualifies the root package and the standalone Links Notation parser on
-Ubuntu 24.04 and macOS 15. The caller also renders the macOS demo and uploads
+Ubuntu 24.04 and macOS 26. The caller also renders the macOS demo and uploads
 its light and dark screenshots. Embedded mode leaves publication to this
 [Swift publish workflow](../../.github/workflows/publish-swift.yml).
 
