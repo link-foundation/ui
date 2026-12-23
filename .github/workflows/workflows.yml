@@ -11,6 +11,7 @@ on:
       - 'scripts/check-ci-workflows.mjs'
       - 'scripts/check-status-gate-covers-all-jobs.mjs'
       - 'scripts/check-pipeline-status.sh'
+      - 'scripts/run-with-budget-warning.sh'
       - 'scripts/rerun-unacquired.mjs'
       - 'scripts/github-api.mjs'
   pull_request:
@@ -22,6 +23,7 @@ on:
       - 'scripts/check-ci-workflows.mjs'
       - 'scripts/check-status-gate-covers-all-jobs.mjs'
       - 'scripts/check-pipeline-status.sh'
+      - 'scripts/run-with-budget-warning.sh'
       - 'scripts/rerun-unacquired.mjs'
       - 'scripts/github-api.mjs'
   workflow_dispatch:

@@ -6,7 +6,7 @@
  * Key behavior:
  * - Combines all pending changesets into a single changeset file
  * - Uses the highest version bump type (major > minor > patch)
- * - Preserves all descriptions in chronological order (by file modification time)
+ * - Preserves all descriptions by Git commit time, breaking ties by filename
  * - Removes the individual changeset files after merging
  * - Does nothing if there's only one or no changesets
  * - Fails if any changeset cannot be parsed
