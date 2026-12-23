@@ -118,3 +118,18 @@ All three Gradle projects consulted Google before Central even for JetBrains art
 [Local evidence](977bf51b/local.zip) includes the earlier Android log, marker POM, controlled outage before and after, real desktop task graph resolution with both plugin versions and regression checks for all six repository blocks and the opt-in flag.
 
 By 12:01:50 UTC the browser suite had passed (724 tests, job 158537137307 line 1513), including the external consumer in Chromium and WebKit. Desktop packaging, both Swift packages and Node ran successfully on macOS. Five other jobs had no runner. GitHub identified capacity constraints on [iOS](977bf51b/158537228212.json), [SwiftPM](977bf51b/158537137372.json), [Bun](977bf51b/158538950672.json), [Deno](977bf51b/158538950771.json) and [UiDemo](977bf51b/158555427827.json). The [Kotlin verdict](977bf51b/158550564558.json) correctly named both failed dependencies. That run does not qualify for automatic retries because the desktop job executed and failed.
+
+## PR verification on 2694aaca
+
+At 12:07:46 UTC on December 23, [twelve workflows](2694aaca/runs.tsv) started. [Hosted transcripts](2694aaca/runs.zip) show the Kotlin desktop check passed 45 tests without plugin retries. Android, JVM, JS, Wasm and the iOS simulator each passed 20 tests. The signed publication rehearsal passed.
+
+The first completed [simulator link](https://github.com/link-foundation/ui/actions/runs/51328318124/job/158568931930) on this PR exposed two warnings at lines 261–262. The expanded scanner recognizes Kotlin's single-letter diagnostics. Checking all earlier archives found no other instances. The [Kotlin 2.5.0 plugin source](https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.5.0/kotlin-gradle-plugin-2.5.0-sources.jar) explains both.
+
+- KotlinNativeLink.kt lines 319–324 filters link libraries separately from friend paths. The main compilation had no sources (line 256), so the test link referenced a missing main KLIB. Move the actual parity case model and its parser dependency to commonMain of the test project. The generated examples, assertions and tests stay in commonTest. The published library is unchanged.
+- nativeCacheKindProperties.kt line 16 defaults to four threads. The hosted runner has three processors. Use the supported kotlin.native.parallelThreads property (PropertiesProvider.kt line 902) to request two backend threads for simulator tests. The Kotlin template has no iOS target, and JetBrains/kotlin has GitHub issues disabled.
+
+[macOS Deno](https://github.com/link-foundation/ui/actions/runs/51328318236/job/158570623059) reached the warning at line 6763 and took 225 seconds (6878). Partition the files into two serial shards on one runner, retaining 300 seconds per invocation and the 15-minute backstop. Account for 600 seconds on macOS and 570 on Windows independently. Both fit the 630-second allowance. The test discovers the same five sentinel files exactly once across each partition and confirms a failing shard returns nonzero.
+
+[Local regression output](2694aaca/local.zip) includes the failing and passing configuration checks, both lock checks and 20 JVM tests on the new source layout. The Linux arm64 host still lacks native target support. Hosted iOS execution is the verification for both linker warnings.
+
+Ten workflows passed. Only [SwiftPM](2694aaca/158568767096.json) and [macOS Node](2694aaca/158570623243.json) did not acquire runners. The [release gate](2694aaca/158585992460.json) identified the missing Node leg. Both Swift test packages and the UiDemo rendering check passed.
