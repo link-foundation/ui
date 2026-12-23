@@ -1,0 +1,9 @@
+DRY RUN ONLY POST /repos/link-foundation/ui/actions/runs/51334222358/rerun-failed-jobs
+{"action":"rerun","reason":"","unacquired":["Package desktop app (macos-26)"],"failed":[]}
+DRY RUN ONLY POST /repos/link-foundation/ui/actions/runs/51334222480/rerun-failed-jobs
+{"action":"rerun","reason":"","unacquired":["Verify versioned SwiftPM dependencies (macos-26)"],"failed":[]}
+DRY RUN ONLY POST /repos/link-foundation/ui/actions/runs/51334222243/rerun-failed-jobs
+{"action":"rerun","reason":"","unacquired":["quality / iOS simulator tests"],"failed":[]}
+DRY RUN ONLY POST /repos/link-foundation/ui/actions/runs/51334222434/rerun-failed-jobs
+{"action":"rerun","reason":"","unacquired":["parser / tests (macos-26)","root / tests (macos-26)"],"failed":[]}
+{"action":"skip","reason":"Synced client against released clink failed or was cancelled for another reason","unacquired":["Test runtimes (macos-26, node)","Test runtimes (macos-26, deno)","Test runtimes (macos-26, bun)"],"failed":["Synced client against released clink"]}
