@@ -271,10 +271,16 @@ export function report(stdout, options = {}) {
 }
 
 function runAudit(run, options) {
-  const audit = run('npm', ['audit', '--package-lock-only', '--json'], {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  // Gradle stores its lock without package.json. Prevent npm from walking
+  // up to the repository root and silently auditing a different lock.
+  const audit = run(
+    'npm',
+    ['--prefix', '.', 'audit', '--package-lock-only', '--json'],
+    {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    }
+  );
   if (audit.error) {
     throw audit.error;
   }

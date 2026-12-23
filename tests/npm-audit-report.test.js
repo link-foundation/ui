@@ -56,6 +56,21 @@ const withoutHigh = JSON.stringify({
 });
 
 describe('npm audit report', () => {
+  it('targets the current lock even without a sibling package.json', () => {
+    let args;
+    main({}, (_command, argv) => {
+      args = argv;
+      return { status: 0, stdout: '{"vulnerabilities":{}}' };
+    });
+    expect(args).toEqual([
+      '--prefix',
+      '.',
+      'audit',
+      '--package-lock-only',
+      '--json',
+    ]);
+  });
+
   it('reports each advisory once, not once per dependent package', () => {
     const advisories = collectAdvisories(JSON.parse(moderate));
     expect(advisories.map(({ id }) => id)).toEqual(['GHSA-g3hv-75wg-m249']);
