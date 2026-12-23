@@ -12,7 +12,13 @@ fi
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 for attempt in 1 2 3; do
-  if ./gradlew --no-daemon --console=plain --warning-mode all "$@" 2>&1 | tee "$log"; then
+  # A failed repository can stop Gradle before it tries the next one.
+  # Keep the primary endpoint for the first and final attempts.
+  flags=(--no-daemon --console=plain --warning-mode all)
+  if (( attempt == 2 )); then
+    flags+=(--init-script "$(dirname "$0")/alternate-central.init.gradle.kts")
+  fi
+  if ./gradlew "${flags[@]}" "$@" 2>&1 | tee "$log"; then
     exit 0
   else
     status=$?

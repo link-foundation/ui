@@ -131,6 +131,7 @@ itUnless(sandboxed, noPosixShell)(
             PATH: `${cwd}:${process.env.PATH}`,
             message,
             succeedOn,
+            script,
             GRADLE_DEPRECATION_TRACE: trace,
             GRADLE_RESOLUTION_VERBOSE: verbose,
           },
@@ -144,6 +145,9 @@ itUnless(sandboxed, noPosixShell)(
         join(cwd, 'gradlew'),
         `#!/bin/sh
 flags="--no-daemon --console=plain --warning-mode all"
+if [ "$(cat attempts)" = x ]; then
+  flags="$flags --init-script $(dirname "$script")/alternate-central.init.gradle.kts"
+fi
 if [ "$GRADLE_DEPRECATION_TRACE" = 1 ]; then flags="$flags -Dorg.gradle.deprecation.trace=true"; fi
 if [ "$GRADLE_RESOLUTION_VERBOSE" = 1 ]; then flags="$flags --info"; fi
 [ "$*" = "$flags :parser-tests:testAndroidHostTest" ] || exit 2
