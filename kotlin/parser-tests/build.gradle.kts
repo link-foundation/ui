@@ -120,6 +120,10 @@ kotlin {
         compilations.configureEach {
             packageJson { customField("license", "Unlicense") }
         }
+        compilations.named("test") {
+            // The Node reporter in 3.3.0 requests both HTML and a custom base.
+            packageJson { devDependencies["kotlin-web-helpers"] = "3.5.4" }
+        }
         nodejs()
     }
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)

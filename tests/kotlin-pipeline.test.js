@@ -163,3 +163,19 @@ exit 7
     }
   }
 );
+
+itUnless(sandboxed)(
+  'resolves the corrected Node reporter in the generated Kotlin test workspace',
+  () => {
+    const { packages } = JSON.parse(
+      readFileSync('kotlin/kotlin-js-store/package-lock.json', 'utf8')
+    );
+    const helper = 'kotlin-web-helpers';
+    const pinned =
+      packages['packages/ui-kotlin-checks-parser-tests-test'].devDependencies[
+        helper
+      ];
+    expect(pinned).toBe('3.5.4');
+    expect(packages[`node_modules/${helper}`].version).toBe(pinned);
+  }
+);
