@@ -143,11 +143,14 @@ kotlin {
     }
 
     sourceSets {
+        // The shared Case model gives Native tests a real main KLIB to link.
+        commonMain.dependencies {
+            implementation(libs.links.notation)
+        }
         commonTest {
             kotlin.srcDir(generateParityCases)
             dependencies {
                 implementation(kotlin("test"))
-                implementation(libs.links.notation)
             }
         }
     }

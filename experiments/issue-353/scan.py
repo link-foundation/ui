@@ -18,7 +18,7 @@ for path in sorted(Path(sys.argv[1]).glob('*.zip')):
                     for raw in chunk:
                         line += 1
                         text = re.sub(r'\x1b\[[\d;]*m', '', raw.decode('utf8', 'replace')).strip().partition('Z ')[2]
-                        if not re.search(r'\b(warn(ing)?s?|error|failed|deprecated|deprecationwarning|experimentalwarning|vulnerabilities|timed out|panic|exception|cancelled)\b', text, re.I):
+                        if not re.search(r'^[we]: |\b(warn(ing)?s?|error|failed|deprecated|deprecationwarning|experimentalwarning|vulnerabilities|timed out|panic|exception|cancelled)\b', text, re.I):
                             continue
                         key = re.sub(r'\d+', '#', text)
                         if key not in seen:

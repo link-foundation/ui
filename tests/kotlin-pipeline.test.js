@@ -204,3 +204,21 @@ itUnless(sandboxed)(
     }
   }
 );
+
+itUnless(sandboxed)(
+  'links the parser fixture model on iOS within the hosted CPU count',
+  () => {
+    const src = 'kotlin/parser-tests/src';
+    const model = 'kotlin/io/github/linkfoundation/linksnotation/Case.kt';
+    expect(readFileSync(join(src, 'commonMain', model), 'utf8')).toContain(
+      'internal data class Case('
+    );
+    const quality = readFileSync(
+      '.github/workflows/kotlin-quality.yml',
+      'utf8'
+    );
+    expect(quality).toContain(
+      '-Pkotlin.native.parallelThreads=2 :parser-tests:iosSimulatorArm64Test'
+    );
+  }
+);

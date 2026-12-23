@@ -176,7 +176,8 @@ jobs:
 
       - name: Run the iOS simulator tests
         working-directory: ${{ inputs.project-directory }}
-        run: bash scripts/gradle-check.sh :parser-tests:iosSimulatorArm64Test
+        # Kotlin/Native defaults to four backend threads on this three-core host.
+        run: bash scripts/gradle-check.sh -Pkotlin.native.parallelThreads=2 :parser-tests:iosSimulatorArm64Test
 
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
