@@ -1,7 +1,6 @@
-import process from 'node:process';
+import { runNpm } from '../../../tests/helpers/npm.js';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { loadTheme } from '../src/index.js';
 import {
   compileThemeCss,
@@ -79,8 +78,7 @@ it('retains the emphasized path endpoint and normalized segment controls', async
 });
 it('does not install Material Web, MUI, Roboto or Material Symbols font packages', () => {
   const tree = JSON.parse(
-    execFileSync(
-      process.platform === 'win32' ? 'npm.cmd' : 'npm',
+    runNpm(
       [
         'ls',
         '--workspace',
@@ -92,7 +90,6 @@ it('does not install Material Web, MUI, Roboto or Material Symbols font packages
       {
         encoding: 'utf8',
         maxBuffer: 8 * 1024 * 1024,
-        shell: process.platform === 'win32',
       }
     )
   );

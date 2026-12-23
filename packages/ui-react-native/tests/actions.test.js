@@ -1,7 +1,7 @@
 import { describe, it } from 'test-anywhere';
 import assert from 'node:assert/strict';
-import { createElement } from 'react';
-import { create, act } from 'react-test-renderer';
+import { act, createElement } from 'react';
+import { createRoot } from 'test-renderer';
 import { UiProvider, useUiAction } from '@link-foundation/ui-react/hooks';
 import { createStore } from '@link-foundation/ui-store';
 import { UiNativeView } from './fake-primitives.js';
@@ -14,9 +14,9 @@ describe('native actions', () => {
     globalThis.alert = () => {
       executed = true;
     };
-    let root;
+    const root = createRoot();
     await act(() => {
-      root = create(
+      root.render(
         createElement(UiNativeView, {
           source:
             "ok: button (label OK) (on press (navigate home) (emit save 'alert(1)'))",
@@ -29,7 +29,9 @@ describe('native actions', () => {
       );
     });
     await act(() =>
-      root.root.findByType('Pressable').props.onPress({ nativeEvent: {} })
+      root.container
+        .queryAll((node) => node.type === 'Pressable')[0]
+        .props.onPress({ nativeEvent: {} })
     );
     assert.deepEqual(details[0], {
       source: 'ok',
@@ -50,14 +52,22 @@ describe('native actions', () => {
       useUiAction('save', () => calls++);
       return createElement(UiNativeView, {});
     }
-    let root;
+    const root = createRoot();
     await act(() => {
-      root = create(createElement(UiProvider, { store }, createElement(Host)));
+      root.render(createElement(UiProvider, { store }, createElement(Host)));
     });
-    await act(() => root.root.findByType('Pressable').props.onPress());
+    await act(() =>
+      root.container
+        .queryAll((node) => node.type === 'Pressable')[0]
+        .props.onPress()
+    );
     assert.equal(calls, 1);
     await act(() => store.setProp('ok', 'disabled', ['true']));
-    await act(() => root.root.findByType('Pressable').props.onPress());
+    await act(() =>
+      root.container
+        .queryAll((node) => node.type === 'Pressable')[0]
+        .props.onPress()
+    );
     assert.equal(calls, 1);
     await act(() => root.unmount());
   });

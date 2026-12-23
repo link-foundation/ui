@@ -1,3 +1,4 @@
+import { runNpm } from '../../../tests/helpers/npm.js';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,15 +10,10 @@ it('installs only the localization runtime and runs both public entries offline'
   const cwd = mkdtempSync(join(tmpdir(), 'ui-i18n-'));
   const root = fileURLToPath(new URL('../../../', import.meta.url));
   function npm(...args) {
-    return execFileSync(
-      'npm',
-      [...args, '--ignore-scripts', '--offline', '--silent'],
-      {
-        cwd,
-        encoding: 'utf8',
-        shell: process.platform === 'win32',
-      }
-    ).trim();
+    return runNpm([...args, '--ignore-scripts', '--offline', '--silent'], {
+      cwd,
+      encoding: 'utf8',
+    }).trim();
   }
   function pack(dir) {
     return `file:./${npm('pack', resolve(root, dir))}`;

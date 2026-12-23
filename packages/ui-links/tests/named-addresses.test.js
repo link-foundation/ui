@@ -1,3 +1,4 @@
+import { loadDoubletsWeb } from '../../../tests/helpers/doublets.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -22,7 +23,7 @@ import {
 } from '../src/index.js';
 
 const sqlite = await import('node:sqlite').catch(() => null);
-const doublets = await import('doublets-web').catch(() => null);
+const doublets = await loadDoubletsWeb(import.meta.url);
 
 const graph = `Type: Type Type
 Extends: Type Extends
@@ -96,33 +97,29 @@ test('legacy aliases can use the spelling reserved for structural addresses', ()
   assert.equal(names.getByName('@pair:legacy'), id);
 });
 
-test(
-  'doublets-web keeps named addresses across private slot allocation',
-  { skip: !doublets },
-  () => {
-    const united = new doublets.UnitedLinks(new doublets.LinksConstants());
-    const numeric = fromDoubletsWeb(doublets, united);
-    const original = numeric.create();
-    numeric.update(original, original, original);
-    const open = () =>
-      fromDoubletsWeb(doublets, united, { namedAddresses: true });
-    const links = open();
-    links.createAt('label');
-    links.update('label', original, 'future');
-    const pair = pairAddress('label', 'future');
-    links.createAt(pair);
-    assert.equal(getLink(links, 'future'), null);
-    links.createAt('future');
-    links.delete('future');
-    assert.equal(links.count({ to_id: 'future' }), 2);
-    links.createAt('future');
-    assert.equal(getLink(open(), pair).from_id, 'label');
-    assert.deepEqual(
-      allLinks(links).map(({ id }) => id),
-      [original, pair, 'future', 'label']
-    );
-  }
-);
+test('doublets-web keeps named addresses across private slot allocation', () => {
+  const united = new doublets.UnitedLinks(new doublets.LinksConstants());
+  const numeric = fromDoubletsWeb(doublets, united);
+  const original = numeric.create();
+  numeric.update(original, original, original);
+  const open = () =>
+    fromDoubletsWeb(doublets, united, { namedAddresses: true });
+  const links = open();
+  links.createAt('label');
+  links.update('label', original, 'future');
+  const pair = pairAddress('label', 'future');
+  links.createAt(pair);
+  assert.equal(getLink(links, 'future'), null);
+  links.createAt('future');
+  links.delete('future');
+  assert.equal(links.count({ to_id: 'future' }), 2);
+  links.createAt('future');
+  assert.equal(getLink(open(), pair).from_id, 'label');
+  assert.deepEqual(
+    allLinks(links).map(({ id }) => id),
+    [original, pair, 'future', 'label']
+  );
+});
 
 test('named addresses survive an offline restart and synchronize unchanged', async () => {
   const links = createMemoryLinks();

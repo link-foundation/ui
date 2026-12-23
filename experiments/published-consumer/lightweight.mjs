@@ -1,3 +1,4 @@
+import { runNpm } from '../../tests/helpers/npm.js';
 // Run explicitly after publishing. The normal suite tests packed workspaces offline.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -9,9 +10,8 @@ import { it } from 'node:test';
 function checkConsumer(packages, imports, checkTree) {
   const cwd = mkdtempSync(join(tmpdir(), 'ui-public-'));
   const npm = (...args) =>
-    execFileSync('npm', args, {
+    runNpm(args, {
       cwd,
-      shell: process.platform === 'win32',
       encoding: 'utf8',
     });
   try {

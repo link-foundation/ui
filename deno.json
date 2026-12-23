@@ -1,5 +1,8 @@
 {
   "nodeModulesDir": "auto",
+  "allowScripts": {
+    "deny": ["npm:node-pty@1.1.0"]
+  },
   "test": {
     "include": ["tests/", "packages/"],
     "exclude": ["examples/", "node_modules/", "packages/*/node_modules/"]

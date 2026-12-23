@@ -1,10 +1,4 @@
-/**
- * Every storage keeps the same doublets interface: memory, SQLite
- * (node:sqlite) and doublets-web run the same cases. A storage this runtime
- * cannot load (doublets-web is a WebAssembly module built for bundlers; Bun
- * does not load it) is reported as skipped with the reason in the test
- * names, as in ui-store's web-adapter tests.
- */
+import { loadDoubletsWeb } from '../../../tests/helpers/doublets.js';
 
 import { describe, it, expect } from 'test-anywhere';
 import {
@@ -32,6 +26,7 @@ async function unavailable(open) {
   }
 }
 
+const doublets = await loadDoubletsWeb(import.meta.url);
 const storages = [
   ['memory', () => createMemoryLinks()],
   [
@@ -41,10 +36,10 @@ const storages = [
       return createSqlLinks(new DatabaseSync(':memory:'));
     },
   ],
-  ['doublets-web', () => openDoubletsWebLinks()],
+  ['doublets-web', () => openDoubletsWebLinks(() => doublets)],
 ];
 const reasons = await Promise.all(
-  storages.map(([, open]) => unavailable(open))
+  storages.map(([name, open]) => (name === 'SQLite' ? unavailable(open) : null))
 );
 
 storages.forEach(([name, open], index) => {

@@ -121,8 +121,11 @@ describe('persistLayer', () => {
     }
     expect(error instanceof TypeError).toBe(true);
     const saved = {
-      localStorage: globalThis.localStorage,
-      sessionStorage: globalThis.sessionStorage,
+      localStorage: Object.getOwnPropertyDescriptor(globalThis, 'localStorage'),
+      sessionStorage: Object.getOwnPropertyDescriptor(
+        globalThis,
+        'sessionStorage'
+      ),
     };
     const local = memoryStorage();
     const session = memoryStorage();
@@ -143,7 +146,11 @@ describe('persistLayer', () => {
       expect([...session.data.keys()]).toEqual([STORAGE_KEYS.session]);
     } finally {
       for (const [name, value] of Object.entries(saved)) {
-        Object.defineProperty(globalThis, name, { value, configurable: true });
+        if (value) {
+          Object.defineProperty(globalThis, name, value);
+        } else {
+          delete globalThis[name];
+        }
       }
     }
   });
