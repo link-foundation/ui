@@ -313,6 +313,8 @@ jobs:
   test:
     name: Test runtimes
     runs-on: ${{ matrix.os }}
+    env:
+      BOUNDED_RUN_TRACE: ${{ vars.BOUNDED_RUN_TRACE }}
     # Each runtime uses one runner for two sequential shards on macOS,
     # as do Node and Bun on Linux. Each shard and each Windows probe owns an explicit
     # budget below (see scripts/run-with-budget-warning.sh); this cap is

@@ -14,15 +14,17 @@ import { isProcessAlive } from './helpers/process-state.js';
 // like cmd.exe starting npx: only a tree kill ends both.
 const GRANDCHILD = `
 import { readProcess } from ${JSON.stringify(new URL('./helpers/process-state.js', import.meta.url).href)};
+// Deliberately take longer than the 100 ms timeout that starts at readiness.
+await new Promise((done) => setTimeout(done, 200));
 console.log('grandchild ' + JSON.stringify(readProcess(process.pid)));
-setInterval(() => {}, 1000);
+setTimeout(() => process.exit(1), 30000);
 `;
 const PARENT = `
 const { spawn } = require('node:child_process');
 spawn(process.execPath, ['--input-type=module', '-e', ${JSON.stringify(GRANDCHILD)}], {
   stdio: 'inherit',
 });
-setInterval(() => {}, 1000);
+setTimeout(() => process.exit(1), 30000);
 `;
 
 function descendant(stdout) {
@@ -69,6 +71,28 @@ describe('killTree', () => {
   });
 });
 
+// The grandchild prints its identity once it owns both pipes. Trigger the
+// short timeout only then, independently of Windows process startup time.
+async function timeoutFixture(source, options = {}) {
+  const events = [];
+  let failure;
+  try {
+    await runBounded('node', ['-e', source], {
+      startupTimeout: HANG_GUARD_MS,
+      timeout: 100,
+      trace: (entry) => events.push(entry.event),
+      ...options,
+    });
+  } catch (error) {
+    failure = error;
+  }
+  assert.ok(failure, 'the command must not succeed');
+  assert.equal(failure.timedOut, true);
+  assert.match(failure.message, /timed out after 100 ms/);
+  const identity = descendant(failure.stdout);
+  return { events, identity };
+}
+
 describe('runBounded', () => {
   itUnless(sandboxed)(
     'returns the output of a successful command',
@@ -109,20 +133,28 @@ describe('runBounded', () => {
   );
 
   itUnless(sandboxed)(
+    'bounds startup when a child never signals readiness',
+    async () => {
+      await assert.rejects(
+        runBounded('node', ['-e', 'setTimeout(() => process.exit(1), 30000)'], {
+          startupTimeout: 200,
+          timeout: 100,
+        }),
+        (error) =>
+          error.timedOut && /timed out after 200 ms/.test(error.message)
+      );
+    }
+  );
+
+  itUnless(sandboxed)(
     'kills descendants on timeout and reports the timeout',
     async () => {
-      let failure;
-      try {
-        await runBounded('node', ['-e', PARENT], { timeout: 2000 });
-      } catch (error) {
-        failure = error;
-      }
-      assert.ok(failure, 'the command must not succeed');
-      expect(failure.timedOut).toBe(true);
-      expect(failure.message).toContain('timed out after 2000 ms');
-      // The pipes closed by themselves, so no descendant kept them open.
-      expect(failure.elapsedMs).toBeLessThan(6000);
-      const identity = descendant(failure.stdout);
+      const { events, identity } = await timeoutFixture(PARENT);
+      // Verify the pipes closed naturally, even if taskkill itself took time.
+      assert.ok(events.includes('ready'));
+      assert.ok(events.includes('timeout'));
+      assert.ok(!events.includes('force-close'));
+      assert.equal(events.at(-1), 'close');
       // taskkill returns before Windows finishes tearing processes down.
       for (
         let attempt = 0;
@@ -144,18 +176,9 @@ describe('runBounded', () => {
         "stdio: 'inherit'",
         "stdio: 'inherit', detached: true"
       );
-      let failure;
-      try {
-        await runBounded('node', ['-e', escaped], {
-          timeout: 1000,
-          closeAfterKillMs: 500,
-        });
-      } catch (error) {
-        failure = error;
-      }
-      assert.ok(failure, 'the command must not succeed');
-      expect(failure.timedOut).toBe(true);
-      const identity = descendant(failure.stdout);
+      const { identity } = await timeoutFixture(escaped, {
+        closeAfterKillMs: 500,
+      });
       if (isProcessAlive(identity)) {
         process.kill(identity.pid, 'SIGKILL');
       }
