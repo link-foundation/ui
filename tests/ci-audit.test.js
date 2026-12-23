@@ -249,6 +249,11 @@ it('builds the same locked clink in CI and both reproduction guides', () => {
   )[0];
   assert.ok(job.includes("CARGO_BUILD_JOBS: '1'"));
   assert.ok(job.includes("CARGO_PROFILE_RELEASE_OPT_LEVEL: '0'"));
+  assert.match(
+    job,
+    /"Install Chromium" npx playwright install --only-shell chromium$/m
+  );
+  assert.doesNotMatch(job, /--with-deps/);
   for (const guide of [
     'packages/ui-links/README.md',
     'examples/deepcase/README.md',
