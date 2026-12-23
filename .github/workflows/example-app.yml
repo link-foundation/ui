@@ -118,7 +118,7 @@ jobs:
   desktop-package:
     needs: native-scope
     if: needs.native-scope.outputs.tested-base == ''
-    name: Package desktop app (${{ matrix.os }})
+    name: Package desktop app
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     concurrency:
