@@ -20,9 +20,17 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  native-scope:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/native-scope.yml
+
   root:
+    needs: native-scope
     uses: ./.github/workflows/swift-ci.yml
     with:
+      tested-base: ${{ needs.native-scope.outputs.tested-base }}
       mode: embedded
       pipeline-directory: swift/ci
       package-directory: '.'
@@ -36,8 +44,10 @@ jobs:
         docs/case-studies/issue-1/samples
 
   parser:
+    needs: native-scope
     uses: ./.github/workflows/swift-ci.yml
     with:
+      tested-base: ${{ needs.native-scope.outputs.tested-base }}
       mode: embedded
       pipeline-directory: swift/ci
       package-directory: native/swift/LinksNotation
@@ -118,6 +128,7 @@ jobs:
     if: >-
       !cancelled()
     needs:
+      - native-scope
       - root
       - parser
       - ui-swift-macos

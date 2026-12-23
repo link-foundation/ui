@@ -5,6 +5,10 @@ name: Kotlin quality
 on:
   workflow_call:
     inputs:
+      tested-base:
+        description: Previously tested PR head before development logs were added
+        type: string
+        default: ''
       project-directory:
         description: Gradle coordinator directory relative to the checkout.
         type: string
@@ -45,7 +49,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-kotlin-plan
       cancel-in-progress: true
     outputs:
-      kotlin: ${{ steps.paths.outputs.kotlin }}
+      kotlin: ${{ inputs.tested-base != '' && 'false' || steps.paths.outputs.kotlin }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

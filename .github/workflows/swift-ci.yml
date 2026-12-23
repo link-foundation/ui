@@ -10,6 +10,10 @@ on:
         description: Whether Swift inputs changed
         value: ${{ jobs.detect.outputs.swift }}
     inputs:
+      tested-base:
+        description: Previously tested PR head before development logs were added
+        type: string
+        default: ''
       full-validation:
         description: Check the full tree before publishing pending changesets
         type: boolean
@@ -83,7 +87,8 @@ jobs:
       - name: Determine check scopes
         id: scope
         env:
-          CI_BASE: ${{ steps.snapshot.outputs.base }}
+          # Only narrow the build scope. Quality scans the full commit range.
+          CI_BASE: ${{ inputs.tested-base || steps.snapshot.outputs.base }}
         run: python3 "$PIPELINE/scope.py" "$CI_BASE" "$SWIFT_PACKAGE" "$PIPELINE" "$SWIFT_SOURCES" "$SWIFT_MODE"
 
   quality:

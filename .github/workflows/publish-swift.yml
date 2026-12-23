@@ -3,6 +3,8 @@ name: Publish Swift packages
 on:
   pull_request:
     paths:
+      - '.github/workflows/native-scope.yml'
+      - 'scripts/native-scope.mjs'
       - '.github/workflows/publish-swift.yml'
       - 'scripts/publish-swift.py'
       - 'experiments/check-swift-publication.py'
@@ -25,7 +27,15 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  native-scope:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/native-scope.yml
+
   verify:
+    needs: native-scope
+    if: needs.native-scope.outputs.tested-base == ''
     name: Verify versioned SwiftPM dependencies
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25

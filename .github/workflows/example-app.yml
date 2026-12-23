@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
+      - '.github/workflows/native-scope.yml'
+      - 'scripts/native-scope.mjs'
       - 'examples/universal-app/**'
       - 'examples/react/**'
       - 'packages/*/src/**'
@@ -20,6 +22,8 @@ on:
     branches:
       - main
     paths:
+      - '.github/workflows/native-scope.yml'
+      - 'scripts/native-scope.mjs'
       - 'examples/universal-app/**'
       - 'examples/react/**'
       - 'packages/*/src/**'
@@ -45,6 +49,12 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  native-scope:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/native-scope.yml
+
   web-build:
     name: Build web app
     runs-on: ubuntu-24.04
@@ -106,6 +116,8 @@ jobs:
         run: npm --prefix examples/react run build
 
   desktop-package:
+    needs: native-scope
+    if: needs.native-scope.outputs.tested-base == ''
     name: Package desktop app (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -423,6 +435,7 @@ jobs:
     if: >-
       !cancelled()
     needs:
+      - native-scope
       - web-build
       - react-example
       - desktop-package

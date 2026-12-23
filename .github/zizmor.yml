@@ -29,6 +29,7 @@ rules:
       - action.yml
       - javascript-first-example.yml
       - swift.yml
+      - publish-swift.yml
       - links.yml
       - security.yml
       - ui-tests.yml
