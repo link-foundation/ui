@@ -177,3 +177,11 @@ On December 23 at 14:47:03–04 UTC [twelve workflows](08f1c807/runs.tsv) starte
 Split each configured root into three independent shards with a distinct concurrency group. This adds one Windows job and preserves the 300-second deadline, 70% warning and all nine probes per runner. [Local tests](08f1c807/local.zip) cover discovery, exclusion, nonempty shards, injected failure, concurrency and budgets. Run `node --test tests/{deno-shards,ci-audit,ci-timeouts,workflow-reliability}.test.js` in Bash. All 63 passed.
 
 Seven workflows passed including 724 browser tests. GitHub [confirmed](08f1c807/annotations.json) no macOS runner for desktop packaging, SwiftPM verification, the simulator, Swift parser or the three runtimes. Only the dependent verdicts failed.
+
+## PR verification on 221a9ce8
+
+On December 23 at 15:26:07–08 UTC [twelve workflows](221a9ce8/runs.tsv) started. In the [release matrix](https://github.com/link-foundation/ui/actions/runs/51368522700) Windows Deno repository shards passed in 107, 129 and 84 seconds. Package shards took 142, 147 and 83 seconds. All six were below 210 seconds. See step times in 51368522700/jobs.json in the [archive](221a9ce8/runs.zip).
+
+[File validation](https://github.com/link-foundation/ui/actions/runs/51368522700/job/158707389710) lines 478–480 warned at 1,355 lines after adding the sixth Windows Deno job and discovery roots. Flow-style mappings keep one Windows job per line. The parsed workflows were identical, including all 11 Windows jobs. The test now compares parsed matrix entries with the expected partitions and the discovery roots from deno.json. [Local evidence](221a9ce8/local.zip) shows 1,324 lines without a warning and all 423 focused checks passing. Run `bash scripts/check-file-line-limits.sh` and `node --test tests/{ci-audit,bun-shards,deno-shards,ci-timeouts,workflow-reliability,visible-skips,check-file-line-limits}.test.js` in Bash.
+
+Eight workflows passed including Kotlin and browser tests. GitHub [confirmed](221a9ce8/annotations.json) seven unavailable macOS runners. SwiftPM verification had no transcript on macOS. Desktop packaging, both Swift test suites and three runtimes failed their dependent gates (210–211, 198–199 and 263–264).
