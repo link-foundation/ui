@@ -1242,11 +1242,11 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.x
-      - run: bash scripts/run-with-budget-warning.sh 90 "Dependency install" npm ci
+      - run: bash scripts/run-with-budget-warning.sh 60 "Dependency install" npm ci
       - name: Install released server with permissions and subscriptions
         env:
           CARGO_BUILD_JOBS: '1'
-        run: bash scripts/run-with-budget-warning.sh 350 "Build clink" cargo install link-cli --version 3.8.0 --locked
+        run: bash scripts/run-with-budget-warning.sh 440 "Build clink" cargo install link-cli --version 3.8.0 --locked
       - name: Replay client tests against both servers on Node, Bun and Deno
         env:
           CLINK: clink
@@ -1260,9 +1260,9 @@ jobs:
         env:
           CLINK: clink
         run: |
-          bash scripts/run-with-budget-warning.sh 80 "Deepcase install" npm --prefix examples/deepcase ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+          bash scripts/run-with-budget-warning.sh 60 "Deepcase install" npm --prefix examples/deepcase ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
           node examples/deepcase/build.mjs
-          bash scripts/run-with-budget-warning.sh 110 "Install Chromium" npx playwright install --with-deps chromium
+          bash scripts/run-with-budget-warning.sh 70 "Install Chromium" npx playwright install --with-deps chromium
           npx --offline playwright test --config examples/deepcase/playwright.config.mjs
 
   # GitHub reports jobs killed by timeout-minutes as cancelled rather than
