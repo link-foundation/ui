@@ -239,3 +239,20 @@ itUnless(sandboxed, noPosixShell)(
     assert.match(verdict.stdout, /Failing jobs: ios/);
   }
 );
+
+it('builds the same locked clink in CI and both reproduction guides', () => {
+  const job = release
+    .split('\n  clink-client:\n')[1]
+    .split('\n  pipeline-status:')[0];
+  const command = job.match(
+    /cargo install link-cli --version \d+\.\d+\.\d+ --locked/
+  )[0];
+  assert.ok(job.includes("CARGO_BUILD_JOBS: '1'"));
+  assert.ok(job.includes("CARGO_PROFILE_RELEASE_OPT_LEVEL: '0'"));
+  for (const guide of [
+    'packages/ui-links/README.md',
+    'examples/deepcase/README.md',
+  ]) {
+    assert.ok(read(guide).includes(command), guide);
+  }
+});

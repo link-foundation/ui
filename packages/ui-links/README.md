@@ -657,7 +657,7 @@ also shared with clink 2.1.1, following
 ### Verify against a released server
 
 ```sh
-CARGO_BUILD_JOBS=1 cargo install link-cli --version 2.1.1 --locked
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_OPT_LEVEL=0 cargo install link-cli --version 3.8.0 --locked
 CLINK=clink node --test --test-timeout=30000 packages/ui-links/tests/client.test.js packages/ui-links/tests/clink.test.js
 node examples/ui-links-permissions.mjs --server clink
 ```
@@ -670,7 +670,7 @@ remapping, subscription delivery, permission loss, unsubscribe, and reference
 grants that leave their targets unreadable. The synced
 triplets client does its creates, reads, updates, deletes and queries through
 `clink --serve --triplets` the same way. Without
-`CLINK`, the external-server tests visibly skip; CI installs clink 2.1.1 and
+`CLINK`, the external-server tests visibly skip; CI installs clink 3.8.0 and
 runs them on Node.js, Bun and Deno, then runs the permissions example against
 both servers. Each fixture uses a temporary directory and an ephemeral local
 TCP port, and closes its connections and server before removing its own data.

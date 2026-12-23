@@ -1246,6 +1246,9 @@ jobs:
       - name: Install released server with permissions and subscriptions
         env:
           CARGO_BUILD_JOBS: '1'
+          # This disposable server exercises protocol behavior. Skip the costly
+          # optimizer but keep the release profile's runtime checks unchanged.
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: '0'
         run: bash scripts/run-with-budget-warning.sh 440 "Build clink" cargo install link-cli --version 3.8.0 --locked
       - name: Replay client tests against both servers on Node, Bun and Deno
         env:

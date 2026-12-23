@@ -7,9 +7,11 @@
 GitHub reports a job killed by `timeout-minutes` as **cancelled**, not
 **failed**. `scripts/check-pipeline-status.sh` turns an unexplained cancellation
 into an error. It excuses a cancellation only when the tested commit is no
-longer the branch head _and_ that specific job has a literal
-`cancel-in-progress: true`; `false`, inherited defaults, expressions, and
-unreadable workflow configuration all fail closed. Before this per-job check,
+longer the branch head _and_ the job allows cancellation through a literal
+`cancel-in-progress: true` or the release workflow's exact non-main ref
+condition with a known GitHub ref. Unknown expressions, missing refs for that
+condition, disabled cancellation and unreadable configuration fail closed.
+Before this per-job check,
 a moved pull request branch could make a genuine suite timeout look like a
 harmless superseded run. Even on `main`, the resulting error could not say which
 deadline was blown, because no step owned a deadline.

@@ -13,7 +13,7 @@ From the repository root, after `npm ci`:
 ```sh
 # Browser dependencies are isolated from ui-links' runtime dependencies.
 npm --prefix examples/deepcase ci --ignore-scripts --legacy-peer-deps
-CARGO_BUILD_JOBS=1 cargo install link-cli --version 2.1.1 --locked
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_OPT_LEVEL=0 cargo install link-cli --version 3.8.0 --locked
 node examples/deepcase/build.mjs
 node examples/deepcase/serve.mjs
 ```
