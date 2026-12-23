@@ -133,3 +133,11 @@ The first completed [simulator link](https://github.com/link-foundation/ui/actio
 [Local regression output](2694aaca/local.zip) includes the failing and passing configuration checks, both lock checks and 20 JVM tests on the new source layout. The Linux arm64 host still lacks native target support. Hosted iOS execution is the verification for both linker warnings.
 
 Ten workflows passed. Only [SwiftPM](2694aaca/158568767096.json) and [macOS Node](2694aaca/158570623243.json) did not acquire runners. The [release gate](2694aaca/158585992460.json) identified the missing Node leg. Both Swift test packages and the UiDemo rendering check passed.
+
+## PR verification on e9cded7b
+
+At 12:38:38 UTC on December 23, [twelve workflows](e9cded7b/runs.tsv) started. The [job transcripts](e9cded7b/runs.zip) show the [clink job](https://github.com/link-foundation/ui/actions/runs/51334222735/job/158588888627) reached its Chromium setup deadline before downloading a browser. Lines 1737–1752 show 13 system package upgrades, nine installations and 22.7 MB of downloads. The first font took 35 seconds. The command exited with [status 124](e9cded7b/158588888627.json) during a second font download.
+
+The [Ubuntu 24.04 image](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md) includes Chrome and its shared libraries. The Deepcase configuration uses default headless Chromium. Install the pinned Playwright shell with `npx playwright install --only-shell chromium` and keep the 70-second limit. This removes the redundant system upgrades and the unused full browser. The [local evidence](e9cded7b/local.zip) includes the CLI dry run, the failing old configuration, 28 passing workflow and budget tests after the change, and the Linux and Windows runtime measurements.
+
+GitHub could not acquire any of the eight macOS runners. The [release gate](e9cded7b/158610441918.json) reported both the unstarted matrix and the clink failure (lines 263–264). A [dry run](e9cded7b/decisions.log) of rerunUnacquired against the five failed runs used the live GitHub GET responses and recorded the proposed POST requests without sending them. Only Example app, SwiftPM, Kotlin and Swift qualified. The mixed failure correctly blocked the release retry. Seven workflows passed, including UI tests and Security.
