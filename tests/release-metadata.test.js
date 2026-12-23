@@ -29,6 +29,7 @@ describe('release metadata attestation', () => {
         git(cwd, 'init', '-q');
         git(cwd, 'config', 'user.email', 'test@example.com');
         git(cwd, 'config', 'user.name', 'Test');
+        git(cwd, 'config', 'core.autocrlf', 'false');
         mkdirSync(join(cwd, '.changeset'));
         writeFileSync(join(cwd, '.changeset', 'fix.md'), '# fix\n');
         writeFileSync(join(cwd, 'package.json'), '{}\n');
