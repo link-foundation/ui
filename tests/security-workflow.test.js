@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'test-anywhere';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 const workflowPath = '.github/workflows/security.yml';
 const workflow = existsSync(workflowPath)
@@ -22,23 +22,14 @@ function getJobBlock(jobName) {
   return lines.slice(start, end === -1 ? lines.length : end).join('\n');
 }
 
-function listPackageLocks(directory = '.') {
-  const locks = [];
-
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === '.git' || entry.name === 'node_modules') {
-      continue;
-    }
-
-    const path = join(directory, entry.name);
-    if (entry.isDirectory()) {
-      locks.push(...listPackageLocks(path));
-    } else if (entry.name === 'package-lock.json') {
-      locks.push(relative('.', path).replaceAll('\\', '/'));
-    }
-  }
-
-  return locks.sort();
+// A local Gradle build also generates an untracked copy under kotlin/build.
+function listPackageLocks() {
+  return execFileSync('git', ['ls-files', '-z', '--', '*package-lock.json'], {
+    encoding: 'utf8',
+  })
+    .split('\0')
+    .filter(Boolean)
+    .sort();
 }
 
 describe('security workflow', () => {

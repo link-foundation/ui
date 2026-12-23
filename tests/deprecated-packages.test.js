@@ -21,6 +21,7 @@ const LOCKFILES = [
   'examples/react/package-lock.json',
   'examples/react-native/package-lock.json',
   'examples/vue/package-lock.json',
+  'kotlin/kotlin-js-store/package-lock.json',
 ];
 
 function deprecatedPackages(lockfile) {
