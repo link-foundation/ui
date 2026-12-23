@@ -161,3 +161,11 @@ The [JVM, JS and Wasm job](https://github.com/link-foundation/ui/actions/runs/51
 Lines 368–369 showed a second error when there were no test results after configuration failed. The summary also accepted a lone JVM result for a job requiring three targets (summary-actual in the local archive). Print any available results on failure. After a successful build, require XML with executed tests and no errors or failures for each expected target. `node --test tests/kotlin-pipeline.test.js` covers missing, empty, skipped, failed and complete results. The actual JVM-only report now passes only its matching plan. [Template report](https://github.com/link-foundation/kotlin-ai-driven-development-pipeline-template/issues/18).
 
 Eight workflows passed. GitHub could not assign six macOS jobs. The Kotlin gate reported both the lookup failure and unavailable simulator (283–284), so an acquisition-only retry must refuse this mixed failure. The other jobs were SwiftPM verification, the two Swift tests (Swift gate 198–199) and Bun and Node (release gate 263–264).
+
+## PR verification on 36117f54
+
+All [twelve workflows](36117f54/runs.tsv) started on December 23 at 14:18:37 UTC. The [Kotlin run](https://github.com/link-foundation/ui/actions/runs/51354126483) passed all 145 tests. The [job transcripts](36117f54/runs.zip) show 60 JVM, JS and Wasm tests (349–351), 45 desktop tests (381), 20 Android tests (279) and 20 simulator tests (279), with no failures or skips.
+
+Nine workflows passed. GitHub [confirmed](36117f54/annotations.json) that it could not assign a macOS runner to desktop packaging, either Swift test, Node or Bun. The dependent gates failed as intended.
+
+GitHub refused to serve the combined PR diff at 301 files (HTTP 406). The paginated files API matched all 301 Git objects and all 278 available text patches. Grouping each revision's annotations by job in one file preserved all 91 original responses and restored a reviewable diff. The recorded replay still identifies the same three unacquired jobs across the two historical attempts.
