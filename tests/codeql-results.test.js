@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
@@ -11,7 +10,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'test-anywhere';
 import { itUnless, sandboxed } from './helpers/skip.js';
-import { checkCodeqlUpload } from '../scripts/check-codeql-results.mjs';
+import { HANG_GUARD_MS, runBounded } from './helpers/bounded-run.js';
+import {
+  checkCodeqlResults,
+  checkCodeqlUpload,
+} from '../scripts/check-codeql-results.mjs';
 
 const report = (results = []) => ({
   version: '2.1.0',
@@ -23,7 +26,9 @@ const report = (results = []) => ({
     },
   ],
 });
-function check(reports, log = 'INFO: interpreted') {
+// Exercise the real gate in process. A synchronous Node launch for every
+// malformed record blocked one Windows Deno worker for nearly four minutes.
+function check(reports, log = 'INFO: interpreted', diagnostics = []) {
   const root = mkdtempSync(join(tmpdir(), 'sarif-gate-'));
   try {
     for (const [index, data] of reports.entries()) {
@@ -36,21 +41,57 @@ function check(reports, log = 'INFO: interpreted') {
     if (log !== null) {
       writeFileSync(join(root, 'interpreter', 'interpret.log'), log);
     }
-    return spawnSync(
-      'node',
-      [resolve('scripts/check-codeql-results.mjs'), root],
-      { encoding: 'utf8' }
-    );
+    return checkCodeqlResults(root, (line) => diagnostics.push(line));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 }
+function rejection(reports, log) {
+  const diagnostics = [];
+  assert.throws(
+    () => check(reports, log, diagnostics),
+    /Missing CodeQL SARIF|CodeQL result gate rejected/
+  );
+  return diagnostics.join('\n');
+}
+
 describe('CodeQL local result gate', () => {
+  itUnless(sandboxed)(
+    'reports clean and failing analyses through the CLI',
+    async () => {
+      const root = mkdtempSync(join(tmpdir(), 'sarif-cli-'));
+      const run = () =>
+        runBounded(
+          'node',
+          [resolve('scripts/check-codeql-results.mjs'), root],
+          { timeout: HANG_GUARD_MS }
+        );
+      try {
+        mkdirSync(join(root, 'interpreter'));
+        writeFileSync(
+          join(root, 'interpreter', 'interpret.log'),
+          'INFO: interpreted'
+        );
+        const file = join(root, 'results.sarif');
+        writeFileSync(file, JSON.stringify(report()));
+        assert.match((await run()).stdout, /1 clean report/);
+        writeFileSync(
+          file,
+          JSON.stringify(report([{ ruleId: 'test/finding' }]))
+        );
+        await assert.rejects(
+          run(),
+          (error) => error.code === 1 && /test\/finding/.test(error.stderr)
+        );
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    }
+  );
   itUnless(sandboxed)(
     'accepts explicit clean reports from every language',
     () => {
-      const result = check([report(), report()]);
-      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.equal(check([report(), report()]), 2);
     }
   );
   for (const data of [
@@ -74,7 +115,7 @@ describe('CodeQL local result gate', () => {
     itUnless(sandboxed)(
       `rejects missing, malformed, or unsuccessful evidence ${JSON.stringify(data)}`,
       () => {
-        assert.notEqual(check(data).status, 0);
+        rejection(data);
       }
     );
   }
@@ -92,9 +133,7 @@ describe('CodeQL local result gate', () => {
             },
           ]).runs[0]
         );
-        const result = check([report(), data]);
-        assert.notEqual(result.status, 0);
-        assert.match(result.stdout + result.stderr, /test\/finding/);
+        assert.match(rejection([report(), data]), /test\/finding/);
       }
     );
   }
@@ -199,19 +238,16 @@ describe('CodeQL extraction diagnostics', () => {
               ],
             },
           ];
-          const result = check([data]);
-          assert.equal(
-            result.status,
-            ['note', 'none'].includes(level) ? 0 : 1,
-            result.stderr
-          );
-          if (result.status) {
+          if (['note', 'none'].includes(level)) {
+            assert.equal(check([data]), 1);
+          } else {
+            const diagnostics = rejection([data]);
             for (const text of [
               'extractor/failure',
               'src/example.js:42',
               'Extraction diagnostic',
             ]) {
-              assert.ok(result.stderr.includes(text), result.stderr);
+              assert.ok(diagnostics.includes(text), diagnostics);
             }
           }
         }
@@ -233,8 +269,7 @@ describe('CodeQL extraction diagnostics', () => {
             ],
           },
         ];
-        const result = check([data]);
-        assert.equal(result.status, 0, result.stderr);
+        assert.equal(check([data]), 1);
       }
     );
     for (const value of [
@@ -251,7 +286,7 @@ describe('CodeQL extraction diagnostics', () => {
         () => {
           const data = report();
           data.runs[0].invocations[0][key] = value;
-          assert.notEqual(check([data]).status, 0);
+          assert.match(rejection([data]), /malformed/);
         }
       );
     }
@@ -281,13 +316,12 @@ for (const field of ['message', 'ruleId', 'level', 'diagnostic']) {
         },
       ];
     }
-    const result = check([data]);
-    assert.equal(result.status, 1);
+    const diagnostics = rejection([data]);
     assert.doesNotMatch(
-      result.stderr,
+      diagnostics,
       /::(?:error|add-mask|stop-commands)|##\[error\]/
     );
-    assert.match(result.stderr, /spoof/);
+    assert.match(diagnostics, /spoof/);
   });
 }
 
@@ -299,7 +333,7 @@ itUnless(sandboxed)(
       '',
       'ERROR: While processing path-problem rule actions/cache-poisoning/poisonable-step, got end node that does not appear in graph: Run Step.',
     ]) {
-      assert.equal(check([report()], log).status, 1);
+      assert.match(rejection([report()], log), /interpreter/);
     }
   }
 );
