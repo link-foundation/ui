@@ -120,6 +120,12 @@ export function lucideRecord(
  * @param {string} name
  */
 export async function loadLucideSvg(name) {
+  // Both triangle-alert and triangle-exclamation-point modules expose
+  // the public TriangleAlert alias through the package entry point.
+  if (name === 'triangle-alert') {
+    const { TriangleAlert } = await import('lucide');
+    return iconNodeToSvg(TriangleAlert, LUCIDE_ATTRIBUTES);
+  }
   const module = await import(`lucide/dist/esm/icons/${name}.mjs`);
   return iconNodeToSvg(module.default, LUCIDE_ATTRIBUTES);
 }

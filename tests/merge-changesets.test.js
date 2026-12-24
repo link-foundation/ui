@@ -8,6 +8,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -48,6 +49,38 @@ function runMergeChangesets(root, extraEnv = {}) {
     env: { ...process.env, ...extraEnv },
   });
 }
+
+describe('release note order', () => {
+  itUnless(sandboxed)(
+    'merges the same notes after checkout timestamps change',
+    () => {
+      const { changesetDir, root } = createFixture();
+      function merge(first, second) {
+        for (const [file, time] of [
+          ['a.md', first],
+          ['b.md', second],
+        ]) {
+          writeChangeset(
+            changesetDir,
+            file,
+            `---\n'fixture-package': patch\n---\n\n${file} note.\n`
+          );
+          utimesSync(path.join(changesetDir, file), time, time);
+        }
+        expect(runMergeChangesets(root).status).toBe(0);
+        const output = path.join(changesetDir, readdirSync(changesetDir)[0]);
+        const content = readFileSync(output, 'utf8');
+        rmSync(output);
+        return content;
+      }
+      try {
+        expect(merge(100, 200)).toBe(merge(200, 100));
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    }
+  );
+});
 
 describe('merge-changesets.mjs', () => {
   itUnless(sandboxed)(

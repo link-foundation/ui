@@ -1,3 +1,4 @@
+import { runNpm } from './helpers/npm.js';
 import { after, before, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -38,20 +39,6 @@ function recordArchive(id, filename) {
   });
 }
 
-// Invoke npm directly on Windows. Killing cmd.exe can leave npm holding cwd.
-const windows = process.platform === 'win32';
-const npmArgs = windows
-  ? [
-      join(
-        dirname(
-          execFileSync('node', ['-p', 'process.execPath'], {
-            encoding: 'utf8',
-          }).trim()
-        ),
-        'node_modules/npm/bin/npm-cli.js'
-      ),
-    ]
-  : [];
 const remove = (path) =>
   rmSync(path, { recursive: true, force: true, maxRetries: 3 });
 after(() => remove(archives));
@@ -104,15 +91,11 @@ function consumer(names, verify) {
   }
   const cwd = mkdtempSync(join(archives, 'consumer-'));
   const npm = (...args) =>
-    execFileSync(
-      windows ? 'node' : 'npm',
-      [...npmArgs, ...args, '--offline', '--ignore-scripts'],
-      {
-        cwd,
-        encoding: 'utf8',
-        maxBuffer: 8 * 1024 * 1024,
-      }
-    );
+    runNpm([...args, '--offline', '--ignore-scripts'], {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: 8 * 1024 * 1024,
+    });
   try {
     const roots = names.map((name) => scope + name);
     const modules = collectModules(roots);

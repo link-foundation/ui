@@ -16,6 +16,11 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   ui-tests:
     name: UI tests (Playwright + axe)
@@ -42,6 +47,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # The Playwright image ships Node 24.14.1. jsdom requires >=24.15.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+
       # The container user (root) does not own the runner's workspace or home.
       # Firefox refuses to launch when its home belongs to another user.
       - name: Prepare the checkout and browser home
@@ -53,10 +64,10 @@ jobs:
         run: node scripts/check-playwright-version.mjs
 
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --no-audit --no-fund
 
       - name: Install example app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       - name: Build example app
         run: npm run example:web:build
@@ -74,20 +85,20 @@ jobs:
         run: npm run build --workspace @link-foundation/ui-devmode-extension
 
       - name: Install Expo example dependencies
-        run: npm ci --prefix examples/react-native --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/react-native --no-audit --no-fund
 
       - name: Export Expo example through React Native Web
         run: npm --prefix examples/react-native run build
 
       - name: Test native web keyboard actions and accessibility
-        run: npx playwright test --config examples/react-native/playwright.config.mjs
+        run: npm run test:ui -- --config examples/react-native/playwright.config.mjs
 
       - name: Repeat WebKit overlay theme matrix without retries
         if: env.UPDATE_SNAPSHOTS != 'true'
         env:
           PLAYWRIGHT_HTML_REPORT: playwright-overlay-report
         run: >-
-          npx playwright test packages/ui-components/e2e/overlays.e2e.mjs
+          npm run test:ui -- packages/ui-components/e2e/overlays.e2e.mjs
           --project webkit --grep 'accessible light/dark screenshots|matrix audits settled'
           --repeat-each 3 --workers 1 --retries 0 --output test-results-overlay
 
@@ -105,11 +116,11 @@ jobs:
 
       - name: Run Playwright tests
         if: env.UPDATE_SNAPSHOTS != 'true'
-        run: npx playwright test
+        run: npm run test:ui
 
       - name: Update screenshot baselines
         if: env.UPDATE_SNAPSHOTS == 'true'
-        run: npx playwright test --update-snapshots
+        run: npm run test:ui:update
 
       - name: Retain network performance traces
         if: always()
@@ -147,3 +158,45 @@ jobs:
             packages/*/tests/e2e/__screenshots__/**
           retention-days: 7
           if-no-files-found: error
+
+  # Terminal status gate: runs even when the jobs above fail or are
+  # cancelled, and turns a `timeout-minutes` kill (reported as cancelled)
+  # into a red run. needs is derived and checked by the status-gate-coverage
+  # job in workflows.yml.
+  pipeline-status:
+    name: Pipeline Status
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: check-${{ github.workflow }}-${{ github.ref }}-pipeline-status
+      cancel-in-progress: true
+    # A status function is required: without one the gate inherits the
+    # implicit "every dependency succeeded" condition and is skipped in
+    # exactly the runs it exists to report.
+    if: >-
+      !cancelled()
+    needs:
+      - ui-tests
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+
+      - name: Fail the run when a required job was cancelled or failed
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          REQUIRED_SUCCESS_JOBS: ui-tests
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
+        run: bash scripts/check-pipeline-status.sh

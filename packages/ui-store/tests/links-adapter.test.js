@@ -1,10 +1,4 @@
-/**
- * writeDocumentLinks / readDocumentLinks: a document's doublets in the
- * storages of `@link-foundation/ui-links` (memory, SQLite, IndexedDB through
- * its persistence adapter) and on a links server through a synced client,
- * next to other data. doublets-web is skipped, with the reason in the test
- * name, where it cannot be loaded (Bun).
- */
+import { loadDoubletsWeb } from '../../../tests/helpers/doublets.js';
 
 import { describe, it, expect } from 'test-anywhere';
 import { IDBFactory } from 'fake-indexeddb';
@@ -32,17 +26,9 @@ import { TEXT } from './persistence-helpers.js';
 const store = createStore({ text: TEXT });
 const encoded = encodeDocument(store.toDocument());
 
-let doubletsWeb;
-let reason;
-try {
-  doubletsWeb = await openDoubletsWebLinks();
-} catch (error) {
-  reason = `doublets-web cannot be loaded here: ${error.message}`;
-}
-/** `it`, or `it.skip` with the reason in the name (see web-adapter.test.js). */
-const itWithDoubletsWeb = reason
-  ? (name, fn) => it.skip(`${name} (skipped: ${reason})`, fn)
-  : it;
+const doubletsWeb = await openDoubletsWebLinks(() =>
+  loadDoubletsWeb(import.meta.url)
+);
 
 describe('writeDocumentLinks and readDocumentLinks', () => {
   it('round-trips a document through a memory storage', () => {
@@ -92,7 +78,7 @@ describe('writeDocumentLinks and readDocumentLinks', () => {
     adapters.forEach((adapter) => adapter.close());
   });
 
-  itWithDoubletsWeb('round-trips through doublets-web', () => {
+  it('round-trips through doublets-web', () => {
     const where = writeDocumentLinks(encoded, doubletsWeb);
     expect(readDocumentLinks(doubletsWeb, where).roots).toEqual(
       store.toDocument().roots

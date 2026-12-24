@@ -5,6 +5,10 @@ name: Kotlin quality
 on:
   workflow_call:
     inputs:
+      tested-base:
+        description: Previously tested PR head before development logs were updated
+        type: string
+        default: ''
       project-directory:
         description: Gradle coordinator directory relative to the checkout.
         type: string
@@ -32,6 +36,9 @@ env:
   GIT_CONFIG_COUNT: '1'
   GIT_CONFIG_KEY_0: init.defaultBranch
   GIT_CONFIG_VALUE_0: main
+  GRADLE_RESOLUTION_VERBOSE: ${{ vars.GRADLE_RESOLUTION_VERBOSE }}
+  # Only interactive builds need the Compose development runtime.
+  GRADLE_OPTS: -Dorg.gradle.project.org.jetbrains.compose.hot.reload.disable=true
 
 jobs:
   plan:
@@ -42,7 +49,7 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-kotlin-plan
       cancel-in-progress: true
     outputs:
-      kotlin: ${{ steps.paths.outputs.kotlin }}
+      kotlin: ${{ inputs.tested-base != '' && 'false' || steps.paths.outputs.kotlin }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -110,7 +117,9 @@ jobs:
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
         working-directory: ${{ inputs.project-directory }}/parser-tests
-        run: sh ../scripts/test-summary.sh
+        env:
+          TEST_JOB_STATUS: ${{ job.status }}
+        run: sh ../scripts/test-summary.sh jvmTest jsNodeTest wasmJsNodeTest
 
   android:
     name: Android host tests
@@ -145,13 +154,15 @@ jobs:
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
         working-directory: ${{ inputs.project-directory }}/parser-tests
-        run: sh ../scripts/test-summary.sh
+        env:
+          TEST_JOB_STATUS: ${{ job.status }}
+        run: sh ../scripts/test-summary.sh testAndroidHostTest
 
   ios:
     name: iOS simulator tests
     needs: plan
     if: needs.plan.outputs.kotlin == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     # Typical run: about 8min (Kotlin/Native toolchain download, compile,
     # simulator boot). 30min stops a hung simulator from blocking the run.
     timeout-minutes: 30
@@ -173,12 +184,15 @@ jobs:
 
       - name: Run the iOS simulator tests
         working-directory: ${{ inputs.project-directory }}
-        run: bash scripts/gradle-check.sh :parser-tests:iosSimulatorArm64Test
+        # Kotlin/Native defaults to four backend threads on this three-core host.
+        run: bash scripts/gradle-check.sh -Pkotlin.native.parallelThreads=2 :parser-tests:iosSimulatorArm64Test
 
       - name: Show how many tests each target ran
         if: ${{ !cancelled() }}
         working-directory: ${{ inputs.project-directory }}/parser-tests
-        run: sh ../scripts/test-summary.sh
+        env:
+          TEST_JOB_STATUS: ${{ job.status }}
+        run: sh ../scripts/test-summary.sh iosSimulatorArm64Test
 
   ui-kotlin:
     name: ui-kotlin desktop tests
@@ -225,7 +239,9 @@ jobs:
       - name: Show how many tests ran
         if: ${{ !cancelled() }}
         working-directory: packages/ui-kotlin
-        run: sh ../../kotlin/scripts/test-summary.sh
+        env:
+          TEST_JOB_STATUS: ${{ job.status }}
+        run: sh ../../kotlin/scripts/test-summary.sh desktopTest
 
   ui-kotlin-android:
     name: ui-kotlin signed publication and desktop consumer
@@ -265,7 +281,7 @@ jobs:
           export ORG_GRADLE_PROJECT_signingInMemoryKey
           ORG_GRADLE_PROJECT_signingInMemoryKey="$(gpg --batch --armor --export-secret-keys)"
           export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=''
-          ./gradlew --no-daemon --no-configuration-cache --console=plain \
+          bash ../../kotlin/scripts/gradle-check.sh --no-configuration-cache \
             -PuiKotlinRequireAndroid=true publishAllPublicationsToStagingRepository
 
           cd build/staging-repository/io/github/link-foundation/kotlin
@@ -278,9 +294,10 @@ jobs:
           done
 
       - name: Build the desktop example against the staged artifacts
-        working-directory: examples/kotlin
+        working-directory: packages/ui-kotlin
+        # Serialize access to shared Kotlin task properties (gradle/gradle#29004).
         run: |
-          ../../packages/ui-kotlin/gradlew --no-daemon --console=plain \
+          bash ../../kotlin/scripts/gradle-check.sh --max-workers=1 -p ../../examples/kotlin \
             -PuiKotlinStagingRepository="$GITHUB_WORKSPACE/packages/ui-kotlin/build/staging-repository" build
 
   # Terminal status gate: runs even when the jobs above fail or are
@@ -306,6 +323,10 @@ jobs:
       - ios
       - ui-kotlin
       - ui-kotlin-android
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -315,8 +336,10 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
-      # The shared status script below classifies cancelled jobs.
+      # The terminal script fails on abandoned runners and classifies
+      # cancellations. A second failure here would block safe recovery.
       - name: Check that Gradle jobs match the plan
         if: needs.plan.result == 'success'
         env:
@@ -327,7 +350,7 @@ jobs:
             .plan.outputs.kotlin as $kotlin
             | ($kotlin == "true" or $kotlin == "false")
               and (del(.plan) | all(.[];
-                if .result == "cancelled" then true
+                if .result == "cancelled" or .result == "abandoned" then true
                 elif $kotlin == "true" then .result == "success"
                 else .result == "skipped" end))
           ' <<< "$NEEDS_JSON"
@@ -337,6 +360,7 @@ jobs:
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
           WORKFLOW_FILE: .github/workflows/kotlin-quality.yml
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
         run: bash scripts/check-pipeline-status.sh

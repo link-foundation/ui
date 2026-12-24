@@ -1,9 +1,10 @@
 import groovy.json.JsonSlurper
+import org.jetbrains.kotlin.gradle.targets.js.npm.NpmExtension
 
 // Runs UI’s parser fixtures against the published Links Notation library.
 
 plugins {
-    kotlin("multiplatform") version "2.4.21"
+    kotlin("multiplatform") version "2.5.0"
     id("com.android.kotlin.multiplatform.library") version "9.5.0" apply false
 }
 
@@ -116,10 +117,16 @@ kotlin {
         }
     }
     js {
+        compilations.configureEach {
+            packageJson { customField("license", "Unlicense") }
+        }
         nodejs()
     }
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs {
+        compilations.configureEach {
+            packageJson { customField("license", "Unlicense") }
+        }
         nodejs()
     }
     iosArm64()
@@ -136,12 +143,24 @@ kotlin {
     }
 
     sourceSets {
+        // The shared Case model gives Native tests a real main KLIB to link.
+        commonMain.dependencies {
+            implementation(libs.links.notation)
+        }
         commonTest {
             kotlin.srcDir(generateParityCases)
             dependencies {
                 implementation(kotlin("test"))
-                implementation(libs.links.notation)
             }
         }
     }
+}
+
+// Mocha in the Kotlin/JS runner still requests obsolete transitive tools.
+// Keep the test graph in the same npm lock audit as the other CI tooling.
+rootProject.extensions.configure<NpmExtension> {
+    override("diff", "8.0.3")
+    override("glob", "14.0.7")
+    override("minimatch", "11.0.10")
+    override("serialize-javascript", "7.1.4")
 }

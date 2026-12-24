@@ -98,13 +98,9 @@ function getMultilineIfExpression(jobBlock) {
 
 function evaluateWorkflowIf(expression, context) {
   const javaScriptExpression = expression
-    .replaceAll(
-      "contains(needs.*.result, 'failure')",
-      "Object.values(context.needs).some((job) => job.result === 'failure')"
-    )
-    .replaceAll(
-      "contains(needs.*.result, 'cancelled')",
-      "Object.values(context.needs).some((job) => job.result === 'cancelled')"
+    .replace(
+      /contains\(needs\.\*\.result, '(failure|cancelled|abandoned)'\)/g,
+      "Object.values(context.needs).some((job) => job.result === '$1')"
     )
     .replaceAll('!cancelled()', '!context.cancelled')
     .replaceAll('github.event_name', 'context.github.event_name')
@@ -282,7 +278,7 @@ describe('workflow concurrency policy', () => {
     expectCancellableCheckConcurrency(
       getJobBlock(releaseWorkflow, 'test'),
       'test',
-      "-${{ matrix.runtime }}-${{ matrix.os }}-${{ matrix.shard || '1/1' }}",
+      "-${{ matrix.runtime }}-${{ matrix.os }}-${{ matrix.shard || '1/1' }}-${{ matrix.root || 'all' }}",
       "${{ github.ref != 'refs/heads/main' }}"
     );
 
@@ -306,11 +302,9 @@ describe('workflow concurrency policy', () => {
 
 describe('workflow reliability policy', () => {
   it('sets Git default branch config before checkout initializes repositories', () => {
-    const workflowPaths = [
-      '.github/workflows/example-app.yml',
-      '.github/workflows/release.yml',
-      '.github/workflows/links.yml',
-    ];
+    const workflowPaths = listWorkflowPaths().filter((file) =>
+      readWorkflow(file).includes('uses: actions/checkout@')
+    );
     const gitDefaultBranchEnv = [
       'env:',
       "  GIT_CONFIG_COUNT: '1'",
@@ -322,12 +316,30 @@ describe('workflow reliability policy', () => {
       const workflow = readWorkflow(workflowPath);
       expect(workflow).toContain(gitDefaultBranchEnv);
       expectOrdered(workflow, [
-        'workflow_dispatch:',
         gitDefaultBranchEnv,
         'jobs:',
-        '- uses: actions/checkout@v7',
+        'uses: actions/checkout@',
       ]);
     }
+  });
+
+  it('makes npm cache writers explicit to avoid concurrent saves', () => {
+    const writers = [];
+    for (const file of listWorkflowPaths()) {
+      for (const step of readWorkflow(file)
+        .split(/uses: actions\/setup-node@/)
+        .slice(1)) {
+        const inputs = step.split(/\n {6}- /)[0];
+        if (!inputs.includes('package-manager-cache: false')) {
+          expect(inputs).toContain('cache: npm');
+          writers.push(
+            inputs.match(/cache-dependency-path: (\S+)/)?.[1] ??
+              'package-lock.json'
+          );
+        }
+      }
+    }
+    expect(new Set(writers).size).toBe(writers.length);
   });
 
   it('excludes Vite source HTML from raw lychee file scans', () => {
@@ -542,6 +554,8 @@ describe('manual release quality gates', () => {
     context.cancelled = cancelled;
     context.needs.lint.result = lintResult;
     context.needs.test = { result: testResult };
+    context.needs['npm-audit'] = { result: 'success' };
+    context.needs['clink-client'] = { result: 'success' };
     return context;
   }
 
@@ -564,7 +578,31 @@ describe('manual release quality gates', () => {
     ).toBe(true);
   });
 
-  it('blocks an instant manual release after either quality gate fails', () => {
+  for (const id of ['npm-audit', 'clink-client']) {
+    it(`blocks an instant release when ${id} is skipped`, () => {
+      const job = getJobBlock(
+        readWorkflow('.github/workflows/release.yml'),
+        'instant-release'
+      );
+      const context = getManualReleaseContext({ releaseMode: 'instant' });
+      context.needs[id].result = 'skipped';
+      expect(evaluateWorkflowIf(getMultilineIfExpression(job), context)).toBe(
+        false
+      );
+    });
+  }
+
+  it('blocks an instant release when GitHub abandons a dependency', () => {
+    const workflow = readWorkflow('.github/workflows/release.yml');
+    const condition = getMultilineIfExpression(
+      getJobBlock(workflow, 'instant-release')
+    );
+    const context = getManualReleaseContext({ releaseMode: 'instant' });
+    context.needs['docker-build'] = { result: 'abandoned' };
+    expect(evaluateWorkflowIf(condition, context)).toBe(false);
+  });
+
+  it('blocks an instant manual release after lint or tests fail', () => {
     const workflow = readWorkflow('.github/workflows/release.yml');
     const condition = getMultilineIfExpression(
       getJobBlock(workflow, 'instant-release')

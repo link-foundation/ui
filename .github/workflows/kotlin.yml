@@ -10,11 +10,21 @@ on:
 
 permissions:
   contents: read
+  actions: read
+  checks: read
 
 jobs:
+  native-scope:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/native-scope.yml
+
   quality:
+    needs: native-scope
     uses: ./.github/workflows/kotlin-quality.yml
     with:
+      tested-base: ${{ needs.native-scope.outputs.tested-base }}
       project-directory: kotlin
       additional-paths: |
         packages/ui-kotlin
@@ -23,6 +33,8 @@ jobs:
         docs/spec
         packages/ui-tokens/tests/golden
         docs/case-studies/issue-1/samples
+        .github/workflows/native-scope.yml
+        scripts/native-scope.mjs
         .github/workflows/kotlin.yml
         .github/workflows/kotlin-quality.yml
         .github/workflows/publish-kotlin.yml

@@ -84,10 +84,11 @@ jobs:
       group: check-${{ github.workflow }}-${{ github.ref }}-detect-changes
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     if: github.event_name != 'workflow_dispatch'
+    # Full validation on main also covers earlier failed pushes and multi-commit ranges.
     outputs:
-      js-changed: ${{ steps.changes.outputs.js-changed }}
-      docs-changed: ${{ steps.changes.outputs.docs-changed }}
-      any-code-changed: ${{ steps.changes.outputs.any-code-changed }}
+      js-changed: ${{ github.event_name == 'push' && 'true' || steps.changes.outputs.js-changed }}
+      docs-changed: ${{ github.event_name == 'push' && 'true' || steps.changes.outputs.docs-changed }}
+      any-code-changed: ${{ github.event_name == 'push' && 'true' || steps.changes.outputs.any-code-changed }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -107,11 +108,11 @@ jobs:
   # === FAST CHECKS - run before slow tests for fastest feedback ===
   # See: hive-mind CI/CD best practices principle #5 (fast-fail job ordering)
 
-  # Syntax check all .mjs files with node --check (~7s)
+  # Check tracked JavaScript recursively, including local actions and packages.
   test-compilation:
     name: Test Compilation
     runs-on: ubuntu-24.04
-    # Typical run: <10s. Tight cap fails fast on syntax-check hangs.
+    # The job cap also bounds the full inventory on a cold runner.
     timeout-minutes: 5
     concurrency:
       group: check-${{ github.workflow }}-${{ github.ref }}-test-compilation
@@ -124,7 +125,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check .mjs syntax
+      - name: Check JavaScript syntax
         run: bash scripts/check-mjs-syntax.sh
 
   # Enforce 1500-line limit on .mjs files and release.yml
@@ -206,9 +207,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Install dependencies
-        run: npm ci
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
 
       - name: Check for changesets
         env:
@@ -264,12 +266,13 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Check for secrets
-        run: npx --yes -p secretlint@13.0.7 -p @secretlint/secretlint-rule-preset-recommend@13.0.7 secretlint "**/*"
+        run: bash scripts/run-with-budget-warning.sh 180 "Install and run Secretlint" npx --yes -p secretlint@14.0.1 secretlint "**/*"
 
       - name: Install dependencies
-        run: npm ci
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
 
       - name: Check for pending changesets (PR only)
         id: pending_changesets
@@ -310,15 +313,17 @@ jobs:
   test:
     name: Test runtimes
     runs-on: ${{ matrix.os }}
-    # Typical run: <1min per runtime/OS on warm runners, with Windows
-    # sometimes slower on cold starts. Each test step owns an explicit
+    env:
+      BOUNDED_RUN_TRACE: ${{ vars.BOUNDED_RUN_TRACE }}
+    # Each runtime uses one runner for two sequential shards on macOS,
+    # as do Node and Bun on Linux. Each shard and each Windows probe owns an explicit
     # budget below (see scripts/run-with-budget-warning.sh); this cap is
     # only the backstop behind those budgets, sized so the budgets always
     # expire first. A job killed by timeout-minutes reports *cancelled*,
     # which hides the failure -- see docs/CI-TIMEOUT-BUDGETS.md.
     timeout-minutes: 15
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.runtime }}-${{ matrix.os }}-${{ matrix.shard || '1/1' }}
+      group: check-${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.runtime }}-${{ matrix.os }}-${{ matrix.shard || '1/1' }}-${{ matrix.root || 'all' }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     needs:
       [
@@ -348,35 +353,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        os: [ubuntu-24.04, macos-26, windows-2025]
         runtime: [node, bun, deno]
-        # Windows fixture startup and late file scheduling exhaust Bun/Deno
-        # suite budgets. Native file shards retain discovery and coverage on
-        # independent runners, with unchanged limits (issues #149 and #180).
+        # Split slow suites by file without relaxing their budgets (#353).
         exclude:
-          - os: windows-2025
-            runtime: bun
-          - os: windows-2025
-            runtime: deno
+          - { os: windows-2025, runtime: bun }
+          - { os: windows-2025, runtime: deno }
+          - { os: windows-2025, runtime: node }
         include:
-          - os: windows-2025
-            runtime: bun
-            shard: 1/3
-          - os: windows-2025
-            runtime: bun
-            shard: 2/3
-          - os: windows-2025
-            runtime: bun
-            shard: 3/3
-          - os: windows-2025
-            runtime: deno
-            shard: 1/3
-          - os: windows-2025
-            runtime: deno
-            shard: 2/3
-          - os: windows-2025
-            runtime: deno
-            shard: 3/3
+          - { os: windows-2025, runtime: bun, shard: 1/3 }
+          - { os: windows-2025, runtime: bun, shard: 2/3 }
+          - { os: windows-2025, runtime: bun, shard: 3/3 }
+          # Deno groups adjacent paths. Split each discovery root to spread
+          # the expensive Git and npm fixtures across different runners.
+          - { os: windows-2025, runtime: deno, shard: 1/3, root: tests/ }
+          - { os: windows-2025, runtime: deno, shard: 2/3, root: tests/ }
+          - { os: windows-2025, runtime: deno, shard: 3/3, root: tests/ }
+          - { os: windows-2025, runtime: deno, shard: 1/3, root: packages/ }
+          - { os: windows-2025, runtime: deno, shard: 2/3, root: packages/ }
+          - { os: windows-2025, runtime: deno, shard: 3/3, root: packages/ }
+          - { os: windows-2025, runtime: node, shard: 1/2 }
+          - { os: windows-2025, runtime: node, shard: 2/2 }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -396,15 +393,26 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Install dependencies (Node.js)
         if: matrix.runtime == 'node'
-        run: npm ci
+        shell: bash
+        run: bash scripts/run-with-budget-warning.sh 100 "Dependency install" npm ci
 
       - name: Run tests (Node.js)
         if: matrix.runtime == 'node'
         shell: bash
-        run: bash scripts/run-with-budget-warning.sh 300 "Node.js test suite" npm test
+        env:
+          NODE_SHARD: ${{ matrix.shard || '1/2 2/2' }}
+        run: |
+          read -r -a shards <<< "$NODE_SHARD"
+          status=0
+          for NODE_SHARD in "${shards[@]}"; do
+            echo "Testing shard $NODE_SHARD"
+            bash scripts/run-with-budget-warning.sh 265 "Node.js test suite" node --test --test-shard="$NODE_SHARD" --test-timeout=30000 tests/*.test.js packages/*/tests/*.test.js packages/*/tests/*/*.test.js || status=$?
+          done
+          exit "$status"
 
       - name: Setup Bun
         if: matrix.runtime == 'bun'
@@ -415,13 +423,15 @@ jobs:
       # Reuse the npm lockfile; Bun still executes this matrix leg's tests.
       - name: Install dependencies (Bun)
         if: matrix.runtime == 'bun'
-        run: npm ci
+        shell: bash
+        run: bash scripts/run-with-budget-warning.sh 100 "Dependency install" npm ci
 
       - name: Run tests (Bun)
         if: matrix.runtime == 'bun'
         shell: bash
         env:
-          BUN_SHARD: ${{ matrix.shard || '1/1' }}
+          # Separate CPU-heavy package tests from slow Git and npm fixtures.
+          BUN_SHARD: ${{ matrix.shard || './tests/ ./packages/' }}
           UI_INSTALL_TRACE: ${{ runner.os == 'Windows' && '1' || '' }}
         # --timeout caps an *individual* test at 30s, matching Node's
         # --test-timeout budget while leaving headroom for cold runners.
@@ -430,7 +440,16 @@ jobs:
         # what bounds the whole run.
         # Shard sorting changes file order: isolate globals/module caches so
         # DOM fixtures cannot leak a cached framework runtime into another file.
-        run: bash scripts/run-with-budget-warning.sh 300 "Bun test suite" bun test --timeout 30000 --isolate --shard "$BUN_SHARD"
+        run: |
+          read -r -a shards <<< "$BUN_SHARD"
+          status=0
+          for BUN_SHARD in "${shards[@]}"; do
+            echo "Testing shard $BUN_SHARD"
+            args=("$BUN_SHARD")
+            if [[ "$BUN_SHARD" != ./* ]]; then args=(--shard "$BUN_SHARD"); fi
+            bash scripts/run-with-budget-warning.sh 265 "Bun test suite" bun test --timeout 30000 --isolate "${args[@]}" || status=$?
+          done
+          exit "$status"
 
       - name: Setup Deno
         if: matrix.runtime == 'deno'
@@ -442,7 +461,8 @@ jobs:
         if: matrix.runtime == 'deno'
         shell: bash
         env:
-          DENO_SHARD: ${{ matrix.shard || '1/1' }}
+          DENO_ROOT: ${{ matrix.root }}
+          DENO_SHARD: ${{ matrix.shard || (runner.os == 'macOS' && '1/2') || '1/1' }}
           SITE_BUILD_TRACE: '1'
           PREFLIGHT_FIXTURE_TRACE: ${{ runner.os == 'Windows' && '1' || '' }}
           REPOSITORY_GIT_TRACE: ${{ runner.os == 'Windows' && '1' || '' }}
@@ -456,7 +476,14 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then
             export DENO_JOBS=2
           fi
-          bash scripts/run-with-budget-warning.sh 300 "Deno test suite" deno test -A --parallel --shard "$DENO_SHARD"
+          bash scripts/run-with-budget-warning.sh 300 "Deno test suite" deno test -A --parallel --shard "$DENO_SHARD" ${DENO_ROOT:+"$DENO_ROOT"}
+
+      - name: Complete macOS Deno tests
+        if: ${{ !cancelled() && matrix.runtime == 'deno' && runner.os == 'macOS' }}
+        shell: bash
+        env:
+          SITE_BUILD_TRACE: '1'
+        run: bash scripts/run-with-budget-warning.sh 300 "Deno test suite" deno test -A --parallel --shard 2/2
 
       - name: Repeat Windows Deno release formatter fixture
         if: ${{ !cancelled() && matrix.runtime == 'deno' && runner.os == 'Windows' }}
@@ -466,7 +493,7 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             echo "Release formatter repetition ${attempt}/3"
-            bash scripts/run-with-budget-warning.sh 60 "Windows Deno release formatter" deno test -A tests/changeset-config.test.js
+            bash scripts/run-with-budget-warning.sh 30 "Windows Deno release formatter" deno test -A tests/changeset-config.test.js
           done
 
       - name: Repeat Windows Deno formatter with competing fixture processes
@@ -479,16 +506,16 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             echo "Parallel release formatter repetition ${attempt}/3"
-            bash scripts/run-with-budget-warning.sh 60 "Windows Deno parallel release formatter" deno test -A --parallel tests/changeset-config.test.js tests/bounded-run.test.js tests/check-staged-formatting.test.js tests/check-release-needed.test.js packages/ui-themes/tests/material3-theme.test.js
+            bash scripts/run-with-budget-warning.sh 30 "Windows Deno parallel release formatter" deno test -A --parallel tests/changeset-config.test.js tests/bounded-run.test.js tests/check-staged-formatting.test.js tests/check-release-needed.test.js packages/ui-themes/tests/material3-theme.test.js
           done
 
       - name: Probe Windows pipe inheritance across workers
         if: ${{ !cancelled() && matrix.runtime == 'deno' && runner.os == 'Windows' }}
         shell: bash
         run: |
-          bash scripts/run-with-budget-warning.sh 60 "Node pipe inheritance probe" node experiments/issue-178/pipe-inheritance.mjs
-          bash scripts/run-with-budget-warning.sh 60 "Deno pipe inheritance probe" deno run -A experiments/issue-178/pipe-inheritance.mjs
-          bash scripts/run-with-budget-warning.sh 60 "Deno mixed spawn pipe inheritance probe" deno run -A experiments/issue-178/pipe-inheritance.mjs --mixed
+          bash scripts/run-with-budget-warning.sh 30 "Node pipe inheritance probe" node experiments/issue-178/pipe-inheritance.mjs
+          bash scripts/run-with-budget-warning.sh 30 "Deno pipe inheritance probe" deno run -A experiments/issue-178/pipe-inheritance.mjs
+          bash scripts/run-with-budget-warning.sh 30 "Deno mixed spawn pipe inheritance probe" deno run -A experiments/issue-178/pipe-inheritance.mjs --mixed
 
   # === DOCKER IMAGE BUILD CHECK (pull requests) ===
   # Builds the Dockerfile without pushing so a broken image fails the pull
@@ -575,6 +602,10 @@ jobs:
       - name: Check required documentation sections
         run: bash scripts/check-required-docs.sh
 
+  npm-audit:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant')
+    uses: ./.github/workflows/npm-lock-audit.yml
+
   # Principle 16 of the shared CI/CD best practices: prove the release
   # credentials can write before the expensive jobs spend their minutes
   # (issues #176, #181). A non-empty secret proves nothing -- an expired
@@ -629,6 +660,8 @@ jobs:
         changeset-check,
         lint,
         test,
+        npm-audit,
+        clink-client,
         docker-build,
         validate-docs,
         release-preflight,
@@ -646,11 +679,18 @@ jobs:
       !cancelled() &&
       github.ref == 'refs/heads/main' &&
       github.event_name == 'push' &&
+      needs.detect-changes.result == 'success' &&
+      needs.test-compilation.result == 'success' &&
+      needs.check-file-line-limits.result == 'success' &&
+      needs.validate-docs.result == 'success' &&
       needs.release-preflight.result == 'success' &&
       needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
+      needs.npm-audit.result == 'success' &&
+      needs.clink-client.result == 'success' &&
       !contains(needs.*.result, 'failure') &&
-      !contains(needs.*.result, 'cancelled')
+      !contains(needs.*.result, 'cancelled') &&
+      !contains(needs.*.result, 'abandoned')
     runs-on: ubuntu-24.04
     # Permissions required for npm OIDC trusted publishing
     permissions:
@@ -676,6 +716,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
           registry-url: 'https://registry.npmjs.org'
 
       - name: Remove deprecated npm auth config
@@ -693,7 +734,7 @@ jobs:
         run: bash scripts/run-with-budget-warning.sh 240 "Release dependency install" npm ci
 
       - name: Update npm for OIDC trusted publishing
-        run: node scripts/setup-npm.mjs
+        run: bash scripts/run-with-budget-warning.sh 90 "Update npm" node scripts/setup-npm.mjs
 
       - name: Check for changesets
         id: check_changesets
@@ -740,7 +781,7 @@ jobs:
         # See issue #77.
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: bash scripts/run-with-budget-warning.sh 1800 "npm publish and registry verification" node scripts/publish-to-npm.mjs --should-pull
+        run: bash scripts/run-with-budget-warning.sh 1800 "npm publish and registry verification" node scripts/publish-to-npm.mjs
 
       - name: Smoke-test published npm package
         if: steps.publish.outputs.published == 'true'
@@ -797,6 +838,8 @@ jobs:
         changeset-check,
         lint,
         test,
+        npm-audit,
+        clink-client,
         docker-build,
         validate-docs,
         release-preflight,
@@ -808,8 +851,11 @@ jobs:
       needs.release-preflight.result == 'success' &&
       needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
+      needs.npm-audit.result == 'success' &&
+      needs.clink-client.result == 'success' &&
       !contains(needs.*.result, 'failure') &&
-      !contains(needs.*.result, 'cancelled')
+      !contains(needs.*.result, 'cancelled') &&
+      !contains(needs.*.result, 'abandoned')
     runs-on: ubuntu-24.04
     # A manual release bumps one workspace package.
     env:
@@ -844,16 +890,17 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
           registry-url: 'https://registry.npmjs.org'
 
       - name: Remove deprecated npm auth config
         run: node scripts/sanitize-npm-userconfig.mjs
 
       - name: Install dependencies
-        run: npm ci
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
 
       - name: Update npm for OIDC trusted publishing
-        run: node scripts/setup-npm.mjs
+        run: bash scripts/run-with-budget-warning.sh 90 "Update npm" node scripts/setup-npm.mjs
 
       - name: Version packages and commit to main
         id: version
@@ -1123,9 +1170,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Install dependencies
-        run: npm ci
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
 
       - name: Create changeset file
         env:
@@ -1136,7 +1184,7 @@ jobs:
       - name: Format changeset with Prettier
         run: |
           # Run Prettier on the changeset file to ensure it matches project style
-          npx prettier --write ".changeset/*.md"
+          npx --offline prettier --write ".changeset/*.md"
 
           echo "Formatted changeset files"
 
@@ -1180,17 +1228,21 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.x'
+          package-manager-cache: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.x'
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.x
-      - run: npm ci
+      - run: bash scripts/run-with-budget-warning.sh 60 "Dependency install" npm ci
       - name: Install released server with permissions and subscriptions
         env:
           CARGO_BUILD_JOBS: '1'
-        run: cargo install link-cli --version 2.1.1 --locked
+          # This disposable server exercises protocol behavior. Skip the costly
+          # optimizer but keep the release profile's runtime checks unchanged.
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: '0'
+        run: bash scripts/run-with-budget-warning.sh 440 "Build clink" cargo install link-cli --version 3.8.0 --locked
       - name: Replay client tests against both servers on Node, Bun and Deno
         env:
           CLINK: clink
@@ -1204,10 +1256,12 @@ jobs:
         env:
           CLINK: clink
         run: |
-          npm --prefix examples/deepcase ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+          bash scripts/run-with-budget-warning.sh 60 "Deepcase install" npm --prefix examples/deepcase ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
           node examples/deepcase/build.mjs
-          npx playwright install --with-deps chromium
-          npx playwright test --config examples/deepcase/playwright.config.mjs
+          # Hosted Ubuntu already supplies Chrome's shared libraries. Deepcase
+          # uses Playwright's pinned Chromium headless shell.
+          bash scripts/run-with-budget-warning.sh 70 "Install Chromium" npx playwright install --only-shell chromium
+          npm run test:ui -- --config examples/deepcase/playwright.config.mjs
 
   # GitHub reports jobs killed by timeout-minutes as cancelled rather than
   # failed. Observe every job and excuse only cancellations that the tested
@@ -1230,6 +1284,7 @@ jobs:
       - lint
       - test
       - clink-client
+      - npm-audit
       - docker-build
       - docker-publish-config
       - docker-publish-build
@@ -1239,6 +1294,10 @@ jobs:
       - instant-release
       - docker-publish
       - changeset-pr
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1248,10 +1307,23 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Fail the run when a required job was cancelled or failed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          REQUIRED_SUCCESS_JOBS: >-
+            clink-client release-preflight
+            ${{ github.event_name != 'workflow_dispatch' && 'detect-changes' || '' }}
+            ${{ github.event_name == 'pull_request' && 'version-check' || '' }}
+            ${{ needs.detect-changes.outputs.js-changed == 'true' && 'test-compilation' || '' }}
+            ${{ needs.detect-changes.outputs.docs-changed == 'true' && 'validate-docs' || '' }}
+            ${{ (needs.detect-changes.outputs.docs-changed == 'true' || needs.detect-changes.outputs.any-code-changed == 'true') && 'check-file-line-limits lint' || '' }}
+            ${{ github.event_name == 'pull_request' && needs.detect-changes.outputs.any-code-changed == 'true' && 'changeset-check test docker-build' || '' }}
+            ${{ github.event_name == 'push' && 'test-compilation check-file-line-limits lint test validate-docs npm-audit release' || '' }}
+            ${{ inputs.release_mode == 'instant' && 'lint test npm-audit instant-release' || '' }}
+            ${{ inputs.release_mode == 'changeset-pr' && 'lint changeset-pr' || '' }}
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
         run: bash scripts/check-pipeline-status.sh

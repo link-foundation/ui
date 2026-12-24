@@ -10,6 +10,10 @@ on:
         description: Whether Swift inputs changed
         value: ${{ jobs.detect.outputs.swift }}
     inputs:
+      tested-base:
+        description: Previously tested PR head before development logs were updated
+        type: string
+        default: ''
       full-validation:
         description: Check the full tree before publishing pending changesets
         type: boolean
@@ -47,6 +51,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
   PIPELINE: ${{ inputs.pipeline-directory || 'swift/ci' }}
   SWIFT_PACKAGE: ${{ inputs.package-directory || '.' }}
   SWIFT_SOURCES: ${{ inputs.source-paths || '' }}
@@ -80,7 +87,8 @@ jobs:
       - name: Determine check scopes
         id: scope
         env:
-          CI_BASE: ${{ steps.snapshot.outputs.base }}
+          # Only narrow the build scope. Quality scans the full commit range.
+          CI_BASE: ${{ inputs.tested-base || steps.snapshot.outputs.base }}
         run: python3 "$PIPELINE/scope.py" "$CI_BASE" "$SWIFT_PACKAGE" "$PIPELINE" "$SWIFT_SOURCES" "$SWIFT_MODE"
 
   quality:
@@ -226,11 +234,12 @@ jobs:
     if: >-
       !cancelled() && needs.detect.outputs.swift == 'true' &&
       needs.quality.result == 'success' && needs.dependencies.result == 'success' &&
-      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') &&
+      !contains(needs.*.result, 'abandoned')
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -329,7 +338,7 @@ jobs:
           failed = False
           for name, needed in expected.items():
               result = jobs[name]["result"]
-              if (needed and result != "success") or result in ("failure", "cancelled"):
+              if (needed and result != "success") or result not in ("success", "skipped"):
                   print(f"::error::{name}: {result}")
                   failed = True
           if os.environ["ENABLE_IMAGES"] != "true" and scope.get("container") == "true":

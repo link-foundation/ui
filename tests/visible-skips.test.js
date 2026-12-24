@@ -153,7 +153,7 @@ describe('Deno CI leg', () => {
   it('grants the permissions required by fixture tests', () => {
     // A Windows checkout ends lines with CRLF.
     expect(workflow).toMatch(
-      /"Deno test suite" deno test -A --parallel --shard "\$DENO_SHARD"\r?\n/
+      /"Deno test suite" deno test -A --parallel --shard "\$DENO_SHARD" \$\{DENO_ROOT:\+"\$DENO_ROOT"\}\r?\n/
     );
   });
 });

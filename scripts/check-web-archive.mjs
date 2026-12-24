@@ -32,7 +32,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { validateLycheeReport } from './lychee-report.mjs';
+import {
+  extractErrorsSection,
+  REPORT_LINK,
+  reportLink,
+  validateLycheeReport,
+} from './lychee-report.mjs';
 
 const WAYBACK_API = 'https://archive.org/wayback/available?url=';
 
@@ -61,25 +66,7 @@ function setOutput(name, value) {
  * @param {string} kind - Failure section name; defaults to Errors
  * @returns {string} The errors section, or the whole document when there is none
  */
-export function extractErrorsSection(content, kind = 'Errors') {
-  const lines = content.split('\n');
-  const start = lines.findIndex(
-    (line) => /^#+\s+(Errors|Timeouts) per input\s*$/.exec(line)?.[1] === kind
-  );
-  if (start === -1) {
-    return kind === 'Errors' ? content : '';
-  }
-  const heading = /^(#+)\s/.exec(lines[start])[1].length;
-  const section = [];
-  for (const line of lines.slice(start + 1)) {
-    const next = /^(#+)\s/.exec(line);
-    if (next && next[1].length <= heading) {
-      break; // a sibling or parent heading ends the errors section
-    }
-    section.push(line);
-  }
-  return section.join('\n');
-}
+export { extractErrorsSection } from './lychee-report.mjs';
 
 /**
  * Extract broken links from lychee markdown output.
@@ -103,11 +90,13 @@ export function extractBrokenLinks(content) {
   // anchors the match. Any link shape then qualifies, including the non-HTTP
   // failures (a missing local file, an unresolvable root-relative link) that
   // the Wayback Machine cannot answer.
-  const entryPattern =
-    /^\s*(?:\*|-)\s+\[(?:4\d\d|5\d\d|ERROR|TIMEOUT|UNKNOWN)\]\s+<?([^\s>|)]+)>?/gim;
+  const entryPattern = new RegExp(
+    String.raw`^[ \t]*(?:\*|-)[ \t]+\[(?:4\d\d|5\d\d|ERROR|TIMEOUT|UNKNOWN)\][ \t]+${REPORT_LINK}`,
+    'gim'
+  );
   let match;
   while ((match = entryPattern.exec(section)) !== null) {
-    const link = match[1].trim().replace(/[.,;!?]+$/, '');
+    const link = reportLink(match[1], match[2]);
     if (!link) {
       continue;
     }

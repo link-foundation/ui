@@ -1,11 +1,4 @@
-/**
- * copyToDoubletsWeb: the doublets of a document in a doublets-web
- * `UnitedLinks` store. The real store runs when `doublets-web` (a
- * WebAssembly module built for bundlers) can be loaded by this runtime;
- * otherwise that test is skipped with the reason in its name (`it.skip` is
- * the only skip that Node.js, Bun and Deno all report, and none prints a
- * reason; see tests/helpers/skip.js of the repository).
- */
+import { loadDoubletsWeb } from '../../../tests/helpers/doublets.js';
 
 import { describe, it } from 'test-anywhere';
 import { deepStrictEqual, strictEqual, throws } from 'node:assert';
@@ -33,17 +26,7 @@ function fakeUnitedLinks() {
 
 const encoded = encodeDocument(createStore({ text: TEXT }).toDocument());
 
-let loaded;
-let reason;
-try {
-  loaded = await openDoubletsWeb();
-} catch (error) {
-  reason = `doublets-web cannot be loaded here: ${error.message}`;
-}
-/** `it`, or `it.skip` with the reason in the name. */
-const itWithDoubletsWeb = reason
-  ? (name, fn) => it.skip(`${name} (skipped: ${reason})`, fn)
-  : it;
+const loaded = await openDoubletsWeb(() => loadDoubletsWeb(import.meta.url));
 
 describe('copyToDoubletsWeb', () => {
   it('creates every triple in index order (stand-in store)', () => {
@@ -75,12 +58,9 @@ describe('copyToDoubletsWeb', () => {
     throws(() => copyToDoubletsWeb(forward, fakeUnitedLinks()), RangeError);
   });
 
-  itWithDoubletsWeb(
-    'fills a doublets-web UnitedLinks: count() is the number of triples',
-    () => {
-      const map = copyToDoubletsWeb(encoded, loaded.links);
-      strictEqual(Number(loaded.links.count()), encoded.links.length);
-      strictEqual(map.size, encoded.links.length);
-    }
-  );
+  it('fills a doublets-web UnitedLinks: count() is the number of triples', () => {
+    const map = copyToDoubletsWeb(encoded, loaded.links);
+    strictEqual(Number(loaded.links.count()), encoded.links.length);
+    strictEqual(map.size, encoded.links.length);
+  });
 });

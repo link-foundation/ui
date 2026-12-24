@@ -6,6 +6,13 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+  # Only interactive builds need the Compose development runtime.
+  GRADLE_OPTS: -Dorg.gradle.project.org.jetbrains.compose.hot.reload.disable=true
+
 jobs:
   stage:
     name: Upload a signed deployment to Central Portal
@@ -48,5 +55,5 @@ jobs:
               exit 1
             fi
           done
-          ./gradlew --no-daemon --no-configuration-cache --console=plain \
+          bash ../../kotlin/scripts/gradle-check.sh --no-configuration-cache \
             -PuiKotlinRequireAndroid=true publishToMavenCentral

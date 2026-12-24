@@ -1,0 +1,21 @@
+8:09PM INF 1 commits scanned.
+8:09PM INF scanned ~31877481 bytes (31.88 MB) in 18.4s
+8:09PM WRN leaks found: 771
+8:25PM INF 58 commits scanned.
+8:25PM INF scanned ~32611290 bytes (32.61 MB) in 20.5s
+8:25PM INF no leaks found
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+8:29PM INF Overriding enabled rules: sourcegraph-access-token
+8:29PM INF scanned ~79 bytes (79 bytes) in 213ms
+8:29PM WRN leaks found: 1
+Session checks passed. Prefixed, contextual, unrelated and non-session findings preserved.
+tested-base=2004d10575db06c4f7bd22e491f6ed6c635717d4
+tested-base=2004d10575db06c4f7bd22e491f6ed6c635717d4
+tested-base=2004d10575db06c4f7bd22e491f6ed6c635717d4
+tested-base=2004d10575db06c4f7bd22e491f6ed6c635717d4

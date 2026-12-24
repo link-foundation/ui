@@ -47,19 +47,37 @@ jobs:
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
+          trap-caching: ${{ github.run_attempt == '1' && (github.event_name == 'pull_request' || github.event_name == 'push') }}
           config-file: ./.github/codeql/codeql-config.yml
 
       - name: Autobuild
         uses: github/codeql-action/autobuild@v4
 
+      - name: Prepare interpreter logs
+        run: mkdir "$RUNNER_TEMP/interpreter"
+
       - name: Analyze
+        id: analyze
+        env:
+          CODEQL_ACTION_EXTRA_OPTIONS: >-
+            {"database":{"interpret-results":["--logdir=${{ runner.temp }}/interpreter"]}}
         uses: github/codeql-action/analyze@v4
         with:
           output: codeql-results
 
       - name: Require clean CodeQL results
         if: ${{ !cancelled() }}
-        run: node scripts/check-codeql-results.mjs codeql-results
+        run: |
+          mkdir -p codeql-results
+          cp -R "$RUNNER_TEMP/interpreter" codeql-results/
+          node scripts/check-codeql-results.mjs codeql-results
+
+      - name: Verify the stored CodeQL analysis
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CODEQL_SARIF_ID: ${{ steps.analyze.outputs.sarif-id }}
+          CODEQL_UPLOAD_VERBOSE: ${{ vars.CODEQL_UPLOAD_VERBOSE }}
+        run: node scripts/check-codeql-results.mjs --verify-upload
 
       - name: Preserve CodeQL reports
         if: ${{ !cancelled() }}
@@ -116,6 +134,11 @@ jobs:
         uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
+          # js template #284. Keep the scores visible as context. Switching
+          # lock formats also lists unchanged packages as additions (#1212
+          # in actions/dependency-review-action). Audit all nine locks below.
+          show-openssf-scorecard: true
+          warn-on-openssf-scorecard-level: 0
           comment-summary-in-pr: on-failure
           # Licence policy (requirement R25): only permissive
           # licences are allowed, so GPL-family, AGPL, non-commercial and
@@ -178,37 +201,9 @@ jobs:
             pkg:npm/lightningcss-win32-x64-msvc
 
   npm-audit:
-    name: Audit npm lock (${{ matrix.directory }})
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-npm-audit-${{ matrix.directory }}
-      cancel-in-progress: true
-    strategy:
-      fail-fast: false
-      matrix:
-        directory:
-          [
-            '.',
-            examples/deepcase,
-            examples/universal-app,
-            examples/react,
-            examples/react-native,
-            examples/vue,
-            .github/actions/artifact-transport,
-          ]
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Audit current lock
-        working-directory: ${{ matrix.directory }}
-        run: npm audit --package-lock-only --audit-level=high
+    # Main runs the identical audit inside the release dependency graph.
+    if: github.event_name != 'push'
+    uses: ./.github/workflows/npm-lock-audit.yml
 
   # Terminal status gate: runs even when the jobs above fail or are
   # cancelled, and turns a `timeout-minutes` kill (reported as cancelled)
@@ -231,6 +226,10 @@ jobs:
       - dependency-review
       - dependency-graph
       - npm-audit
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -240,10 +239,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Fail the run when a required job was cancelled or failed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
         run: bash scripts/check-pipeline-status.sh

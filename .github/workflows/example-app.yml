@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
+      - '.github/workflows/native-scope.yml'
+      - 'scripts/native-scope.mjs'
       - 'examples/universal-app/**'
       - 'examples/react/**'
       - 'packages/*/src/**'
@@ -11,6 +13,7 @@ on:
       - 'package-lock.json'
       - 'scripts/update-preview-images.mjs'
       - 'scripts/check-pages.sh'
+      - 'scripts/check-desktop-compat.mjs'
       - '.github/workflows/example-app.yml'
       - '.github/actions/artifact-transport/**'
       - 'scripts/artifact-transport.mjs'
@@ -19,6 +22,8 @@ on:
     branches:
       - main
     paths:
+      - '.github/workflows/native-scope.yml'
+      - 'scripts/native-scope.mjs'
       - 'examples/universal-app/**'
       - 'examples/react/**'
       - 'packages/*/src/**'
@@ -26,6 +31,7 @@ on:
       - 'package-lock.json'
       - 'scripts/update-preview-images.mjs'
       - 'scripts/check-pages.sh'
+      - 'scripts/check-desktop-compat.mjs'
       - '.github/workflows/example-app.yml'
       - '.github/actions/artifact-transport/**'
       - 'scripts/artifact-transport.mjs'
@@ -43,6 +49,12 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  native-scope:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/native-scope.yml
+
   web-build:
     name: Build web app
     runs-on: ubuntu-24.04
@@ -59,11 +71,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
-          cache: npm
-          cache-dependency-path: examples/universal-app/package-lock.json
+          package-manager-cache: false
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       - name: Build app
         run: npm run example:web:build
@@ -99,13 +110,15 @@ jobs:
           cache-dependency-path: examples/react/package-lock.json
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/react --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/react --no-audit --no-fund
 
       - name: Build app
         run: npm --prefix examples/react run build
 
   desktop-package:
-    name: Package desktop app (${{ matrix.os }})
+    needs: native-scope
+    if: needs.native-scope.outputs.tested-base == ''
+    name: Package desktop app
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     concurrency:
@@ -114,7 +127,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        os: [ubuntu-24.04, macos-26, windows-2025]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -128,7 +141,11 @@ jobs:
           cache-dependency-path: examples/universal-app/package-lock.json
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        shell: bash
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
+
+      - name: Verify desktop compatibility APIs
+        run: node --pending-deprecation --throw-deprecation scripts/check-desktop-compat.mjs
 
       - name: Package Electron app
         shell: bash
@@ -172,8 +189,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
-          cache: npm
-          cache-dependency-path: examples/universal-app/package-lock.json
+          package-manager-cache: false
 
       - name: Setup Java
         uses: actions/setup-java@v6
@@ -185,7 +201,7 @@ jobs:
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       - name: Add Android project
         run: npm --prefix examples/universal-app run mobile:android:add
@@ -205,7 +221,7 @@ jobs:
   ios-build:
     name: Build iOS app
     if: github.event_name == 'workflow_dispatch' && vars.EXAMPLE_APP_ENABLE_IOS_BUILD == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     concurrency:
       group: check-${{ github.workflow }}-${{ github.ref }}-ios-build
@@ -219,11 +235,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
-          cache: npm
-          cache-dependency-path: examples/universal-app/package-lock.json
+          package-manager-cache: false
 
       - name: Install app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       - name: Add iOS project
         run: npm --prefix examples/universal-app run mobile:ios:add
@@ -269,20 +284,26 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # The Playwright image ships Node 24.14.1. jsdom requires >=24.15.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+
       # The container user (root) does not own the runner's workspace, so git
       # refuses the checkout as dubious ownership until it is trusted.
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Install example app dependencies
-        run: npm ci --prefix examples/universal-app --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/universal-app --no-audit --no-fund
 
       # Deliberately installed outside the lockfile: these tools are only used
       # by this preview-image job and both versions are pinned exactly.
       - name: Install browser automation dependencies
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-        run: npm install --no-save --package-lock=false --no-audit --no-fund browser-commander@0.8.1 playwright@1.59.1 # zizmor: ignore[adhoc-packages]
+        run: bash scripts/run-with-budget-warning.sh 180 "Browser automation install" npm install --no-save --package-lock=false --no-audit --no-fund browser-commander@0.8.1 playwright@1.59.1 # zizmor: ignore[adhoc-packages]
 
       - name: Regenerate preview images
         id: regenerate
@@ -315,14 +336,14 @@ jobs:
           keyring=/etc/apt/keyrings/githubcli-archive-keyring.gpg
           install -d -m 755 /etc/apt/keyrings
           tmp_keyring="$(mktemp)"
-          wget -nv -O "$tmp_keyring" https://cli.github.com/packages/githubcli-archive-keyring.gpg
+          bash scripts/run-with-budget-warning.sh 60 "Download CLI key" wget -nv -O "$tmp_keyring" https://cli.github.com/packages/githubcli-archive-keyring.gpg
           # Fail unless the downloaded keyring is the GitHub CLI signing key.
           gpg --show-keys --with-colons "$tmp_keyring" | grep -q '^fpr:::::::::2C6106201985B60E6C7AC87323F3D4EA75716059:$'
           install -m 644 "$tmp_keyring" "$keyring"
           rm -f "$tmp_keyring"
           echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
-          apt-get update
-          apt-get install -y --no-install-recommends gh
+          bash scripts/run-with-budget-warning.sh 120 "Refresh package lists" apt-get update
+          bash scripts/run-with-budget-warning.sh 120 "Install GitHub CLI" apt-get install -y --no-install-recommends gh
           gh --version
 
       - name: Commit drift back to main
@@ -414,12 +435,17 @@ jobs:
     if: >-
       !cancelled()
     needs:
+      - native-scope
       - web-build
       - react-example
       - desktop-package
       - android-build
       - ios-build
       - preview-regen
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -429,10 +455,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Fail the run when a required job was cancelled or failed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
         run: bash scripts/check-pipeline-status.sh

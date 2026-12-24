@@ -74,6 +74,7 @@ kotlin {
             namespace = "foundation.link.ui"
             compileSdk = 37 // Compose 1.12 AARs require API 37 (checkAarMetadata)
             minSdk = 23
+            withHostTest {}
         }
     }
 

@@ -13,6 +13,22 @@ def git(directory, *args):
 
 
 class SwiftPublicationTest(unittest.TestCase):
+    def test_runs_the_selected_consumer_without_swift_run(self):
+        consumer = runpy.run_path("scripts/publish-swift.py")["consumer"]
+        with tempfile.TemporaryDirectory(prefix="swift consumer ") as temporary:
+            work = Path(temporary)
+            product = work / "bin" / "Example"
+            with (
+                patch("subprocess.check_output", return_value=f"{product.parent}\n") as read,
+                patch("subprocess.run") as run,
+            ):
+                consumer(work, "Example", "file:///local", "1.0.0", "local", ["Demo"], "")
+            base = ("swift", "build", "--package-path", work / "Example")
+            read.assert_called_once_with((*base, "--show-bin-path"), text=True)
+            self.assertEqual(len(run.call_args_list), 2)
+            run.assert_any_call((*base, "--jobs", "1", "--product", "Example"), check=True)
+            run.assert_called_with((product,), check=True)
+
     def test_first_release_and_retry(self):
         script = runpy.run_path("scripts/publish-swift.py")
         publish = script["publish"]

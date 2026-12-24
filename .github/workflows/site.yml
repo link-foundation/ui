@@ -34,7 +34,7 @@ jobs:
           node-version: '24.x'
           cache: npm
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --no-audit --no-fund
       # Pull requests never deploy, so they only warn; main fails with the
       # setting a maintainer has to change.
       - name: Check GitHub Pages source
@@ -94,6 +94,10 @@ jobs:
       cancel-in-progress: true
     if: ${{ !cancelled() }}
     needs: [site-build, site-deploy]
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -101,9 +105,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
       - name: Fail the run when a required job was cancelled or failed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
         run: bash scripts/check-pipeline-status.sh

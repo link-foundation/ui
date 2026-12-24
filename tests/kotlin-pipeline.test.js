@@ -118,7 +118,7 @@ itUnless(sandboxed, noPosixShell)(
   () => {
     const cwd = mkdtempSync(join(tmpdir(), 'ui-gradle-'));
     const script = join(process.cwd(), 'kotlin/scripts/gradle-check.sh');
-    function run(message, succeedOn) {
+    function run(message, succeedOn, trace = '0', verbose = '0') {
       writeFileSync(join(cwd, 'attempts'), '');
       const result = spawnSync(
         'bash',
@@ -131,6 +131,9 @@ itUnless(sandboxed, noPosixShell)(
             PATH: `${cwd}:${process.env.PATH}`,
             message,
             succeedOn,
+            script,
+            GRADLE_DEPRECATION_TRACE: trace,
+            GRADLE_RESOLUTION_VERBOSE: verbose,
           },
         }
       );
@@ -141,7 +144,13 @@ itUnless(sandboxed, noPosixShell)(
       writeFileSync(
         join(cwd, 'gradlew'),
         `#!/bin/sh
-[ "$*" = "--no-daemon --console=plain :parser-tests:testAndroidHostTest" ] || exit 2
+flags="--no-daemon --console=plain --warning-mode all --init-script $(dirname "$script")/kotlin-plugins.init.gradle.kts"
+if [ "$(cat attempts)" = x ]; then
+  flags="$flags --init-script $(dirname "$script")/alternate-central.init.gradle.kts"
+fi
+if [ "$GRADLE_DEPRECATION_TRACE" = 1 ]; then flags="$flags -Dorg.gradle.deprecation.trace=true"; fi
+if [ "$GRADLE_RESOLUTION_VERBOSE" = 1 ]; then flags="$flags --info --stacktrace"; fi
+[ "$*" = "$flags :parser-tests:testAndroidHostTest" ] || exit 2
 printf x >> attempts
 [ "$(cat attempts)" = "$succeedOn" ] && exit 0
 echo "$message" >&2
@@ -151,9 +160,124 @@ exit 7
       );
       const lookup =
         "- Plugin Repositories (could not resolve plugin artifact 'plugin:2.4.21')";
+      expect(run(lookup, 'x', '1')).toEqual([0, 'x']);
+      expect(run(lookup, 'xx', '0', '1')).toEqual([0, 'xx']);
       expect(run(lookup, 'xx')).toEqual([0, 'xx']);
       expect(run(lookup, 'never')).toEqual([7, 'xxx']);
       expect(run('There were failing tests', 'xx')).toEqual([7, 'x']);
+      expect(run(`> Task :build\n${lookup}`, 'xx')).toEqual([7, 'x']);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }
+);
+
+itUnless(sandboxed)(
+  'uses plugin recovery before staging and when building the Kotlin consumer',
+  () => {
+    for (const name of ['kotlin-quality', 'publish-kotlin']) {
+      const file = readFileSync(`.github/workflows/${name}.yml`, 'utf8');
+      expect(file).toContain(
+        'bash ../../kotlin/scripts/gradle-check.sh --no-configuration-cache'
+      );
+      expect(file).not.toContain('gradlew --no-daemon');
+      if (name === 'kotlin-quality') {
+        expect(file).toContain('--max-workers=1 -p ../../examples/kotlin');
+      }
+    }
+  }
+);
+
+itUnless(sandboxed)(
+  'resolves the corrected Node reporter in the generated Kotlin test workspace',
+  () => {
+    const { packages } = JSON.parse(
+      readFileSync('kotlin/kotlin-js-store/package-lock.json', 'utf8')
+    );
+    const helper = 'kotlin-web-helpers';
+    const pinned =
+      packages['packages/ui-kotlin-checks-parser-tests-test'].devDependencies[
+        helper
+      ];
+    expect(pinned).toBe('3.5.4');
+    expect(packages[`node_modules/${helper}`].version).toBe(pinned);
+  }
+);
+
+itUnless(sandboxed)(
+  'keeps Kotlin plugin and dependency lookup independent of Google Maven',
+  () => {
+    for (const project of ['kotlin', 'packages/ui-kotlin', 'examples/kotlin']) {
+      const settings = readFileSync(
+        join(project, 'settings.gradle.kts'),
+        'utf8'
+      );
+      const blocks = settings
+        .split(/(?:pluginManagement|dependencyResolutionManagement) \{/)
+        .slice(1);
+      expect(blocks.length).toBe(2);
+      for (const block of blocks) {
+        expect(block).toContain('mavenCentral()');
+        expect(block).toContain(
+          'google { content { excludeGroupAndSubgroups("org.jetbrains") } }'
+        );
+      }
+    }
+  }
+);
+
+itUnless(sandboxed)(
+  'links the parser fixture model on iOS within the hosted CPU count',
+  () => {
+    const src = 'kotlin/parser-tests/src';
+    const model = 'kotlin/io/github/linkfoundation/linksnotation/Case.kt';
+    expect(readFileSync(join(src, 'commonMain', model), 'utf8')).toContain(
+      'internal data class Case('
+    );
+    const quality = readFileSync(
+      '.github/workflows/kotlin-quality.yml',
+      'utf8'
+    );
+    expect(quality).toContain(
+      '-Pkotlin.native.parallelThreads=2 :parser-tests:iosSimulatorArm64Test'
+    );
+  }
+);
+
+itUnless(sandboxed, noPosixShell)(
+  'requires an executed suite per Kotlin target after a successful build',
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'ui-kotlin-summary-'));
+    const script = join(process.cwd(), 'kotlin/scripts/test-summary.sh');
+    function report(target, tests, skipped = 0, failures = 0) {
+      const dir = join(cwd, 'build/test-results', target);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, 'TEST-case.xml'),
+        `<testsuite tests="${tests}" skipped="${skipped}" failures="${failures}" errors="0"/>\n`
+      );
+    }
+    function run(status = 'success') {
+      return spawnSync('sh', [script, 'jvmTest', 'jsNodeTest'], {
+        cwd,
+        encoding: 'utf8',
+        env: { ...process.env, TEST_JOB_STATUS: status },
+      });
+    }
+    try {
+      expect(run().status).toBe(1);
+      expect(run('failure').status).toBe(0);
+      report('jvmTest', 1);
+      expect(run().status).toBe(1);
+      expect(run('failure').stdout).toContain('jvmTest: 1 tests');
+      report('jsNodeTest', 0);
+      expect(run().status).toBe(1);
+      report('jsNodeTest', 1, 1);
+      expect(run().status).toBe(1);
+      report('jsNodeTest', 1, 0, 1);
+      expect(run().status).toBe(1);
+      report('jsNodeTest', 2);
+      expect(run().status).toBe(0);
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }

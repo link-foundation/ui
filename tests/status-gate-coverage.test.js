@@ -49,7 +49,7 @@ describe('check-status-gate-covers-all-jobs.mjs', () => {
 
       expect(result.status).toBe(0);
       expect(result.stdout).toContain(
-        '.github/workflows/release.yml: pipeline-status covers all 17 other job(s).'
+        '.github/workflows/release.yml: pipeline-status covers all 18 other job(s).'
       );
     }
   );
@@ -194,10 +194,13 @@ describe('check-status-gate-covers-all-jobs.mjs shipped coverage', () => {
     'confirms every other shipped workflow is fully covered',
     () => {
       const expectedJobs = {
+        'ui-tests.yml': 'covers all 1 other job(s).',
         'links.yml': 'covers all 1 other job(s).',
         'security.yml': 'covers all 4 other job(s).',
         'workflows.yml': 'covers all 4 other job(s).',
-        'example-app.yml': 'covers all 6 other job(s).',
+        'example-app.yml': 'covers all 7 other job(s).',
+        'swift.yml': 'covers all 4 other job(s).',
+        'kotlin-quality.yml': 'covers all 6 other job(s).',
         'site.yml': 'covers all 2 other job(s).',
       };
 

@@ -1,0 +1,85 @@
+{
+  "upload": {
+    "processing_status": "complete",
+    "errors": null,
+    "analyses_url": "https://api.github.com/repos/link-foundation/ui/code-scanning/analyses?sarif_id=76a6069e-fed3-11f1-94fc-8ec20cf3af80"
+  },
+  "javascript": {
+    "ref": "refs/pull/354/merge",
+    "commit_sha": "c9cf3e67d319382a558b56c3255e642a0764face",
+    "analysis_key": ".github/workflows/security.yml:codeql",
+    "environment": "{\"language\":\"javascript-typescript\"}",
+    "category": ".github/workflows/security.yml:codeql/language:javascript-typescript",
+    "error": "Unknown Error",
+    "created_at": "2026-12-23T13:19:21Z",
+    "results_count": 0,
+    "rules_count": 87,
+    "id": 2472466780,
+    "url": "https://api.github.com/repos/link-foundation/ui/code-scanning/analyses/2472466780",
+    "sarif_id": "76a6069e-fed3-11f1-94fc-8ec20cf3af80",
+    "tool": {
+      "name": "CodeQL",
+      "guid": null,
+      "version": "2.27.7"
+    },
+    "deletable": true,
+    "warning": ""
+  },
+  "retrieval": {
+    "message": "Analysis could not be processed for analysis ID 2472466780",
+    "documentation_url": "https://docs.github.com/rest/code-scanning/code-scanning#get-a-code-scanning-analysis-for-a-repository",
+    "status": "422"
+  },
+  "check": {
+    "name": "CodeQL",
+    "head_sha": "be8e34904c16ce74b701036ffb1590410c0a941a",
+    "status": "completed",
+    "conclusion": "neutral",
+    "output": {
+      "title": "1 configuration not found",
+      "summary": "**Warning**: Code scanning cannot determine the alerts introduced by this pull request, because 1 configuration present on `refs/heads/main` was not found:\n\n### Actions workflow (`security.yml`)\n\n* :hourglass:&nbsp;&nbsp;`.github/workflows/security.yml:codeql/language:javascript-typescript`\n\n\n[View all branch alerts](/link-foundation/ui/security/code-scanning?query=pr%3A354+tool%3ACodeQL+is%3Aopen)."
+    }
+  },
+  "actions": {
+    "ref": "refs/pull/354/merge",
+    "commit_sha": "c9cf3e67d319382a558b56c3255e642a0764face",
+    "analysis_key": ".github/workflows/security.yml:codeql",
+    "environment": "{\"language\":\"actions\"}",
+    "category": ".github/workflows/security.yml:codeql/language:actions",
+    "error": "",
+    "created_at": "2026-12-23T13:18:28Z",
+    "results_count": 0,
+    "rules_count": 17,
+    "id": 2472460921,
+    "url": "https://api.github.com/repos/link-foundation/ui/code-scanning/analyses/2472460921",
+    "sarif_id": "57516e82-fed3-11f1-923a-4fd60a0d159d",
+    "tool": {
+      "name": "CodeQL",
+      "guid": null,
+      "version": "2.27.7"
+    },
+    "deletable": true,
+    "warning": ""
+  },
+  "rerun": {
+    "ref": "refs/pull/354/merge",
+    "commit_sha": "c9cf3e67d319382a558b56c3255e642a0764face",
+    "analysis_key": ".github/workflows/security.yml:codeql",
+    "environment": "{\"language\":\"javascript-typescript\"}",
+    "category": ".github/workflows/security.yml:codeql/language:javascript-typescript",
+    "error": "",
+    "created_at": "2026-12-23T13:26:03Z",
+    "results_count": 0,
+    "rules_count": 87,
+    "id": 2472514387,
+    "url": "https://api.github.com/repos/link-foundation/ui/code-scanning/analyses/2472514387",
+    "sarif_id": "66c03a28-fed4-11f1-99f7-3952563f7cc4",
+    "tool": {
+      "name": "CodeQL",
+      "guid": null,
+      "version": "2.27.7"
+    },
+    "deletable": true,
+    "warning": ""
+  }
+}

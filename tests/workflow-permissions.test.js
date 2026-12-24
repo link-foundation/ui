@@ -76,7 +76,9 @@ describe('workflow token permissions', () => {
   it('defaults every workflow to read-only repository contents', () => {
     for (const file of listWorkflowFiles()) {
       expect(getTopLevelPermissions(readWorkflow(file))).toBe(
-        '  contents: read'
+        file === 'kotlin.yml'
+          ? '  contents: read\n  actions: read\n  checks: read'
+          : '  contents: read'
       );
     }
   });

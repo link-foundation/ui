@@ -1,0 +1,41 @@
+name: Native check scope
+
+on:
+  workflow_call:
+    outputs:
+      tested-base:
+        description: Previous tested head for a PR changing only development logs
+        value: ${{ jobs.scope.outputs.tested-base }}
+
+permissions:
+  contents: read
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tested-base: ${{ steps.check.outputs.tested-base }}
+    steps:
+      - name: Keep full scope outside PR updates
+        if: github.event_name != 'pull_request' || github.event.action != 'synchronize'
+        run: echo "Using normal workflow checks."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check coverage of the previous tree
+        id: check
+        if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/native-scope.mjs

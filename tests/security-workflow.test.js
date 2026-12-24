@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'test-anywhere';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 const workflowPath = '.github/workflows/security.yml';
 const workflow = existsSync(workflowPath)
@@ -22,23 +22,14 @@ function getJobBlock(jobName) {
   return lines.slice(start, end === -1 ? lines.length : end).join('\n');
 }
 
-function listPackageLocks(directory = '.') {
-  const locks = [];
-
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === '.git' || entry.name === 'node_modules') {
-      continue;
-    }
-
-    const path = join(directory, entry.name);
-    if (entry.isDirectory()) {
-      locks.push(...listPackageLocks(path));
-    } else if (entry.name === 'package-lock.json') {
-      locks.push(relative('.', path).replaceAll('\\', '/'));
-    }
-  }
-
-  return locks.sort();
+// A local Gradle build also generates an untracked copy under kotlin/build.
+function listPackageLocks() {
+  return execFileSync('git', ['ls-files', '-z', '--', '*package-lock.json'], {
+    encoding: 'utf8',
+  })
+    .split('\0')
+    .filter(Boolean)
+    .sort();
 }
 
 describe('security workflow', () => {
@@ -89,6 +80,12 @@ describe('security workflow', () => {
     );
     expect(dependencyReview).toContain('          fail-on-severity: high');
     expect(dependencyReview).toContain(
+      '          show-openssf-scorecard: true'
+    );
+    expect(dependencyReview).toContain(
+      '          warn-on-openssf-scorecard-level: 0'
+    );
+    expect(dependencyReview).toContain(
       '          comment-summary-in-pr: on-failure'
     );
   });
@@ -108,7 +105,10 @@ describe('security workflow', () => {
   });
 
   it('fails closed on high-severity advisories in every npm lock', () => {
-    const audit = getJobBlock('npm-audit');
+    expect(getJobBlock('npm-audit')).toContain(
+      'uses: ./.github/workflows/npm-lock-audit.yml'
+    );
+    const audit = readFileSync('.github/workflows/npm-lock-audit.yml', 'utf8');
     const directoryList = audit.match(/directory:\s*\[([^\]]+)\]/)?.[1] ?? '';
     const auditedLocks = directoryList
       .split(',')
@@ -126,18 +126,16 @@ describe('security workflow', () => {
     expect(audit).toContain('uses: actions/setup-node@v7');
     expect(audit).toContain('node-version: 24');
     expect(audit).toContain('working-directory: ${{ matrix.directory }}');
-    expect(audit).toContain(
-      'run: npm audit --package-lock-only --audit-level=high'
-    );
+    expect(audit).toContain('scripts/npm-audit-report.mjs');
   });
 });
 
-it('excludes experiments and examples through an explicit CodeQL configuration', () => {
+it('includes shipped examples and excludes experiments through an explicit CodeQL configuration', () => {
   expect(workflow).toContain('config-file: ./.github/codeql/codeql-config.yml');
   const config = readFileSync('.github/codeql/codeql-config.yml', 'utf8');
   expect(config).toContain('paths-ignore:');
   expect(config).toMatch(/- experiments\b/);
-  expect(config).toMatch(/- examples\b/);
+  expect(config).not.toMatch(/- examples\b/);
 });
 
 describe('dependency review licence policy', () => {

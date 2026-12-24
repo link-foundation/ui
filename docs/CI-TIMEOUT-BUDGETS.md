@@ -7,9 +7,11 @@
 GitHub reports a job killed by `timeout-minutes` as **cancelled**, not
 **failed**. `scripts/check-pipeline-status.sh` turns an unexplained cancellation
 into an error. It excuses a cancellation only when the tested commit is no
-longer the branch head _and_ that specific job has a literal
-`cancel-in-progress: true`; `false`, inherited defaults, expressions, and
-unreadable workflow configuration all fail closed. Before this per-job check,
+longer the branch head _and_ the job allows cancellation through a literal
+`cancel-in-progress: true` or the release workflow's exact non-main ref
+condition with a known GitHub ref. Unknown expressions, missing refs for that
+condition, disabled cancellation and unreadable configuration fail closed.
+Before this per-job check,
 a moved pull request branch could make a genuine suite timeout look like a
 harmless superseded run. Even on `main`, the resulting error could not say which
 deadline was blown, because no step owned a deadline.
@@ -116,14 +118,29 @@ neither of which was involved in the original failure.
 
 ## Current budgets
 
-| Job                     | Backstop | Step budgets                                     |
-| ----------------------- | -------- | ------------------------------------------------ |
-| `test`                  | 15 min   | Node.js 300s, Bun 200s, Deno 300s                |
-| `docker-build`          | 30 min   | image build 20 min                               |
-| `docker-publish-config` | 45 min   | npm availability wait 1800s                      |
-| `docker-publish-build`  | 30 min   | image build and push 20 min                      |
-| `release`               | 65 min   | install 240s, npm publish 1800s, smoke test 600s |
-| `instant-release`       | 65 min   | npm publish 1800s, smoke test 600s               |
+| Job                     | Backstop | Step budgets                                                     |
+| ----------------------- | -------- | ---------------------------------------------------------------- |
+| `test`                  | 15 min   | Node/Bun 265s per shard, Deno 300s, probes 30s                   |
+| `docker-build`          | 30 min   | image build 20 min                                               |
+| `docker-publish-config` | 45 min   | npm availability wait 1800s                                      |
+| `docker-publish-build`  | 30 min   | image build and push 20 min, SDK install 60s                     |
+| `release`               | 65 min   | install 240s, npm update 90s, npm publish 1800s, smoke test 600s |
+| `instant-release`       | 65 min   | install 180s, npm update 90s, npm publish 1800s, smoke test 600s |
+
+Node.js and Bun run two sequential shards on Linux and macOS, with a combined
+budget of 530s plus 100s for installation. Bun runs `./tests/` and `./packages/`
+separately so the Git and npm fixtures run apart from layout and rendering tests.
+Deno uses one 300s budget on Linux and
+two sequential 300s budgets on macOS. This keeps one macOS runner per runtime.
+Windows shards run independently. Deno sorts discovered paths into consecutive
+groups. On Windows, split each configured root (`tests/` and `packages/`) three
+ways so Git and npm fixtures do not all land on the last runner.
+Each Windows Deno shard runs two formatter checks three times
+and three pipe probes, for 300 + 9 × 30 = 570s. All totals fit within 630s
+of the 15-minute backstop. The budget test counts these repetitions and adds
+Windows-only steps to the matching runtime. It parses every workflow and
+local composite action. Each caller pays for its own SDK installs. Package
+downloads use the same deadline wrapper, and local CLI calls run offline.
 
 ## Reference
 

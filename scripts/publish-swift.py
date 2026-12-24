@@ -81,7 +81,11 @@ let package = Package(
     sources = directory / "Sources" / name
     sources.mkdir(parents=True)
     (sources / "main.swift").write_text(source, encoding="utf-8")
-    run("swift", "run", "--package-path", directory, "--jobs", "1", name)
+    # The swift run launcher tries to reset signals reserved by glibc.
+    # Run the product built for this manifest and propagate its exit status.
+    build = ("swift", "build", "--package-path", directory)
+    run(*build, "--jobs", "1", "--product", name)
+    run(Path(read(*build, "--show-bin-path")) / name)
 
 
 def verify_consumers(work, ui_url, ui_version, parser_url, parser_version):

@@ -1,0 +1,7 @@
+rule	file	line	column	expression	sink	sink line
+js/html-constructed-from-input	packages/ui-themes/src/classic/frame-geometry.js	93	91	width	examples/themes/optical-frames/example.js	85
+js/html-constructed-from-input	packages/ui-themes/src/classic/frame-geometry.js	93	109	height	examples/themes/optical-frames/example.js	85
+js/html-constructed-from-input	packages/ui-themes/src/classic/frame-geometry.js	93	133	width	examples/themes/optical-frames/example.js	85
+js/html-constructed-from-input	packages/ui-themes/src/classic/frame-geometry.js	93	142	height	examples/themes/optical-frames/example.js	85
+js/html-constructed-from-input	packages/ui-themes/src/classic/frame-geometry.js	93	184	frame.opacity	examples/themes/optical-frames/example.js	85
+js/html-constructed-from-input	packages/ui-themes/src/classic/frame-geometry.js	93	207	c.stroke	examples/themes/optical-frames/example.js	85

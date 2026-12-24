@@ -1,0 +1,191 @@
+✖ keeps an untested revision red and identifies the runner shortage (57.329208ms)
+✖ rejects skipped or missing mandatory jobs while allowing conditional skips (39.789ms)
+✖ checks every root install script at the reviewed version, including macOS (10.791959ms)
+✖ sets up supported Node before either browser container installs dependencies (0.6545ms)
+✖ partitions long runtime suites without gaps or duplicate unsharded runs (3.904875ms)
+✖ makes the lock audit and clink checks prerequisites of both npm writers (0.491375ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/gh-issue-solver-1798015652310/scripts/rerun-unacquired.mjs' imported from /tmp/gh-issue-solver-1798015652310/tests/rerun-unacquired.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:758:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:778:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:816:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///tmp/gh-issue-solver-1798015652310/scripts/rerun-unacquired.mjs'
+}
+
+Node.js v26.15.1
+✖ tests/rerun-unacquired.test.js (49.433834ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.640166
+
+✖ failing tests:
+
+test at node_modules/test-anywhere/src/index.js:174:12
+✖ keeps an untested revision red and identifies the runner shortage (57.329208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Hosted runner not acquired.*macos-15, deno/. Input:
+
+  'Failed jobs:    test\n' +
+    'Cancelled jobs: <none>\n' +
+    '::error title=Pipeline failed::Failing jobs: test\n'
+
+      at TestContext.<anonymous> (file:///tmp/gh-issue-solver-1798015652310/tests/ci-audit.test.js:24:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.start (node:internal/test_runner/test:1306:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Failed jobs:    test\nCancelled jobs: <none>\n::error title=Pipeline failed::Failing jobs: test\n',
+    expected: /Hosted runner not acquired.*macos-15, deno/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at node_modules/test-anywhere/src/index.js:174:12
+✖ rejects skipped or missing mandatory jobs while allowing conditional skips (39.789ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///tmp/gh-issue-solver-1798015652310/tests/ci-audit.test.js:32:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:363:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at node_modules/test-anywhere/src/index.js:174:12
+✖ checks every root install script at the reviewed version, including macOS (10.791959ms)
+  TypeError [Error]: Cannot convert undefined or null to object
+      at Object.keys (<anonymous>)
+      at TestContext.<anonymous> (file:///tmp/gh-issue-solver-1798015652310/tests/ci-audit.test.js:41:27)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7)
+
+test at node_modules/test-anywhere/src/index.js:174:12
+✖ sets up supported Node before either browser container installs dependencies (0.6545ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /uses: actions\/setup-node@.*\s+with:\s+node-version: '24.x'/. Input:
+
+  '\n' +
+    '      # Same image digest as preview-regen in example-app.yml. Keep the tag\n' +
+    '      # comment equal to the @playwright/test pin in package.json\n' +
+    '      # (scripts/check-playwright-version.mjs enforces it).\n' +
+    '      image: mcr.microsoft.com/playwright@sha256:b0ab6f3cb99aa7803adbc14d9027ec1785fc6e433b97e134e0f8fe61683b6b53 # v1.59.1-noble\n' +
+    '    timeout-minutes: 20\n' +
+    '    concurrency:\n' +
+    '      group: check-${{ github.workflow }}-${{ github.ref }}-ui-tests\n' +
+    '      cancel-in-progress: true\n' +
+    '    env:\n' +
+    '      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright\n' +
+    "      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'\n" +
+    "      UPDATE_SNAPSHOTS: ${{ github.event_name == 'workflow_dispatch' && inputs.update-snapshots }}\n" +
+    '    # Container jobs run `run:` blocks with sh, which has no [[ ]].\n' +
+    '    defaults:\n' +
+    '      run:\n' +
+    '        shell: bash\n' +
+    '    steps:\n' +
+    '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n' +
+    '        with:\n' +
+    '          persist-credentials: false\n' +
+    '\n' +
+    "      # The container user (root) does not own the runner's workspace or home.\n" +
+    '      # Firefox refuses to launch when its home belongs to another user.\n' +
+    '      - name: Prepare the checkout and browser home\n' +
+    '        run: |\n' +
+    '          git config --global --add safe.directory "$GITHUB_WORKSPACE"\n' +
+    '          chown "$(id -u):$(id -g)" "$HOME"\n' +
+    '\n' +
+    '      - name: Check Playwright version pins\n' +
+    '        run: node scripts/check-playwright-version.mjs\n' +
+    '\n' +
+    '      - name: Install dependencies\n' +
+    '        '
+
+      at TestContext.<anonymous> (file:///tmp/gh-issue-solver-1798015652310/tests/ci-audit.test.js:48:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\n      # Same image digest as preview-regen in example-app.yml. Keep the tag\n      # comment equal to the @playwright/test pin in package.json\n      # (scripts/check-playwright-version.mjs enforces it).\n      image: mcr.microsoft.com/playwright@sha256:b0ab6f3cb99aa7803adbc14d9027ec1785fc6e433b97e134e0f8fe61683b6b53 # v1.59.1-noble\n    timeout-minutes: 20\n    concurrency:\n      group: check-${{ github.workflow }}-${{ github.ref }}-ui-tests\n      cancel-in-progress: true\n    env:\n      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright\n      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: \'1\'\n      UPDATE_SNAPSHOTS: ${{ github.event_name == \'workflow_dispatch\' && inputs.update-snapshots }}\n    # Container jobs run `run:` blocks with sh, which has no [[ ]].\n    defaults:\n      run:\n        shell: bash\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          persist-credentials: false\n\n      # The container user (root) does not own the runner\'s workspace or home.\n      # Firefox refuses to launch when its home belongs to another user.\n      - name: Prepare the checkout and browser home\n        run: |\n          git config --global --add safe.directory "$GITHUB_WORKSPACE"\n          chown "$(id -u):$(id -g)" "$HOME"\n\n      - name: Check Playwright version pins\n        run: node scripts/check-playwright-version.mjs\n\n      - name: Install dependencies\n        ',
+    expected: /uses: actions\/setup-node@.*\s+with:\s+node-version: '24.x'/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at node_modules/test-anywhere/src/index.js:174:12
+✖ partitions long runtime suites without gaps or duplicate unsharded runs (3.904875ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(exclude.includes(pair))
+
+      at TestContext.<anonymous> (file:///tmp/gh-issue-solver-1798015652310/tests/ci-audit.test.js:57:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at node_modules/test-anywhere/src/index.js:174:12
+✖ makes the lock audit and clink checks prerequisites of both npm writers (0.491375ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(job.includes(`        ${id},`))
+
+      at TestContext.<anonymous> (file:///tmp/gh-issue-solver-1798015652310/tests/ci-audit.test.js:67:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/rerun-unacquired.test.js:1:1
+✖ tests/rerun-unacquired.test.js (49.433834ms)
+  'test failed'

@@ -6,7 +6,7 @@
  * Key behavior:
  * - Combines all pending changesets into a single changeset file
  * - Uses the highest version bump type (major > minor > patch)
- * - Preserves all descriptions in chronological order (by file modification time)
+ * - Preserves all descriptions by Git commit time, breaking ties by filename
  * - Removes the individual changeset files after merging
  * - Does nothing if there's only one or no changesets
  * - Fails if any changeset cannot be parsed
@@ -15,13 +15,8 @@
  * even when multiple PRs have merged before a release cycle.
  */
 
-import {
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-  unlinkSync,
-  statSync,
-} from 'fs';
+import { readdirSync, readFileSync, writeFileSync, unlinkSync } from 'fs';
+import { spawnSync } from 'node:child_process';
 import { join } from 'path';
 
 import { getChangesetDir, getJsRoot, parseJsRootConfig } from './js-paths.mjs';
@@ -118,15 +113,13 @@ function generateChangesetName() {
  * several release packages; `types` maps each one it names to its bump type.
  * @param {string} filePath
  * @param {string[]} packageNames
- * @returns {{types: Record<string, string>, description: string, mtime: Date}}
+ * @returns {{types: Record<string, string>, description: string, committed: number}}
  */
 function parseChangeset(filePath, packageNames) {
   let content;
-  let stats;
 
   try {
     content = readFileSync(filePath, 'utf-8');
-    stats = statSync(filePath);
   } catch (error) {
     throw new Error(`Failed to read ${filePath}: ${error.message}`, {
       cause: error,
@@ -162,7 +155,14 @@ function parseChangeset(filePath, packageNames) {
   return {
     types,
     description,
-    mtime: stats.mtime,
+    // Git does not preserve checkout mtimes. Use commit chronology with
+    // stable filename order for ties and files outside a repository.
+    committed:
+      Number(
+        spawnSync('git', ['log', '-1', '--format=%ct', '--', filePath], {
+          encoding: 'utf8',
+        }).stdout
+      ) || 0,
   };
 }
 
@@ -227,7 +227,7 @@ function main() {
 
   // Parse all changesets
   const parsedChangesets = [];
-  for (const file of changesetFiles) {
+  for (const file of changesetFiles.sort()) {
     const filePath = join(changesetDir, file);
     const parsed = parseChangeset(filePath, packageNames);
     if (parsed) {
@@ -244,8 +244,8 @@ function main() {
     process.exit(1);
   }
 
-  // Sort by modification time (oldest first) to preserve chronological order
-  parsedChangesets.sort((a, b) => a.mtime.getTime() - b.mtime.getTime());
+  // Sort by commit time (oldest first) to preserve chronological order
+  parsedChangesets.sort((a, b) => a.committed - b.committed);
 
   // Determine the highest bump type of every package the changesets name
   const bumps = [];

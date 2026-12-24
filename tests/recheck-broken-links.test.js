@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import {
   existsSync,
@@ -248,6 +249,24 @@ describe('re-check requests', () => {
     expect(result.recovered).toEqual(['https://a.example/x']);
   });
 
+  it('keeps GET 404 and unchecked URL fragments unresolved even if HEAD would pass', async () => {
+    const calls = [];
+    const result = await recheckUnanswered(
+      ['https://a.example/missing', 'https://a.example/page#absent'],
+      {
+        accept: '200..=299',
+        userAgent: 'lychee',
+        fetchImpl: async (url, { method }) => {
+          calls.push([url, method]);
+          return { status: method === 'HEAD' ? 200 : 404 };
+        },
+      }
+    );
+    expect(calls).toEqual([['https://a.example/missing', 'GET']]);
+    expect(result.recovered).toEqual([]);
+    expect(result.stillBroken.length).toBe(2);
+  });
+
   it('sends the request the way lychee was configured to', async () => {
     let seen;
     await recheckUnanswered(['https://a.example/x'], {
@@ -260,7 +279,7 @@ describe('re-check requests', () => {
     });
 
     expect(seen.url).toBe('https://a.example/x');
-    expect(seen.init.method).toBe('HEAD');
+    expect(seen.init.method).toBe('GET');
     expect(seen.init.headers['user-agent']).toBe('my-checker/2.0');
   });
 });
@@ -493,5 +512,43 @@ describe('web archive fallback honouring the re-check', () => {
 
     expect(fromMissing.remaining).toEqual(urls);
     expect(fromNull.remaining).toEqual(urls);
+  });
+});
+
+describe('adjacent lychee records', () => {
+  it('preserves every no-description error without consuming the next line', () => {
+    for (const newline of ['\n', '\r\n']) {
+      const failures = parseLycheeFailures(
+        [
+          '## Errors per input',
+          '* [404] https://example.com/missing',
+          '* [ERROR] https://example.com/reset',
+          '* [ERROR] <https://example.com/description> | connection reset',
+          '## Redirects per input',
+          '* [ERROR] https://example.com/ignore',
+        ].join(newline)
+      );
+      expect(failures.map(({ url }) => url)).toEqual([
+        'https://example.com/missing',
+        'https://example.com/reset',
+        'https://example.com/description',
+      ]);
+      expect(failures.map(({ detail }) => detail)).toEqual([
+        '',
+        '',
+        'connection reset',
+      ]);
+    }
+  });
+});
+
+describe('section-only report', () => {
+  it('does not interpret redirects as failures when Errors is absent', () => {
+    assert.deepEqual(
+      parseLycheeFailures(
+        '## Redirects per input\n* [404] https://example.com/redirect\n'
+      ),
+      []
+    );
   });
 });

@@ -14,10 +14,23 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
+  native-scope:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/native-scope.yml
+
   root:
+    needs: native-scope
     uses: ./.github/workflows/swift-ci.yml
     with:
+      tested-base: ${{ needs.native-scope.outputs.tested-base }}
       mode: embedded
       pipeline-directory: swift/ci
       package-directory: '.'
@@ -31,8 +44,10 @@ jobs:
         docs/case-studies/issue-1/samples
 
   parser:
+    needs: native-scope
     uses: ./.github/workflows/swift-ci.yml
     with:
+      tested-base: ${{ needs.native-scope.outputs.tested-base }}
       mode: embedded
       pipeline-directory: swift/ci
       package-directory: native/swift/LinksNotation
@@ -44,7 +59,7 @@ jobs:
     name: UiDemo render and screenshots (macOS)
     needs: root
     if: github.event_name != 'schedule' && needs.root.outputs.swift == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     # Bound the demo build and capture of both appearances.
     timeout-minutes: 30
     concurrency:
@@ -88,6 +103,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - uses: ./.github/actions/artifact-transport
         with:
@@ -112,9 +128,14 @@ jobs:
     if: >-
       !cancelled()
     needs:
+      - native-scope
       - root
       - parser
       - ui-swift-macos
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -124,10 +145,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
+          package-manager-cache: false
 
       - name: Fail the run when a required job was cancelled or failed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
         run: bash scripts/check-pipeline-status.sh

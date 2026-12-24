@@ -33,6 +33,9 @@ def is_blank(line):
 
 
 def normalise(raw):
+    # Resolve only the literal policy used in release.yml. Never eval workflow text.
+    if raw.strip() == "${{ github.ref != \x27refs/heads/main\x27 }}" and os.environ.get("GITHUB_REF"):
+        return "false" if os.environ["GITHUB_REF"] == "refs/heads/main" else "true"
     if "${{" in raw:
         return "unknown"
     raw = re.sub(r"\s+#.*$", "", raw).strip().strip("\x27\"").lower()

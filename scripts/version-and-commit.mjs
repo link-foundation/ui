@@ -16,19 +16,18 @@
  * - lino-arguments: Unified configuration from CLI args, env vars, and .lenv files
  */
 
-import { readFileSync, appendFileSync, readdirSync } from 'fs';
+import { appendFileSync } from 'fs';
 
-import {
-  getJsRoot,
-  getChangesetDir,
-  needsCd,
-  parseJsRootConfig,
-} from './js-paths.mjs';
+import { getJsRoot, needsCd, parseJsRootConfig } from './js-paths.mjs';
 import { readPackageInfo, readReleasePackages } from './package-info.mjs';
 import { bootstrapDependencies } from './bootstrap-dependencies.mjs';
 import { loadCommandStream, loadLinoArguments } from './use-module.mjs';
 import { printUntrusted } from './github-actions-log.mjs';
 import { checkStagedFormatting } from './check-staged-formatting.mjs';
+import {
+  stageReleaseMetadata,
+  assertSameReleaseTree,
+} from './release-metadata.mjs';
 import { runStrict } from './run-command.mjs';
 import { captureVersionTree, syncVersionLock } from './version-lock.mjs';
 
@@ -147,49 +146,18 @@ function setOutput(key, value) {
 }
 
 /**
- * Count changeset files (excluding README.md)
- */
-function countChangesets() {
-  try {
-    const changesetDir = getChangesetDir({ jsRoot });
-    const files = readdirSync(changesetDir);
-    return files.filter((f) => f.endsWith('.md') && f !== 'README.md').length;
-  } catch {
-    return 0;
-  }
-}
-
-/**
  * The version of the release: the version of the release package, or, when
  * several workspace packages are publishable and RELEASE_PACKAGE names none,
  * `name@version` of each of them (for the log and the commit message).
- * @param {string} source - 'local' or 'remote'
  */
-async function getVersion(source = 'local') {
+function getVersion() {
   const packages = process.env.RELEASE_PACKAGE
     ? [readPackageInfo({ jsRoot })]
     : readReleasePackages({ jsRoot });
-  const versions = [];
-  for (const pkg of packages) {
-    versions.push(await readVersion(pkg.packageJsonPath, source));
+  if (packages.length === 1) {
+    return packages[0].version;
   }
-  if (versions.length === 1) {
-    return versions[0];
-  }
-  return packages.map((pkg, i) => `${pkg.name}@${versions[i]}`).join(' ');
-}
-
-async function readVersion(manifestPath, source) {
-  const packageJsonPath = manifestPath
-    .replaceAll('\\', '/')
-    .replace(/^\.\//, '');
-  if (source === 'remote') {
-    const result = await $`git show origin/main:${packageJsonPath}`.run({
-      capture: true,
-    });
-    return JSON.parse(result.stdout).version;
-  }
-  return JSON.parse(readFileSync(packageJsonPath, 'utf8')).version;
+  return packages.map((pkg) => `${pkg.name}@${pkg.version}`).join(' ');
 }
 
 async function main() {
@@ -214,36 +182,14 @@ async function main() {
     });
     const remoteHead = remoteHeadResult.stdout.trim();
 
-    if (localHead !== remoteHead) {
-      console.log(
-        `Remote main has advanced (local: ${localHead}, remote: ${remoteHead})`
+    if (process.env.GITHUB_SHA && process.env.GITHUB_SHA !== localHead) {
+      throw new Error(
+        'The checkout differs from the validated workflow revision.'
       );
-      console.log('This may indicate a previous attempt partially succeeded.');
-
-      // Check if the remote version is already the expected bump
-      const remoteVersion = await getVersion('remote');
-      console.log(`Remote version: ${remoteVersion}`);
-
-      // Check if there are changesets to process
-      const changesetCount = countChangesets();
-
-      if (changesetCount === 0) {
-        console.log('No changesets to process and remote has advanced.');
-        console.log(
-          'Assuming version bump was already completed in a previous attempt.'
-        );
-        setOutput('version_committed', 'false');
-        setOutput('already_released', 'true');
-        setOutput('new_version', remoteVersion);
-        return;
-      } else {
-        console.log('Rebasing on remote main to incorporate changes...');
-        await $`git rebase origin/main`;
-      }
     }
 
     // Get current version before bump
-    const oldVersion = await getVersion();
+    const oldVersion = getVersion();
     console.log(`Current version: ${oldVersion}`);
     const validatedVersionTree = captureVersionTree(jsRoot);
 
@@ -271,7 +217,7 @@ async function main() {
 
     // Get new version after bump
     syncVersionLock(jsRoot, validatedVersionTree);
-    const newVersion = await getVersion();
+    const newVersion = getVersion();
     console.log(`New version: ${newVersion}`);
     setOutput('new_version', newVersion);
 
@@ -282,8 +228,8 @@ async function main() {
     if (status) {
       console.log('Changes detected, committing...');
 
-      // Stage all changes (package.json, package-lock.json, CHANGELOG.md, deleted changesets)
-      await $`git add -A`;
+      // Stage only release metadata, including consumed changesets.
+      await stageReleaseMetadata();
 
       // A failure here aborts the release before anything is written.
       await checkStagedFormatting();
@@ -291,18 +237,19 @@ async function main() {
       // Commit with version number as message
       await runStrict('git', ['commit', '-m', newVersion]);
 
-      // Push directly to main, rebasing and retrying if another main writer won
-      // the race between this commit and the push, and landing the commit
-      // through a pull request when a repository ruleset declines direct
-      // pushes to main (link-foundation/js-ai-driven-development-pipeline-template#143).
-      //
-      // The helper exits non-zero only when it could not land the commit
-      // through any of its strategies; errexit turns that exit into a
-      // rejection, and reporting version_committed=true for a push that never
-      // landed would let the publish job work from a version that exists only
-      // in the runner.
+      // Push directly only when main still points to the validated source.
+      if (localHead !== remoteHead) {
+        // Recreate a partial release from the validated checkout. A matching
+        // version alone cannot rule out unrelated source or dependency edits.
+        await assertSameReleaseTree(remoteHead);
+        await $`git reset --soft ${remoteHead}`;
+        setOutput('version_committed', 'false');
+        setOutput('already_released', 'true');
+        return;
+      }
+
       try {
-        await $`node scripts/push-main-with-rebase-retry.mjs origin main --label ${newVersion}`.run(
+        await $`node scripts/push-main-with-rebase-retry.mjs origin main --label ${newVersion} --release-parent ${localHead}`.run(
           { capture: true, mirror: true }
         );
       } catch (error) {

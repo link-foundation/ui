@@ -55,14 +55,16 @@ export function killTree(
  *
  * @param {string} command
  * @param {string[]} args
- * @param {{ timeout: number, closeAfterKillMs?: number, trace?: (event: object) => void } & import('node:child_process').SpawnOptions} options
+ * @param {{ timeout: number, startupTimeout?: number, closeAfterKillMs?: number, trace?: (event: object) => void } & import('node:child_process').SpawnOptions} options
+ *   `startupTimeout` optionally bounds startup until the first stdout data,
+ *   at which point the normal timeout begins.
  *   `closeAfterKillMs` bounds the wait for the pipes to close after the kill
  * @returns {Promise<{ stdout: string, stderr: string, elapsedMs: number }>}
  */
 export function runBounded(
   command,
   args,
-  { timeout, closeAfterKillMs = 1000, trace, ...options }
+  { timeout, startupTimeout, closeAfterKillMs = 1000, trace, ...options }
 ) {
   const started = Date.now();
   return new Promise((resolve, reject) => {
@@ -71,8 +73,13 @@ export function runBounded(
       detached: process.platform !== 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    const report = (event, details = {}) =>
-      trace?.({ event, elapsedMs: Date.now() - started, ...details });
+    const report = (event, details = {}) => {
+      const entry = { event, elapsedMs: Date.now() - started, ...details };
+      trace?.(entry);
+      if (process.env.BOUNDED_RUN_TRACE === '1') {
+        console.error(JSON.stringify({ pid: child.pid, ...entry }));
+      }
+    };
     child.on('spawn', () => report('spawn', { pid: child.pid }));
     child.on('exit', (code, signal) => report('exit', { code, signal }));
     const output = { stdout: '', stderr: '' };
@@ -99,7 +106,7 @@ export function runBounded(
         return;
       }
       const reason = timedOut
-        ? `timed out after ${timeout} ms; killed its process tree`
+        ? `timed out after ${deadline} ms; killed its process tree`
         : `exited with code ${code}, signal ${signal}`;
       reject(
         Object.assign(
@@ -113,7 +120,7 @@ export function runBounded(
         )
       );
     };
-    const timer = setTimeout(() => {
+    const expire = () => {
       timedOut = true;
       report('timeout');
       killTree(child.pid);
@@ -124,7 +131,19 @@ export function runBounded(
         child.stderr.destroy();
         finish(null, 'SIGKILL');
       }, closeAfterKillMs);
-    }, timeout);
+    };
+    let deadline = startupTimeout ?? timeout;
+    let timer = setTimeout(expire, deadline);
+    if (startupTimeout !== undefined) {
+      child.stdout.once('data', () => {
+        if (!timedOut && !settled) {
+          clearTimeout(timer);
+          deadline = timeout;
+          timer = setTimeout(expire, deadline);
+          report('ready');
+        }
+      });
+    }
     child.on('error', (error) => {
       if (!settled) {
         settled = true;

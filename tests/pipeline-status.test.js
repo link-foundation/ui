@@ -351,11 +351,12 @@ describe('pipeline status supersede detection', () => {
   );
 
   itUnless(sandboxed, noPosixShell)(
-    'fails closed when cancel-in-progress is an expression',
+    'fails closed when the ref for cancel-in-progress is unavailable',
     () => {
       const result = runGate(cancelled, {
         RUN_SHA: 'aaa111',
         BRANCH_HEAD_SHA: 'bbb222',
+        GITHUB_REF: '',
         WORKFLOW_FILE: '.github/workflows/release.yml',
       });
 
@@ -414,7 +415,7 @@ describe('effective job cancellation policy reader', () => {
           '  expression:',
           '    concurrency:',
           '      group: expression-group',
-          "      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}",
+          "      cancel-in-progress: ${{ github.event_name == 'push' }}",
           '    runs-on: ubuntu-latest',
         ].join('\n')
       );

@@ -16,6 +16,7 @@ const result = await build({
   platform: 'browser',
   nodePaths: [upstream, dependencies],
   alias: {
+    'apollo-link-ws': resolve('examples/deepcase/browser-websocket.js'),
     react: `${dependencies}/react`,
     'react-dom': `${dependencies}/react-dom`,
     fs: resolve('examples/deepcase/browser-filesystem.js'),

@@ -70,3 +70,27 @@ it('rejects unknown names, negative dimensions, duplicate levels and inheritance
   );
   assert.throws(() => resolveFrame(cyclic, 'panel'), /cycle/u);
 });
+
+it('requires finite numeric SVG attributes even for caller-supplied frames', () => {
+  const panel = resolveFrame(readFrames(text), 'panel');
+  const top = { ...panel.edges.top, line: 'gap' };
+  const border = (edge) =>
+    frameGeometry(
+      { ...panel, edges: { ...panel.edges, top: { ...top, ...edge } } },
+      320,
+      200
+    );
+  for (const value of ['a&"<b>', '1', NaN, Infinity, -1]) {
+    assert.throws(() => frameGeometry(panel, value, 200), RangeError);
+    assert.throws(() => frameGeometry(panel, 320, value), RangeError);
+    assert.throws(
+      () => frameGeometry({ ...panel, opacity: value }, 320, 200),
+      RangeError
+    );
+    assert.throws(() => border({ stroke: value }), RangeError);
+    assert.throws(() => border({ gap: value }), RangeError);
+  }
+  const { borderSvg } = border({ stroke: 0.5, gap: 0 });
+  assert.ok(borderSvg.includes('stroke-width="0.5"'));
+  assert.ok(borderSvg.includes('stroke-dasharray="0 0"'));
+});
