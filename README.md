@@ -325,7 +325,7 @@ bun run lint
 # Format code
 bun run format
 
-# Check all (lint + format + file size)
+# Check package layout, lint, formatting and duplication
 bun run check
 
 # Build the universal React example app

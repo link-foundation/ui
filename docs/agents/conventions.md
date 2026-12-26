@@ -28,7 +28,7 @@ is in [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).
 - **Tests:** `node --test` (see `package.json`). Every behaviour change has a
   test that fails before the change. Keep tests deterministic: no network, no
   real clock (inject time), no random seeds without a fixed value.
-- **Quality gates:** `npm run lint`, `npm run format:check`,
+- **Quality gates:** `npm run check:package`, `npm run lint`, `npm run format:check`,
   `npm run check:duplication` and `npm test` must pass. Files stay under
   1,500 lines (`scripts/check-file-line-limits.sh`).
 - **Releases:** a change to the published `@link-foundation/ui` package needs a changeset
