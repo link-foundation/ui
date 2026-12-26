@@ -1,6 +1,6 @@
 /** Timeline selection reuses the designer's Properties dock. */
-import { formatLinks } from '@link-foundation/ui-core';
-import { NAMED_EASINGS } from '@link-foundation/ui-animation';
+import { formatLinks } from '@link-foundation/ui/core';
+import { NAMED_EASINGS } from '@link-foundation/ui/animation';
 import { element } from '../dom.js';
 
 export function timelineProperties(panel, selected, item, commit, command) {

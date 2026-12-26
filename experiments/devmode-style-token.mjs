@@ -1,8 +1,8 @@
 // Shapes of ui-style entries and ui-tokens resolved tokens (#54).
 import { readFileSync } from 'node:fs';
-import { readStyles, flatten, matches } from '@link-foundation/ui-style';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
-import { parse, values } from '@link-foundation/ui-core';
+import { readStyles, flatten, matches } from '@link-foundation/ui/style';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
+import { parse, values } from '@link-foundation/ui/core';
 const s = (n) =>
   readFileSync(
     new globalThis.URL(

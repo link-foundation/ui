@@ -1,10 +1,10 @@
 /**
- * @link-foundation/ui-style: style rules written in Links Notation, matched
+ * @link-foundation/ui/style: style rules written in Links Notation, matched
  * to UI elements, resolved against ui-tokens and written as a CSS
  * stylesheet or as the resolved style of one element.
  *
  * ```js
- * import { readStyles, compileCss, resolveStyle } from '@link-foundation/ui-style';
+ * import { readStyles, compileCss, resolveStyle } from '@link-foundation/ui/style';
  *
  * const { rules } = readStyles(text);
  * compileCss(rules); // "ui-button[variant='filled'] {\n  background-color: var(--color-primary);\n ..."

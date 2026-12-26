@@ -1,6 +1,6 @@
 import { opticalRanges, validateMaterial, opticalStyle } from './optics.js';
 
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 
 function validateProperty(property, key, value, seen) {
   if (

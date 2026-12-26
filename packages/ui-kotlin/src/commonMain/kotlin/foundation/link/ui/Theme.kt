@@ -27,7 +27,7 @@ sealed class TokenValue {
  * A theme: design tokens by dotted name (`color.primary`), and whether it is
  * dark. [Default] is the `material3` set of
  * `docs/case-studies/issue-1/samples/tokens.lino`, compiled into `Tokens.kt` by
- * the `@link-foundation/ui-tokens` Kotlin output (#19). [fromLino] reads a
+ * the `@link-foundation/ui/tokens` Kotlin output (#19). [fromLino] reads a
  * theme `.lino` at run time with the official parser (#31).
  */
 class UiTheme(

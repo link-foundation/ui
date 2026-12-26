@@ -9,7 +9,7 @@ import {
   clampRect,
   createLayerManager,
   windowController,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 import { mountLayout, pointer, press, setViewport } from './helpers.js';
 
 const WINDOW = `(inspector: window (title Inspector) (open false)

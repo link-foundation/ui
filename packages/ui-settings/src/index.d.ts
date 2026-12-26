@@ -1,8 +1,8 @@
 /**
- * Type declarations of `@link-foundation/ui-settings` (see README.md).
+ * Type declarations of `@link-foundation/ui/settings` (see README.md).
  */
 
-import type { Config, EditableLayer } from '@link-foundation/ui-config';
+import type { Config, EditableLayer } from '@link-foundation/ui/config';
 
 /** A diagnostic, in the shape ui-core uses. */
 export interface Diagnostic {

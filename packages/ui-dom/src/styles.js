@@ -10,13 +10,13 @@
  * them is destroyed.
  */
 
-import { compileThemeCss } from '@link-foundation/ui-tokens/themes';
-import { compileCss, readStyles } from '@link-foundation/ui-style';
+import { compileThemeCss } from '@link-foundation/ui/tokens/themes';
+import { compileCss, readStyles } from '@link-foundation/ui/style';
 import {
   readTokens,
   resolveTokens,
   toCss as tokensCss,
-} from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/tokens';
 
 /**
  * Zero-specificity (`:where`) defaults, so every style rule wins over them.

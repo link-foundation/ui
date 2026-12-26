@@ -13,7 +13,7 @@ import {
   registeredLayouts,
   runLayout,
   unregisterLayout,
-} from '@link-foundation/ui-components/diagrams';
+} from '@link-foundation/ui/components/diagrams';
 import { fixture, linoFixtures } from './fixtures.js';
 
 /** Whether two centred boxes share any area. */

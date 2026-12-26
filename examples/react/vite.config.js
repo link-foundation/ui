@@ -13,24 +13,24 @@ export default defineConfig({
     // from the app root.
     alias: [
       {
-        find: '@link-foundation/ui-tokens/themes',
+        find: '@link-foundation/ui/tokens/themes',
         replacement: `${packages}ui-tokens/src/themes/index.js`,
       },
       {
-        find: '@link-foundation/ui-react/hooks',
+        find: '@link-foundation/ui/react/hooks',
         replacement: `${packages}ui-react/src/hooks.js`,
       },
       {
-        find: '@link-foundation/ui-dom/html',
+        find: '@link-foundation/ui/dom/html',
         replacement: `${packages}ui-dom/src/html.js`,
       },
       {
-        find: '@link-foundation/ui-store/memory',
+        find: '@link-foundation/ui/store/memory',
         replacement: `${packages}ui-store/src/memory.js`,
       },
       {
-        find: /^@link-foundation\/(ui-[a-z]+)$/,
-        replacement: `${packages}$1/src/index.js`,
+        find: /^@link-foundation\/ui\/([a-z-]+)$/,
+        replacement: `${packages}ui-$1/src/index.js`,
       },
     ],
     dedupe: ['links-notation', 'react', 'react-dom'],

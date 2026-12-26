@@ -40,7 +40,7 @@ verify.
 
 Name everything an agent would otherwise have to guess:
 
-- the package and its directory: `@link-foundation/ui-core` in
+- the package and its directory: `@link-foundation/ui/core` in
   `packages/ui-core/`;
 - every file to create or change, with its full path;
 - public functions with their JSDoc signatures, for example:
@@ -65,7 +65,7 @@ Every criterion must be checkable by a command, a test or a screenshot. Write
 well". Avoid words such as _fast_, _clean_, _intuitive_ or _robust_ unless you
 give a number or a check. Include the quality gates that apply:
 
-- [ ] `npm test`, `npm run lint` and `npm run format:check` pass.
+- [ ] `npm test` and `npm run check` pass, including the single-package guard.
 - [ ] Screenshots of the changed UI are attached to the pull request.
 
 ## How to verify
@@ -75,7 +75,7 @@ Give the exact commands, in order, starting from a clean checkout:
 ```bash
 npm ci
 node --test packages/ui-core/tests/parse.test.js
-npm test && npm run lint && npm run format:check
+npm test && npm run check
 ```
 
 Say what each command should print or return when the issue is done. For UI

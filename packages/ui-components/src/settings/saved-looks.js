@@ -5,7 +5,7 @@ import {
   fromShareHash,
   looksToLino,
   looksFromText,
-} from '@link-foundation/ui-settings';
+} from '@link-foundation/ui/settings';
 import { miniature } from './miniature.js';
 
 /** Named looks are stored as versioned LiNo, with failures visible to the user. */

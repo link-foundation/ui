@@ -20,20 +20,20 @@
  */
 
 import { Link } from 'links-notation';
-import { SPEC_VERSION, format, projectLinks } from '@link-foundation/ui-core';
+import { SPEC_VERSION, format, projectLinks } from '@link-foundation/ui/core';
 import {
   assignIds,
   mapHtmlElement,
   HTML_FALLBACK_KIND,
   parseStyle,
   styleLink,
-} from '@link-foundation/ui-import-dom';
+} from '@link-foundation/ui/import-dom';
 import {
   DROPPED_TAGS,
   droppedScript,
   unsafeAttribute,
-} from '@link-foundation/ui-import-dom/security';
-import { TEXT } from '@link-foundation/ui-import-dom/tree';
+} from '@link-foundation/ui/import-dom/security';
+import { TEXT } from '@link-foundation/ui/import-dom/tree';
 import { componentVocabulary, loadMappings } from '../mappings/index.js';
 import { applyRules } from '../rules.js';
 
@@ -44,7 +44,7 @@ export const UNSUPPORTED = '#unsupported';
 export const RAW = '#raw';
 
 /**
- * @typedef {import('@link-foundation/ui-import-dom/tree').Span} Span
+ * @typedef {import('@link-foundation/ui/import-dom/tree').Span} Span
  * @typedef {{ kind: 'literal', name: string, value: string, span?: Span }
  *   | { kind: 'style', declarations: [string, string][], span?: Span }
  *   | { kind: 'link', link: Link, span?: Span }

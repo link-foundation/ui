@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'test-anywhere';
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 import { defineIconElement, iconVocabulary } from '../../src/icons/icon.js';
 import { registerIconSet } from '../../src/icons/icon-registry.js';
 import { createLucideSource } from '../../src/icons/adapters/lucide.js';

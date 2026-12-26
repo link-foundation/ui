@@ -1,4 +1,4 @@
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 const text = `(toggle-machine: machine
   (initial off)
   (context (pressed false))

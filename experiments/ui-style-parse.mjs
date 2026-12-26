@@ -1,4 +1,4 @@
-import { parse, parseLinks } from '@link-foundation/ui-core';
+import { parse, parseLinks } from '@link-foundation/ui/core';
 const texts = [
   `(button-style: style
   (selector (type button) (variant filled))

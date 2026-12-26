@@ -1,5 +1,5 @@
 // How ui-core projects several links on one line, and continuation lines.
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 const show = (t) => {
   const doc = parse(t, { checks: false });
   console.log(

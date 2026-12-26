@@ -11,7 +11,7 @@
  * as a property of that name, below the properties of the element.
  */
 
-import { defaultVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary } from '@link-foundation/ui/core';
 
 let vocabulary = null;
 

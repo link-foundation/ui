@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'test-anywhere';
-import * as browser from '@link-foundation/ui-i18n/browser';
-import * as node from '@link-foundation/ui-i18n';
+import * as browser from '@link-foundation/ui/i18n/browser';
+import * as node from '@link-foundation/ui/i18n';
 import { uiCatalogText } from './helpers.js';
 
 describe('browser entry', () => {

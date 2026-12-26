@@ -1,6 +1,6 @@
 /** Selection overlays, size handles and transient drag decorations. */
-import { createOverlay } from '@link-foundation/ui-devmode/overlay';
-import { isLocked } from '@link-foundation/ui-devmode/model';
+import { createOverlay } from '@link-foundation/ui/devmode/overlay';
+import { isLocked } from '@link-foundation/ui/devmode/model';
 import { property, renderGeometry, resizeElement } from './geometry.js';
 import { element } from './dom.js';
 

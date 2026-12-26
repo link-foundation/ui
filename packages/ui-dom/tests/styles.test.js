@@ -4,9 +4,9 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { buildCss, mountDocument, render } from '@link-foundation/ui-dom';
-import { createStore } from '@link-foundation/ui-store';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
+import { buildCss, mountDocument, render } from '@link-foundation/ui/dom';
+import { createStore } from '@link-foundation/ui/store';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
 import { createDom, sample } from './setup-dom.js';
 
 const STYLED = () => ({ tokens: sample('tokens'), styles: sample('styles') });

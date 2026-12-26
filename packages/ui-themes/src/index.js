@@ -8,7 +8,7 @@ export { getMuiMapping } from './material3/mapping.js';
 export { materialThemeFromSeed } from './material3/seed.js';
 export { muiThemeToLino } from './material3/mui.js';
 import { classicThemes } from './classic/catalog.js';
-import { loadThemes, resolveTheme } from '@link-foundation/ui-tokens/themes';
+import { loadThemes, resolveTheme } from '@link-foundation/ui/tokens/themes';
 
 const catalog = ['base', 'material3', 'fluent2', 'hig', 'hig-ios', 'hig-macos']
   .map((id) => ({ id, kind: 'palette' }))
@@ -58,7 +58,7 @@ async function registry() {
 }
 /** @param {string} id
  * @param {{basePalette?: string}} [options]
- * @returns {Promise<import('@link-foundation/ui-tokens/themes').Theme>} */
+ * @returns {Promise<import('@link-foundation/ui/tokens/themes').Theme>} */
 export async function loadTheme(id, { basePalette } = {}) {
   const entry = catalog.find((item) => item.id === id);
   if (!entry) {

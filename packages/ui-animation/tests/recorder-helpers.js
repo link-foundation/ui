@@ -1,4 +1,4 @@
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 import { JSDOM } from 'jsdom';
 import { createManualClock } from '../src/index.js';
 // Keep events and targets in one realm even when another Bun suite sets globals.

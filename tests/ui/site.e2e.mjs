@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { listThemes, loadTheme } from '@link-foundation/ui-themes';
-import { cssVariable } from '@link-foundation/ui-tokens';
+import { listThemes, loadTheme } from '@link-foundation/ui/themes';
+import { cssVariable } from '@link-foundation/ui/tokens';
 
 const home = '/packages/site/dist/';
 const ready = (page) =>

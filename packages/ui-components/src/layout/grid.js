@@ -14,7 +14,7 @@
  * so no other CSS can be written through them.
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import {
   controllerOf,
   dropController,

@@ -1,5 +1,5 @@
 /** Multi-document source editor. Opening a document only edits text. */
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import { atomOf } from '../layout/dom.js';
 import { createDocumentsModel } from './documents-model.js';
 import { createEditorEngine } from './editor-engine.js';

@@ -2,9 +2,9 @@
  * Helpers for Links Notation values (atoms, links, `{ id, values }`).
  */
 
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 
-/** @typedef {import('@link-foundation/ui-core').RawValue} RawValue */
+/** @typedef {import('@link-foundation/ui/core').RawValue} RawValue */
 
 /**
  * Whether two values (or lists of values) are equal.

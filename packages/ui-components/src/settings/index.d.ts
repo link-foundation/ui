@@ -4,7 +4,7 @@ import type {
   SettingsValues,
   SettingsProjection,
   SettingsSection,
-} from '@link-foundation/ui-settings';
+} from '@link-foundation/ui/settings';
 export interface SettingsTarget {
   values(): SettingsValues;
   update(values: SettingsValues): unknown;
@@ -229,7 +229,7 @@ export interface SettingsPanelOptions
   mountMiniature?: (context: {
     container: HTMLElement;
     values: SettingsValues;
-    preset?: import('@link-foundation/ui-settings').SettingsPreset;
+    preset?: import('@link-foundation/ui/settings').SettingsPreset;
     look?: string;
   }) => { update?(values: SettingsValues): void; destroy?(): void };
   random?: () => number;
@@ -298,7 +298,7 @@ export function createSettingsPanel(
   applyLook(name: string): void;
   applyShared(
     hash: string
-  ): ReturnType<typeof import('@link-foundation/ui-settings').fromShareHash>;
+  ): ReturnType<typeof import('@link-foundation/ui/settings').fromShareHash>;
   restoreBeforeLink(): void;
   importText(text: string): boolean;
   exportText(): string;

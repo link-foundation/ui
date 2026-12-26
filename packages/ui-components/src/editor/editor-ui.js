@@ -1,7 +1,7 @@
 /** Light DOM parts, using the existing controls and APG roving tabs helper. */
 import { mountControls } from '../controls/index.js';
 import { createRovingTabindex } from '../a11y/index.js';
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 import { Link } from 'links-notation';
 import { diagnosticOffset, validateLino } from './validate-lino.js';
 

@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import type { UiDocument } from '@link-foundation/ui-core';
+import type { UiDocument } from '@link-foundation/ui/core';
 export interface CommentTask {
   id: string;
   target: string;

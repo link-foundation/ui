@@ -1,7 +1,7 @@
 // Regenerate packages/ui-convert/tests/html/fixtures/*.lino from the .html files.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { URL } from 'node:url';
-import { importHtml } from '@link-foundation/ui-convert';
+import { importHtml } from '@link-foundation/ui/convert';
 const dir = new URL(
   '../packages/ui-convert/tests/html/fixtures/',
   import.meta.url

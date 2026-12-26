@@ -1,7 +1,7 @@
 // Regenerates the ui-convert importer fixtures in the default nested form (#133).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { importHtml, importJsx, importVue } from '@link-foundation/ui-convert';
+import { importHtml, importJsx, importVue } from '@link-foundation/ui/convert';
 const root = 'packages/ui-convert/tests';
 const regen = (dir, pattern, run) => {
   for (const file of readdirSync(dir).filter((f) => pattern.test(f))) {

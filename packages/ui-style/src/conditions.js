@@ -5,7 +5,7 @@
  * (`resolveStyle`) or written as CSS (`compileCss`).
  */
 
-import { values } from '@link-foundation/ui-core';
+import { values } from '@link-foundation/ui/core';
 import { styleDiagnostic } from './diagnostics.js';
 import { rawText } from './properties.js';
 

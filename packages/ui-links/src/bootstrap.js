@@ -1,5 +1,5 @@
 /** Install the selected ontology roles, using names as addresses when possible. */
-import { ontologyDefinition, valueKindNames } from '@link-foundation/ui-core';
+import { ontologyDefinition, valueKindNames } from '@link-foundation/ui/core';
 import { ensureCreated, getLink, LinksError } from './links.js';
 
 export function installMarkers(links, names, roles, includeValueKinds = false) {

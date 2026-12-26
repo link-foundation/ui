@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { test } from 'node:test';
-import { parse, format } from '@link-foundation/ui-core';
+import { parse, format } from '@link-foundation/ui/core';
 import {
   createManualClock,
   createMachine,

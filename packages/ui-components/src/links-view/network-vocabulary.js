@@ -1,4 +1,4 @@
-import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui/core';
 import { NETWORK_VOCABULARY_TEXT } from './network-vocabulary-text.js';
 
 /** Extend the UI dialect explicitly, without mutating the shared vocabulary. */

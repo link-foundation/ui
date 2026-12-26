@@ -1,13 +1,13 @@
 // Smoke test of the layout kinds in jsdom: render a page with every kind
 // and print the shape of the result. Run: node experiments/issue-36-kinds-smoke.mjs
 import { JSDOM } from 'jsdom';
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 import {
   layoutVocabulary,
   dockLayout,
   splitSizes,
   activeTab,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 
 const dom = new JSDOM('<!doctype html><body><div id="app"></div></body>', {
   pretendToBeVisual: true,

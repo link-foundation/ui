@@ -1,5 +1,5 @@
 /** Static matrices live in lazy frames so closed examples cost no DOM or script memory. */
-import { renderToHTML, escapeHtml } from '@link-foundation/ui-dom';
+import { renderToHTML, escapeHtml } from '@link-foundation/ui/dom';
 import { buildMatrix } from './matrix.js';
 
 export function renderGallery(catalog, language) {

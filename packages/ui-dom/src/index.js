@@ -1,13 +1,13 @@
 /**
- * `@link-foundation/ui-dom`: the reference DOM renderer. A ui-store
+ * `@link-foundation/ui/dom`: the reference DOM renderer. A ui-store
  * document renders as plain custom elements in the light DOM
  * (`ui-document`, `ui-stack`, `ui-text`, `ui-button`, …), each carrying its
  * store ID in `data-link-id`, and is patched incrementally from store
  * events. See README.md.
  */
 
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store/memory';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store/memory';
 import './kinds/basic.js';
 import { render } from './render.js';
 

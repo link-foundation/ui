@@ -49,7 +49,7 @@ selection supported. Installed versions are CLI 3.0.3, config 4.0.1, and format
 oxfmt, Biome, Prettier. A bare `deno.json` selects Deno regardless of a `fmt` key.
 Deno formatting spawns the executable directly, bypassing package-manager
 selection. The npm declaration therefore cannot fix formatter discovery.
-[Changesets configuration](https://changesets.dev/guide/config#format),
+[Changesets configuration](https://web.archive.org/web/20260819195947/https://changesets.dev/guide/config),
 [formatter source](https://github.com/changesets/format/blob/main/src/formatters.ts),
 [detection source](https://github.com/changesets/format/blob/main/src/detect.ts).
 

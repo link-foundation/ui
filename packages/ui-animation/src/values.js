@@ -13,7 +13,7 @@
  * Text is scanned character by character; no regular expressions.
  */
 
-import { values as coreValues } from '@link-foundation/ui-core';
+import { values as coreValues } from '@link-foundation/ui/core';
 import { cssNumber } from './easing.js';
 import { unwrapToken } from './tokens.js';
 
@@ -22,7 +22,7 @@ const { parseColor, parseNumber, colorCss, oklchToSrgb, srgbToOklch } =
 
 /**
  * @typedef {{ type: 'number', value: number }
- *   | { type: 'color', color: import('@link-foundation/ui-core').values.Color }
+ *   | { type: 'color', color: import('@link-foundation/ui/core').values.Color }
  *   | { type: 'text', parts: (string | { value: number, unit: string })[] }
  *   | { type: 'token', path: string }} AnimValue
  */
@@ -100,7 +100,7 @@ export function scanText(text) {
 
 /**
  * Read the raw value of a key (as the ui-core projection gives it).
- * @param {import('@link-foundation/ui-core').RawValue} raw
+ * @param {import('@link-foundation/ui/core').RawValue} raw
  * @returns {AnimValue|null} `null` when it is not a value
  */
 export function readValue(raw) {
@@ -318,7 +318,7 @@ export function outputValue(value) {
 /**
  * The WCAG 2 relative luminance of a colour (0 black .. 1 white), with its
  * alpha over black.
- * @param {import('@link-foundation/ui-core').values.Color} color
+ * @param {import('@link-foundation/ui/core').values.Color} color
  */
 export function relativeLuminance(color) {
   const { r, g, b, a } = color.space === 'oklch' ? oklchToSrgb(color) : color;

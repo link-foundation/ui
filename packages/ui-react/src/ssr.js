@@ -5,13 +5,13 @@
  * (no hydration of the server nodes).
  */
 
-import { renderToHTML } from '@link-foundation/ui-dom/html';
+import { renderToHTML } from '@link-foundation/ui/dom/html';
 import { withHostKinds } from './components.js';
 
 /**
  * The static HTML of a store. Kinds rendered by React components become
  * empty `<ui-react-host data-kind=...>` elements with their children.
- * @param {import('@link-foundation/ui-store').Store} store
+ * @param {import('@link-foundation/ui/store').Store} store
  * @param {{kinds?: Map<string, object>|Record<string, object>, componentKinds?: readonly string[],
  *   prefix?: string, onDiagnostic?: (diagnostic: object) => void}} [options]
  * @returns {string}

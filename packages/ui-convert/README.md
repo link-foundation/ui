@@ -1,4 +1,4 @@
-# @link-foundation/ui-convert
+# @link-foundation/ui/convert
 
 Converters between other UI formats and the `ui-dialect/0` dialect of
 [Links Notation](https://github.com/link-foundation/links-notation) (LiNo),
@@ -13,15 +13,15 @@ part of the associative UI framework
   [JSON Forms](https://jsonforms.io) and [Lottie](https://lottie.github.io):
   an importer (JSON to LiNo) and an exporter (LiNo to JSON) per format.
 
-All converters report the same diagnostic type as `@link-foundation/ui-core`:
+All converters report the same diagnostic type as `@link-foundation/ui/core`:
 `{ code, severity, message, at }`.
 
 ```sh
-npm install @link-foundation/ui-convert
+npm install @link-foundation/ui
 ```
 
 For browser bundles, import `importDom`, `importHtml`, `mapHtmlElement` and
-`htmlVocabulary` from `@link-foundation/ui-convert/browser`. This typed entry
+`htmlVocabulary` from `@link-foundation/ui/convert/browser`. This typed entry
 avoids the Node exporters, component compiler dependencies and mapping assets
 of the full root entry. The root entry and CLI keep their existing APIs.
 
@@ -31,7 +31,7 @@ of the full root entry. The root entry and CLI keep their existing APIs.
 works in Node.js, Bun, Deno and browsers.
 
 ```js
-import { importHtml } from '@link-foundation/ui-convert';
+import { importHtml } from '@link-foundation/ui/convert';
 
 const { text, tree, spans, diagnostics } = importHtml(
   '<button id="ok" class="primary">OK</button>'
@@ -50,7 +50,7 @@ ok: button
 returns `nodeMap`, the original DOM node of every link id, for dev tools:
 
 ```js
-import { importDom } from '@link-foundation/ui-convert';
+import { importDom } from '@link-foundation/ui/convert';
 
 const { text, nodeMap } = importDom(document.querySelector('#app'));
 nodeMap.get('ok'); // the <button id="ok"> element itself
@@ -61,7 +61,7 @@ Both give the same text for the same markup. The result is:
 | Field         | Content                                                                                         |
 | ------------- | ----------------------------------------------------------------------------------------------- |
 | `text`        | Links Notation text (`style: 'indented'`, the nested form, by default, or `multiline`/`inline`) |
-| `tree`        | The element tree of `text`, as `parse` of `@link-foundation/ui-core` gives it                   |
+| `tree`        | The element tree of `text`, as `parse` of `@link-foundation/ui/core` gives it                   |
 | `links`       | The `Link` objects of `links-notation` the text was formatted from                              |
 | `spans`       | `Map` link id -> `{ start, end }`: `html.slice(start, end)` is the element                      |
 | `diagnostics` | Dropped unsafe content (`dropped-script`) and projection diagnostics                            |
@@ -112,7 +112,7 @@ the source `{ start, end }` of a DOM node, for spans).
    (`escapeReference`) whenever they need it: hex colours, URLs, values with
    `:` or spaces.
 5. **Format.** The importer builds `Link` objects and formats them with
-   `format` of `@link-foundation/ui-core` (which writes every link with
+   `format` of `@link-foundation/ui/core` (which writes every link with
    `Link.format`). It never concatenates Links Notation text.
 
 ### Security
@@ -133,8 +133,8 @@ properties are declared in `HTML_VOCABULARY_TEXT`. Parse an import result with
 that vocabulary to get it back without diagnostics:
 
 ```js
-import { parse, format } from '@link-foundation/ui-core';
-import { htmlVocabulary, importHtml } from '@link-foundation/ui-convert';
+import { parse, format } from '@link-foundation/ui/core';
+import { htmlVocabulary, importHtml } from '@link-foundation/ui/convert';
 
 const { text } = importHtml(html);
 const doc = parse(text, { vocabulary: htmlVocabulary() });
@@ -163,7 +163,7 @@ the code. They return `{ text, tree, links, spans, applied, diagnostics }`:
 - `diagnostics`: `{ code, severity, message, span, id }`.
 
 ```js
-import { importJsx, importVue } from '@link-foundation/ui-convert';
+import { importJsx, importVue } from '@link-foundation/ui/convert';
 
 importJsx(`
 <Stack direction="column" spacing={2}>
@@ -295,7 +295,7 @@ is not part of `ui-dialect/0` yet (#33).
 - **Direction values.** Stack directions use the spec values `vertical` /
   `horizontal`.
 - **Gap token.** The gap token is the single atom `space.2` of
-  `@link-foundation/ui-tokens`.
+  `@link-foundation/ui/tokens`.
 - **Ids.** Ids follow the HTML importer: path ids such as `button-0-1`.
 - **Diagnostics.** They also carry `severity` and the `id` of their link.
 
@@ -407,7 +407,7 @@ import {
   exportJsonForms,
   importLottie,
   exportLottie,
-} from '@link-foundation/ui-convert';
+} from '@link-foundation/ui/convert';
 
 detectFormat(json); // 'a2ui' | 'adaptive-cards' | 'json-forms' | 'lottie' | null
 
@@ -487,7 +487,7 @@ npx playwright test tests/e2e/interop-lottie.spec.js
 
 ## License
 
-[Unlicense](LICENSE) (public domain). Dependencies: `@link-foundation/ui-core`
+[Unlicense](LICENSE) (public domain). Dependencies: `@link-foundation/ui/core`
 and `links-notation` (Unlicense), `parse5` and `prettier` (MIT). The export
 build tests also use Vite and its Vue plugin (MIT), React (MIT) and Vue (MIT).
 Only the tests use `jsdom`
@@ -503,7 +503,7 @@ LiNo remains the source of truth; the runtime adapters remain the normal renderi
 path. The asynchronous API uses Prettier 3 for JSX, Vue and CSS formatting:
 
 ```js
-import { exportDocument } from '@link-foundation/ui-convert';
+import { exportDocument } from '@link-foundation/ui/convert';
 
 const { files, diagnostics } = await exportDocument(source, {
   target: 'react', // react | vue | swiftui | compose
@@ -573,14 +573,14 @@ A runnable generated-code preview is in [examples/code-export](../../examples/co
 
 ## SVG screenshots
 
-`@link-foundation/ui-convert/screenshot` works without a DOM. Pass an array of
+`@link-foundation/ui/convert/screenshot` works without a DOM. Pass an array of
 ImageData objects or equivalent sRGB RGBA byte buffers. Each size must be unique.
 
 ```js
 import {
   screenshotSvg,
   differentPixels,
-} from '@link-foundation/ui-convert/screenshot';
+} from '@link-foundation/ui/convert/screenshot';
 
 const svg = screenshotSvg([original, highResolution]);
 const changed = differentPixels(original, rendered);

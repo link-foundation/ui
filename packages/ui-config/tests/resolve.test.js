@@ -4,14 +4,14 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { format, parse } from '@link-foundation/ui-core';
+import { format, parse } from '@link-foundation/ui/core';
 import {
   ConfigError,
   createConfig,
   KEY_SEPARATOR,
   LAYERS,
   overrideKey,
-} from '@link-foundation/ui-config';
+} from '@link-foundation/ui/config';
 import { appDocument, errorCode, fixture, recorded } from './helpers.js';
 
 const patch = (layer, ...ops) =>

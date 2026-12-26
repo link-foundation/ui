@@ -6,7 +6,7 @@ import {
   compileThemeCss,
   contrastRatio,
   resolveThemeTokens,
-} from '@link-foundation/ui-tokens/themes';
+} from '@link-foundation/ui/tokens/themes';
 
 it('loads Material 3 without errors and every pair passes in every scheme', async () => {
   const theme = await loadTheme('material3');
@@ -78,20 +78,10 @@ it('retains the emphasized path endpoint and normalized segment controls', async
 });
 it('does not install Material Web, MUI, Roboto or Material Symbols font packages', () => {
   const tree = JSON.parse(
-    runNpm(
-      [
-        'ls',
-        '--workspace',
-        '@link-foundation/ui-themes',
-        '--all',
-        '--json',
-        '--package-lock-only',
-      ],
-      {
-        encoding: 'utf8',
-        maxBuffer: 8 * 1024 * 1024,
-      }
-    )
+    runNpm(['ls', '--omit=dev', '--all', '--json', '--package-lock-only'], {
+      encoding: 'utf8',
+      maxBuffer: 8 * 1024 * 1024,
+    })
   );
   const visit = (node) => {
     for (const [name, dep] of Object.entries(node.dependencies ?? {})) {

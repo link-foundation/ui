@@ -21,7 +21,7 @@ import {
   chartToLino,
   parseChart,
   renderChartSvg,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 
 const spec = parseChart(`(sales: chart
   (title 'Monthly sales')
@@ -53,7 +53,7 @@ In a page:
 
 ```html
 <script type="module">
-  import { defineChartElements } from '@link-foundation/ui-components';
+  import { defineChartElements } from '@link-foundation/ui/components';
   defineChartElements(window);
 </script>
 
@@ -179,12 +179,12 @@ The colours are checked in light and dark: every series colour has at least
 The dark values apply with `prefers-color-scheme: dark` or
 `data-theme="dark"` on an ancestor. They become CSS custom properties such
 as `--color-chart-1`, so a theme can override them. `chartTokensLino()`
-writes them as a `@link-foundation/ui-tokens` theme.
+writes them as a `@link-foundation/ui/tokens` theme.
 
 ### ECharts
 
 ```js
-import { toEChartsOption } from '@link-foundation/ui-components/charts/echarts';
+import { toEChartsOption } from '@link-foundation/ui/components/charts/echarts';
 
 const option = toEChartsOption(spec, { theme: 'dark' }); // plain data, no functions
 ```

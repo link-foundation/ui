@@ -28,12 +28,12 @@
  * appear in the document.
  */
 
-import { SPEC_VERSION } from '@link-foundation/ui-core';
+import { SPEC_VERSION } from '@link-foundation/ui/core';
 import { check } from '../errors.js';
 
-/** @typedef {import('@link-foundation/ui-core').UiDocument} UiDocument */
-/** @typedef {import('@link-foundation/ui-core').UiNode} UiNode */
-/** @typedef {import('@link-foundation/ui-core').RawValue} RawValue */
+/** @typedef {import('@link-foundation/ui/core').UiDocument} UiDocument */
+/** @typedef {import('@link-foundation/ui/core').UiNode} UiNode */
+/** @typedef {import('@link-foundation/ui/core').RawValue} RawValue */
 /** @typedef {{ index: number, source: number, target: number }} Doublet */
 /**
  * @typedef {object} EncodedDocument

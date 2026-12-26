@@ -2,7 +2,7 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
-import { formatLinks, parseNested } from '@link-foundation/ui-core';
+import { formatLinks, parseNested } from '@link-foundation/ui/core';
 import { materialThemeFromSeed } from '../src/material3/seed.js';
 
 /** Baseline package colours, with no dependency on the theme they compose. */

@@ -4,12 +4,12 @@
 
 import { deepStrictEqual } from 'node:assert';
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   createStore,
   decodeDocument,
   encodeDocument,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 import {
   errorCode,
   samples,

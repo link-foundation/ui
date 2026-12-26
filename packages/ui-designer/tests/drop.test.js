@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore } from '@link-foundation/ui-store';
-import { parseOrThrow } from '@link-foundation/ui-core';
+import { createStore } from '@link-foundation/ui/store';
+import { parseOrThrow } from '@link-foundation/ui/core';
 import { designerVocabulary } from '../src/catalog.js';
 import { dropTarget } from '../src/drop.js';
 

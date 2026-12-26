@@ -1,5 +1,5 @@
 import { writeFile } from 'node:fs/promises';
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 
 // Numeric key/ambient layers verified against Material Web's elevation implementation.
 // https://github.com/material-components/material-web/blob/main/elevation/internal/_elevation.scss

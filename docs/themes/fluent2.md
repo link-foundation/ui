@@ -6,8 +6,8 @@ runtime, bundled font or icon dependency. The applied font stack starts with
 `system-ui, sans-serif`.
 
 ```js
-import { loadTheme, fluentThemeFromBrand } from '@link-foundation/ui-themes';
-import { loadThemes, resolveTheme } from '@link-foundation/ui-tokens/themes';
+import { loadTheme, fluentThemeFromBrand } from '@link-foundation/ui/themes';
+import { loadThemes, resolveTheme } from '@link-foundation/ui/tokens/themes';
 const fluent = await loadTheme('fluent2');
 const { themes } = loadThemes(
   fluentThemeFromBrand('#0067c0', { id: 'my-brand' })
@@ -66,7 +66,7 @@ node packages/ui-themes/scripts/generate-fluent2.mjs
 node packages/ui-themes/scripts/fluent2-docs.mjs
 node --test packages/ui-themes/tests/fluent2-*.test.js
 npx playwright test tests/e2e/theme-fluent2.spec.js --project=chromium --workers=1
-npm ls --omit=dev --workspace @link-foundation/ui-themes
+npm ls --omit=dev
 ```
 
 Sources, reconciled with the [guidelines digest](../guidelines/README.md):

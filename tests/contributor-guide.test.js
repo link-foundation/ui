@@ -69,12 +69,18 @@ describe('agent guide', () => {
     assert.ok(agents.includes('(docs/agents/conventions.md)'));
     for (const command of [
       'npm test',
+      'npm run check:package',
       'npm run lint',
       'npm run format:check',
       'npm run check:duplication',
     ]) {
       assert.ok(agents.includes(command), command);
     }
+  });
+
+  it('runs the single-package guard in the local check command', () => {
+    const { scripts } = JSON.parse(read('package.json'));
+    assert.ok(scripts.check.split(' && ').includes('npm run check:package'));
   });
 
   it('CLAUDE.md points to AGENTS.md', () => {

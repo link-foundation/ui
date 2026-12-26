@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { walk } from '@link-foundation/ui-core';
+import { walk } from '@link-foundation/ui/core';
 import { loadPages, property } from '../pages.js';
 
 const options = {

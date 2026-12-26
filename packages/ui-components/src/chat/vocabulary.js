@@ -1,4 +1,4 @@
-import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui/core';
 export const CHAT_KINDS = Object.freeze([
   'chat-list',
   'message-stream',

@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { format, parse } from '@link-foundation/ui-core';
+import { format, parse } from '@link-foundation/ui/core';
 import { Parser } from 'links-notation';
 import { interopVocabulary } from '../src/interop/index.js';
 import { componentVocabulary } from '../src/mappings/index.js';

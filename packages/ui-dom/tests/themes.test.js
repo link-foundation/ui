@@ -1,9 +1,9 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
-import { mountDocument } from '@link-foundation/ui-dom';
-import { CONTROL_KIND_SPECS } from '@link-foundation/ui-components/controls';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
+import { mountDocument } from '@link-foundation/ui/dom';
+import { CONTROL_KIND_SPECS } from '@link-foundation/ui/components/controls';
 import { createDom } from './setup-dom.js';
 
 const text = `app: document

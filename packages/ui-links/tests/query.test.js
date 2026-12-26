@@ -10,7 +10,7 @@ import {
   linksToLino,
   runQuery,
   transact,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { errorCode } from './helpers.js';
 
 const show = (link) =>

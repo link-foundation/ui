@@ -6,7 +6,7 @@
  */
 
 import { createElement, useMemo, useRef, useState } from 'react';
-import { render } from '@link-foundation/ui-dom';
+import { render } from '@link-foundation/ui/dom';
 import {
   UiContext,
   useActionRegistry,

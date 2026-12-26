@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   DEFAULT_SHORTCUT,
   defaultPolicy,

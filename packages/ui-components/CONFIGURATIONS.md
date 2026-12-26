@@ -1,7 +1,7 @@
 # Doublet configurations and gallery
 
 Import pure helpers from
-`@link-foundation/ui-components/links-view/configurations` (safe without a DOM):
+`@link-foundation/ui/components/links-view/configurations` (safe without a DOM):
 
 ```js
 import {
@@ -12,7 +12,7 @@ import {
   formatLinks,
   representatives,
   classCount,
-} from '@link-foundation/ui-components/links-view/configurations';
+} from '@link-foundation/ui/components/links-view/configurations';
 
 codeAt(2, 80n); // '22 22'
 indexOf(decode(codeAt(12, '100000000000000000000'))); // 100000000000000000000n

@@ -9,7 +9,7 @@ page: document
     level 2
     text 'Start with a document'
   block-0: code-block
-    text 'npm install @link-foundation/ui-core @link-foundation/ui-dom @link-foundation/ui-store'
+    text 'npm install @link-foundation/ui'
   block-1: paragraph
     text 'Write a LiNo document, then call mountDocument(container, text). Inspect this site with Alt+Shift+D or ?ui-dev.'
   block-2: link

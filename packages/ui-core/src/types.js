@@ -1,5 +1,5 @@
 /**
- * JSDoc types of `@link-foundation/ui-core`. This module has no runtime code.
+ * JSDoc types of `@link-foundation/ui/core`. This module has no runtime code.
  *
  * The node shape is exactly the element shape of
  * docs/spec/element-tree.schema.json, so `JSON.stringify` of a node equals

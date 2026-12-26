@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { readStyles } from '@link-foundation/ui-style';
+import { readStyles } from '@link-foundation/ui/style';
 import { codes, fixtureStyles, sampleStyles } from './helpers.js';
 
 const ref = (path) => ({ type: 'token-ref', path });

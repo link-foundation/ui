@@ -1,5 +1,5 @@
 /**
- * @link-foundation/ui-devmode: the development/configuration mode of the
+ * @link-foundation/ui/devmode: the development/configuration mode of the
  * framework, a runtime inspector over any page rendered by ui-dom.
  *
  * This entry module is small on purpose: it reads the site policy and

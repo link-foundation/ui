@@ -15,8 +15,8 @@ Fixes #
 ## Checklist
 
 - [ ] Every acceptance criterion of the issue is met and checked above.
-- [ ] CI is green: `npm test`, `npm run lint`, `npm run format:check` and `npm run check:duplication` pass.
-- [ ] A changeset names each changed published package (`npx changeset`), or the change needs none.
+- [ ] CI is green. `npm test` and `npm run check` pass, including the single-package guard.
+- [ ] A changeset names `@link-foundation/ui` (`npx changeset`), or the change needs none.
 - [ ] UI changes: screenshots are attached and `npm run test:ui` passes.
 - [ ] Licensing: new dependencies and assets are permissively licensed and recorded (`npm run check:assets`).
 - [ ] The change stays within the issue's scope; follow-up work has its own issue.

@@ -1,4 +1,4 @@
-import { merge, diff, countCustomized } from '@link-foundation/ui-settings';
+import { merge, diff, countCustomized } from '@link-foundation/ui/settings';
 import { createSavedLooks } from './saved-looks.js';
 import { refreshPanel } from './panel-refresh.js';
 import { createRows, createPanelHeader } from './panel-rows.js';
@@ -35,7 +35,7 @@ function closeOnEscape(element, mode, close) {
 
 /** Create a light-DOM settings-panel element. The optional target is a
  * ui-settings bindConfig binding (user or session), or the same interface.
- * @param {import('@link-foundation/ui-settings').SettingsSchema} schema
+ * @param {import('@link-foundation/ui/settings').SettingsSchema} schema
  * @param {object} [options]
  */
 export function createSettingsPanel(schema, options = {}) {

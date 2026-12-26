@@ -8,7 +8,7 @@ import {
   restoreFocus,
   tabbables,
   trapFocus,
-} from '@link-foundation/ui-components/a11y';
+} from '@link-foundation/ui/components/a11y';
 import { createDom, press } from '../support/dom.js';
 
 const BODY = `<button id="opener">Open</button>

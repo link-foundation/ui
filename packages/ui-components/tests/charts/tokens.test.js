@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { readTokens, resolveTokens, toCss } from '@link-foundation/ui-tokens';
+import { readTokens, resolveTokens, toCss } from '@link-foundation/ui/tokens';
 import {
   CHART_CSS,
   CHART_TOKENS,

@@ -18,7 +18,7 @@
  * of `e2e/pages/controls.html`.
  */
 
-import { parseNested, projectLinks } from '@link-foundation/ui-core';
+import { parseNested, projectLinks } from '@link-foundation/ui/core';
 import { Link } from 'links-notation';
 
 /** A bootstrap kind whose properties hold any values (`*`: multi). */

@@ -4,7 +4,7 @@ import {
   defaultVocabulary,
   loadVocabulary,
   parse,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 const icon = loadVocabulary(`(icon: kind
   (description 'An icon from a registered icon set.')

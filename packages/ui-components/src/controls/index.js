@@ -11,7 +11,7 @@
  * one `setProp` before the element's `(on change ...)` handlers run.
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import { mountBehavior } from '../behavior/dom.js';
 import { ACCORDION_KIND } from './accordion.js';
 import { AVATAR_KIND } from './avatar.js';

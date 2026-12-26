@@ -1,13 +1,13 @@
-// The layout gallery of @link-foundation/ui-components: an app
+// The layout gallery of @link-foundation/ui/components: an app
 // shell with a designer dock, a split that remembers its sizes, a tab group,
 // a window and a grid, rendered by ui-dom from layout.lino.
 // Serve the repository with `node scripts/serve-static.mjs` and open
 // http://127.0.0.1:4173/packages/ui-components/examples/layout.html
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 import {
   createLayerManager,
   layoutVocabulary,
-} from '@link-foundation/ui-components/layout';
+} from '@link-foundation/ui/components/layout';
 
 const text = await (
   await fetch(new URL('layout.lino', import.meta.url))

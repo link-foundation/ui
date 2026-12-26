@@ -1,5 +1,5 @@
 import { chartsFromLinks, defineChartElements } from '../src/charts/index.js';
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 
 defineChartElements(window);
 const specs = chartsFromLinks(

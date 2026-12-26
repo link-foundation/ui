@@ -8,7 +8,7 @@ import {
   DEFAULT_MAX_PATCH_SIZE,
   readPatch,
   writePatch,
-} from '@link-foundation/ui-config';
+} from '@link-foundation/ui/config';
 import { FIXTURES, fixture, sample } from './helpers.js';
 
 const codes = (patch) => patch.diagnostics.map((d) => d.code);

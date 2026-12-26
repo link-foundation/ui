@@ -1,5 +1,5 @@
 // How ui-store reports the state properties that drive animation triggers (#52).
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 const store = createStore({
   text: "(ok: button (label 'OK') (on pressed (play press-feedback)))\n(b: button)",
 });

@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { StrictMode } from 'react';
-import { UiProvider, UiView, useUiProp } from '@link-foundation/ui-react';
+import { UiProvider, UiView, useUiProp } from '@link-foundation/ui/react';
 import { change, h, mount, sample, trackedStore } from './setup-dom.js';
 
 const CHART_DOC =

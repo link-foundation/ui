@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createLayerManager, LAYERS } from '@link-foundation/ui-components';
+import { createLayerManager, LAYERS } from '@link-foundation/ui/components';
 
 describe('createLayerManager', () => {
   it('keeps every modal above every window, even after raise (deepcase-app#290)', () => {

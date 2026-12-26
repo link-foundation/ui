@@ -7,8 +7,8 @@ import {
   hexFromArgb,
   SchemeTonalSpot,
 } from '@material/material-color-utilities';
-import { values } from '@link-foundation/ui-core';
-import { loadThemes } from '@link-foundation/ui-tokens/themes';
+import { values } from '@link-foundation/ui/core';
+import { loadThemes } from '@link-foundation/ui/tokens/themes';
 import { materialThemeFromSeed } from '../src/index.js';
 
 it('matches MCU baseline primary and supplies three complete schemes', () => {

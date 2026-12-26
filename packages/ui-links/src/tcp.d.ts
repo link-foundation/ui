@@ -1,12 +1,12 @@
 /**
- * Type declarations of `@link-foundation/ui-links/tcp` (Node.js only).
+ * Type declarations of `@link-foundation/ui/links/tcp` (Node.js only).
  */
 
 import type {
   LinkAddress,
   LinksServer,
   Transport,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 /** Serve `server` on TCP, framed like `clink --serve`. */
 export function listenLinks<A extends LinkAddress>(

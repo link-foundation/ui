@@ -1,5 +1,5 @@
 /** LiNo checkpoint for the synced client's queue and address bookkeeping. */
-import { formatLinks, parseLinks } from '@link-foundation/ui-core';
+import { formatLinks, parseLinks } from '@link-foundation/ui/core';
 import { MAX_ADDRESS } from './constants.js';
 import { group, named } from './lino.js';
 import { LinksError, referenceOf } from './links.js';

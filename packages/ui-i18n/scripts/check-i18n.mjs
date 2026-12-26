@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `npm run check:i18n`: the CI checks of @link-foundation/ui-i18n.
+ * `npm run check:i18n`: the CI checks of @link-foundation/ui/i18n.
  *
  * 1. Key parity: `lino-i18n check --dir <dir> --reference <locale>` (default
  *    `packages/ui-i18n/locales`, `en`): every locale has exactly the keys of

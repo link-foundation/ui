@@ -1,5 +1,5 @@
 /** Native page links share the controls' URL policy and ui-navigate event. */
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import { LINK_KIND } from '../controls/link.js';
 import { atomOf, make, numberOf, setAttr, setText, uid } from './dom.js';
 

@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { URL } from 'node:url';
-import { format, parse } from '@link-foundation/ui-core';
+import { format, parse } from '@link-foundation/ui/core';
 import {
   A2uiStream,
   applyA2uiDiffs,

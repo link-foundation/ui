@@ -1,7 +1,7 @@
 /** Source annotations only: structure always comes from the official parser. */
 import { Link, stripComments } from 'links-notation';
-import { formatLinks } from '@link-foundation/ui-core';
-import { scanDelimiters } from '@link-foundation/ui-core/source';
+import { formatLinks } from '@link-foundation/ui/core';
+import { scanDelimiters } from '@link-foundation/ui/core/source';
 
 /** Locate references in parser traversal order; comments keep their offsets. */
 export function sourceReferences(text) {

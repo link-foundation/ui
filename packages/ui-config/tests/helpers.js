@@ -5,7 +5,7 @@
 
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 
 const samples = new URL(
   '../../../docs/case-studies/issue-1/samples/',

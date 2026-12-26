@@ -1,4 +1,4 @@
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import { networkVocabulary } from './network-vocabulary.js';
 import { rawSublinks } from './model.js';
 

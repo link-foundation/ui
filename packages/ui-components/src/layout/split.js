@@ -28,8 +28,8 @@
  * `split-resize` event with `detail.sizes`.
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
-import { formatLinks, parseNested } from '@link-foundation/ui-core';
+import { defineKind } from '@link-foundation/ui/dom';
+import { formatLinks, parseNested } from '@link-foundation/ui/core';
 import { bindKeys } from '../a11y/keys.js';
 import {
   atomOf,

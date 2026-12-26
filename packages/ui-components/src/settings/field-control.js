@@ -1,6 +1,6 @@
 import { choiceLabels } from './choice-labels.js';
-import { formatLinks } from '@link-foundation/ui-core';
-import { formatValue, equalValue } from '@link-foundation/ui-settings';
+import { formatLinks } from '@link-foundation/ui/core';
+import { formatValue, equalValue } from '@link-foundation/ui/settings';
 import { mountControls } from '../controls/index.js';
 import { controlFor } from './control-for.js';
 

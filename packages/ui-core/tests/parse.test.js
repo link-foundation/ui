@@ -17,7 +17,7 @@ import {
   UI_DIALECT_VERSION,
   valueMatches,
   walk,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { VOCABULARY_TEXT } from '../src/vocabulary-text.js';
 import { REPO, read, samples } from './helpers.js';
 

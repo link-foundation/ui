@@ -4,13 +4,13 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
-import { renderToHTML } from '@link-foundation/ui-dom';
+import { parse } from '@link-foundation/ui/core';
+import { renderToHTML } from '@link-foundation/ui/dom';
 import {
   areaList,
   layoutVocabulary,
   trackList,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 import { flush, mountLayout } from './helpers.js';
 
 describe('stack kind', () => {

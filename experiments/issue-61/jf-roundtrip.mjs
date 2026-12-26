@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { deepStrictEqual } from 'node:assert';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import { importJsonForms } from '../../packages/ui-convert/src/interop/json-forms/import.js';
 import {
   exportJsonForms,

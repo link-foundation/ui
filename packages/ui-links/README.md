@@ -1,4 +1,4 @@
-# @link-foundation/ui-links
+# @link-foundation/ui/links
 
 Associative links (doublets) behind one storage interface, for the data of
 link-ui applications:
@@ -28,7 +28,7 @@ import {
   createMemoryLinks,
   createSyncedLinks,
   linksToLino,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 const server = createLinksServer({
   links: createMemoryLinks(),
@@ -42,7 +42,7 @@ linksToLino(client); // (1: 2 3)\n(2: 2 2)\n(3: 3 3)
 The runnable examples in the repository are `examples/ui-links-permissions.mjs`
 (types, permissions, two users), `examples/ui-links-tcp.mjs` (TCP, link-cli's
 own client, pushes) and `examples/ui-store-links.mjs` (a UI document of
-`@link-foundation/ui-store` in SQLite links).
+`@link-foundation/ui/store` in SQLite links).
 
 ## The storage interface
 
@@ -326,7 +326,7 @@ The ordinary permission view still reads live rules. Direct storage mutations
 outside server requests do not publish notifications.
 
 `listenLinks(server, { port?, host?, maxMessageBytes? })` from
-`@link-foundation/ui-links/tcp` serves it on TCP (Node.js), framed like
+`@link-foundation/ui/links/tcp` serves it on TCP (Node.js), framed like
 `clink --serve` (`encodeMessage`, `createMessageReader`): the
 `connectTcp` client of `@link-foundation/link-cli-client` talks to it, and
 `connectLinks(address)` is a transport that also takes the pushes.
@@ -334,14 +334,14 @@ outside server requests do not publish notifications.
 ## WebSocket transport
 
 `connectWebSocket(url, { binary? })` from
-`@link-foundation/ui-links/websocket` uses the runtime's native `WebSocket`
+`@link-foundation/ui/links/websocket` uses the runtime's native `WebSocket`
 (browser, Node.js 22+, Deno or Bun). It returns the same text transport interface
 as `connectInProcess`; `binary: true` converts requests, replies and pushes
 through the official `links-notation` binary codec.
 
 ```js
-import { createSyncedLinks } from '@link-foundation/ui-links';
-import { connectWebSocket } from '@link-foundation/ui-links/websocket';
+import { createSyncedLinks } from '@link-foundation/ui/links';
+import { connectWebSocket } from '@link-foundation/ui/links/websocket';
 
 const transport = await connectWebSocket('ws://127.0.0.1:8080', {
   binary: true,
@@ -351,7 +351,7 @@ await client.subscribe([]);
 ```
 
 On Node.js, `listenLinksWebSocket(server, { port?, host?, maxMessageBytes?,
-subject? })` from `@link-foundation/ui-links/websocket-server` returns
+subject? })` from `@link-foundation/ui/links/websocket-server` returns
 `{ port, host, address, url, close }`. It uses `ws` (MIT), isolated in the server
 entry point so browser imports never load Node modules. The defaults are a
 random port on `127.0.0.1`, a 64 MiB message limit, and a null subject.
@@ -413,7 +413,7 @@ nested Links Notation through the same adapter:
 import {
   openSyncedLinks,
   localStorageAdapter,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 const client = await openSyncedLinks({
   adapter: localStorageAdapter(localStorage, 'my-client:'),
@@ -449,7 +449,7 @@ if the process crashes during a write.
 
 A transport is `{ send(text): Promise<text>, onPush?(listener), close?() }`:
 `connectInProcess(server, { subject? })` for a server in the same process,
-`await connectLinks('host:port')` from `@link-foundation/ui-links/tcp` over
+`await connectLinks('host:port')` from `@link-foundation/ui/links/tcp` over
 TCP.
 
 ## Triplets
@@ -496,8 +496,8 @@ as `createSyncedLinks` does for links, and its `create`, `update`, `delete`,
 `count` and `each` work on triplets:
 
 ```js
-import { createSyncedTriplets } from '@link-foundation/ui-links';
-import { connectLinks } from '@link-foundation/ui-links/tcp';
+import { createSyncedTriplets } from '@link-foundation/ui/links';
+import { connectLinks } from '@link-foundation/ui/links/tcp';
 
 const client = createSyncedTriplets({
   transport: await connectLinks('127.0.0.1:8080'),
@@ -544,7 +544,7 @@ main graph and React hooks and connects them to clink through this API.
 import {
   createDeepClient,
   createSyncedDeepLinks,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 // clink --db deep.links --serve 127.0.0.1:3006 --graphql --deep-package core.json
 const synced = createSyncedDeepLinks({

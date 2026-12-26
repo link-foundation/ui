@@ -1,6 +1,6 @@
 # Network presentation providers
 
-`createNetworkPresentation` from `@link-foundation/ui-components/links-view`
+`createNetworkPresentation` from `@link-foundation/ui/components/links-view`
 is a host backend bridge for geometry, solving and exports. It does not claim
 that the framework's default geometry matches a consumer's custom renderer.
 A provider supplies `geometry(request)` and `svg(snapshot)`, and optionally

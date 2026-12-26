@@ -3,7 +3,7 @@ import {
   linkColors,
   linkGeometry,
   renderLinkSvg,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 
 const geometry = linkGeometry({
   source: { x: 0, y: 0 },

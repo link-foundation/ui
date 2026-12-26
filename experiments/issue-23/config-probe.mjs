@@ -1,5 +1,5 @@
-import { parse } from '@link-foundation/ui-core';
-import { createConfig, writePatch } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig, writePatch } from '@link-foundation/ui/config';
 const doc = parse(`(app: document
   (settings: panel (theme.mode dark)))`);
 console.log(JSON.stringify(doc.diagnostics ?? doc).slice(0, 300));

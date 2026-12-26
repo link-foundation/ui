@@ -46,7 +46,7 @@
  * the dock is rendered again.
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import { bindKeys } from '../a11y/keys.js';
 import {
   activatePanel,

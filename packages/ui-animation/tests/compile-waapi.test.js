@@ -7,7 +7,7 @@ import {
   keyframeProperty,
   loadAnimations,
   toWaapi,
-} from '@link-foundation/ui-animation';
+} from '@link-foundation/ui/animation';
 import {
   SAMPLE_TEXT,
   STEP_2_TEXT,

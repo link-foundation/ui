@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, parseLinks } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse, parseLinks } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 import { sample } from './setup.js';
 import { exportOverrides } from '../src/export.js';
 

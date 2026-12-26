@@ -19,7 +19,7 @@ import {
   packTriplets,
   parseLino,
   withTriplets,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { world } from './helpers.js';
 
 const fixture = readFileSync(

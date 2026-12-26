@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'test-anywhere';
-import * as ui from '@link-foundation/ui-links';
+import * as ui from '@link-foundation/ui/links';
 
 describe('names stored as links', () => {
   it('reopens unicode names from the doublets alone', () => {

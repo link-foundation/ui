@@ -1,9 +1,9 @@
 // Dev mode experiment: the shape of ui-store views and of config.effective(), which the
 // inspector reads (outline, rows, source, styles).
 import { readFileSync } from 'node:fs';
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
+import { createConfig } from '@link-foundation/ui/config';
 const text = readFileSync(
   'docs/case-studies/issue-1/samples/document.lino',
   'utf8'

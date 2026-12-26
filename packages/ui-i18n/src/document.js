@@ -6,8 +6,8 @@
 import { MESSAGE_HEAD, isMessageLink } from './message.js';
 
 /**
- * @typedef {import('@link-foundation/ui-core').UiNode} UiNode
- * @typedef {import('@link-foundation/ui-core').RawValue} RawValue
+ * @typedef {import('@link-foundation/ui/core').UiNode} UiNode
+ * @typedef {import('@link-foundation/ui/core').RawValue} RawValue
  */
 
 /** Replace every `(t ...)` link inside a raw value by its text. */
@@ -83,13 +83,13 @@ function indexIds(nodes, byId) {
 }
 
 /**
- * @param {import('@link-foundation/ui-core').UiDocument} doc
+ * @param {import('@link-foundation/ui/core').UiDocument} doc
  *   as ui-core `parse` returns it (with either vocabulary)
  * @param {{ text(value: unknown): string, locale(): string, direction(): string }} localizer
  * @param {{ root?: string|null }} [options] the id of the element to mark
  *   with `(lang ...)` and `(dir ...)` (at any depth); default every root of
  *   kind `document`
- * @returns {import('@link-foundation/ui-core').UiDocument}
+ * @returns {import('@link-foundation/ui/core').UiDocument}
  */
 export function localizeDocument(doc, localizer, options = {}) {
   const root = options.root ?? null;

@@ -6,8 +6,8 @@ import {
   defineChartElements,
   layoutChart,
   parseChart,
-} from '@link-foundation/ui-components/charts';
-import { attachScrollNavigation } from '@link-foundation/ui-components/layout';
+} from '@link-foundation/ui/components/charts';
+import { attachScrollNavigation } from '@link-foundation/ui/components/layout';
 
 const date = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'long',

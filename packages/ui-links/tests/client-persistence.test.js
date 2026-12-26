@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'test-anywhere';
 import { IDBFactory } from 'fake-indexeddb';
-import * as ui from '@link-foundation/ui-links';
+import * as ui from '@link-foundation/ui/links';
 import { world } from './helpers.js';
 
 function adapters() {

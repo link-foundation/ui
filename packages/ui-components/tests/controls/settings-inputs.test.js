@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mountDoc, typeInto, commit } from '../support/controls.js';
-import { renderToHTML } from '@link-foundation/ui-dom';
+import { renderToHTML } from '@link-foundation/ui/dom';
 import { CONTROL_KIND_SPECS } from '../../src/controls/index.js';
 
 test('color palettes render statically without browser-only selector APIs', () => {

@@ -1,7 +1,7 @@
 // Run node examples/themes/composer-preview.mjs > preview.html to view the composed skin.
 // Pass --standalone to reproduce the missing host palette.
-import { loadTheme } from '@link-foundation/ui-themes';
-import { compileThemeCss } from '@link-foundation/ui-tokens/themes';
+import { loadTheme } from '@link-foundation/ui/themes';
+import { compileThemeCss } from '@link-foundation/ui/tokens/themes';
 const css = compileThemeCss(
   await loadTheme(
     'composer-glass-soft',

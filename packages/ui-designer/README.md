@@ -1,4 +1,4 @@
-# @link-foundation/ui-designer
+# @link-foundation/ui/designer
 
 A WYSIWYG designer whose docked shell and editable document are Links
 Notation. It reuses ui-components docking and controls, ui-devmode's overlay,
@@ -10,12 +10,12 @@ Serve the repository with `node scripts/serve-static.mjs` and open
 The example opens the sample document with comments and executable actions.
 
 ```js
-import { mountDesigner } from '@link-foundation/ui-designer';
-import '@link-foundation/ui-components/layout';
-import '@link-foundation/ui-components/layout.css';
-import '@link-foundation/ui-components/controls.css';
-import '@link-foundation/ui-components/editor.css';
-import '@link-foundation/ui-designer/designer.css';
+import { mountDesigner } from '@link-foundation/ui/designer';
+import '@link-foundation/ui/components/layout';
+import '@link-foundation/ui/components/layout.css';
+import '@link-foundation/ui/components/controls.css';
+import '@link-foundation/ui/components/editor.css';
+import '@link-foundation/ui/designer/designer.css';
 
 const designer = mountDesigner({ root, documentText });
 const source = designer.getText();
@@ -99,7 +99,7 @@ index determine those prefixes. Clipboard fragments use the nested form.
 
 Source uses the lazy CodeMirror LiNo engine from `ui-components/editor`, with
 syntax highlighting, line numbers and inline diagnostics. Include
-`@link-foundation/ui-components/editor.css` alongside the designer stylesheet.
+`@link-foundation/ui/components/editor.css` alongside the designer stylesheet.
 Press Escape then Tab to leave the editor; Tab itself indents. Run mode makes
 Source read-only while retaining selection and copying. The mount's `ready`
 promise resolves when Source is initialized.

@@ -1,11 +1,11 @@
 /* global document, window */
-import { loadTheme } from '@link-foundation/ui-themes';
+import { loadTheme } from '@link-foundation/ui/themes';
 import {
   mountControls,
   controlsVocabulary,
 } from '../../packages/ui-components/src/controls/index.js';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 
 const controls = await (await fetch('./hig-controls.lino')).text();
 const mounted = new Map();

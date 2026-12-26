@@ -2,7 +2,7 @@ import { CstKind, Parser } from 'links-notation';
 import {
   parseNested,
   formatLinks as writeLinks,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import {
   checked,
   invalid,

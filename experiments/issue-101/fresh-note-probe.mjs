@@ -8,7 +8,7 @@ import {
   typeMarkers,
   typeSystem,
   withPermissions,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 const order = process.argv[2] ?? 'secret-first';
 const links = createMemoryLinks();
 const names = createNames();

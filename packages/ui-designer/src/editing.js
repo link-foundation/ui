@@ -1,5 +1,5 @@
 /** Shared editing paths for canvas, properties, Source and keyboard commands. */
-import { isLocked } from '@link-foundation/ui-devmode/model';
+import { isLocked } from '@link-foundation/ui/devmode/model';
 import { insertElement } from './commands.js';
 import { outlineOrder, updateProperties } from './panels.js';
 

@@ -1,5 +1,5 @@
 /**
- * Type declarations of `@link-foundation/ui-convert`.
+ * Type declarations of `@link-foundation/ui/convert`.
  */
 
 import type { Link } from 'links-notation';
@@ -10,10 +10,10 @@ import type {
   UiDocument,
   UiNode,
   Vocabulary,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
-import type { HtmlNode, Span } from '@link-foundation/ui-import-dom';
-export * from '@link-foundation/ui-import-dom';
+import type { HtmlNode, Span } from '@link-foundation/ui/import-dom';
+export * from '@link-foundation/ui/import-dom';
 
 // ---------------------------------------------------------------------------
 // Components: JSX / TSX and Vue single-file components, mapped to dialect
@@ -170,7 +170,7 @@ export function jsxEvent(prop: string): string | null;
 // Interop: A2UI, Adaptive Cards, JSON Forms and Lottie.
 //
 // Every converter reports the same diagnostic type as the HTML importer and
-// `@link-foundation/ui-core`: `{ code, severity, message, at }`. `at` also
+// `@link-foundation/ui/core`: `{ code, severity, message, at }`. `at` also
 // names the format and the JSON path (or the element id) it is about.
 // ---------------------------------------------------------------------------
 

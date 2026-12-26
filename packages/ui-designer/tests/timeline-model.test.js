@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { URL } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   readTimeline,
   moveKeyframe,

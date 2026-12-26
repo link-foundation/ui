@@ -11,4 +11,4 @@ export const UiNativeView = createUiNativeView({
 export { createUiNativeView };
 export { mapElement } from './map.js';
 export { toNativeStyle } from './style.js';
-export { UiProvider } from '@link-foundation/ui-react/hooks';
+export { UiProvider } from '@link-foundation/ui/react/hooks';

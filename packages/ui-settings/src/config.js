@@ -6,7 +6,7 @@
  * other override.
  */
 
-import { writePatch } from '@link-foundation/ui-config';
+import { writePatch } from '@link-foundation/ui/config';
 
 import { coerce, equalValue, formatValue } from './coerce.js';
 import { rawOf } from './read.js';
@@ -37,7 +37,7 @@ function checkTarget(config, target, layer) {
 
 /**
  * Bind settings values to a config.
- * @param {ReturnType<typeof import('@link-foundation/ui-config').createConfig>} config
+ * @param {ReturnType<typeof import('@link-foundation/ui/config').createConfig>} config
  * @param {SettingsSchema} schema
  * @param {{ target?: string, layer?: 'user'|'session' }} [options]
  *   `target`: the id of the element whose props are the settings (default

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { loadTheme } from '@link-foundation/ui-themes';
-import { compileThemeCss } from '@link-foundation/ui-tokens/themes';
+import { loadTheme } from '@link-foundation/ui/themes';
+import { compileThemeCss } from '@link-foundation/ui/tokens/themes';
 
 const palette = (light, dark) => `
 ${light} { --color-surface: #f6f7f4; }

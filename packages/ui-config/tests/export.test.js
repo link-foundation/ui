@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createConfig, readPatch } from '@link-foundation/ui-config';
+import { createConfig, readPatch } from '@link-foundation/ui/config';
 import { appDocument, errorCode, fixture, sample } from './helpers.js';
 
 const opsOf = (text) => readPatch(text).ops;

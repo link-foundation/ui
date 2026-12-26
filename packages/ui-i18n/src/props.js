@@ -5,9 +5,9 @@
 
 /**
  * The values of the last `(name ...)` of a node, or `undefined`.
- * @param {import('@link-foundation/ui-core').UiNode} node
+ * @param {import('@link-foundation/ui/core').UiNode} node
  * @param {string} name
- * @returns {import('@link-foundation/ui-core').RawValue[]|undefined}
+ * @returns {import('@link-foundation/ui/core').RawValue[]|undefined}
  */
 export function propValues(node, name) {
   const property = node.properties.findLast((p) => p.name === name);

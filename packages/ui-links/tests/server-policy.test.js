@@ -6,7 +6,7 @@ import {
   createSyncedLinks,
   createLinksServer,
   formatLino,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { world } from './helpers.js';
 
 function fixture() {

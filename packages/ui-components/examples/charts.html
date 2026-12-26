@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Charts gallery: @link-foundation/ui-components</title>
+    <title>Charts gallery: @link-foundation/ui/components</title>
     <link rel="icon" href="data:," />
     <!--
       No bundler: the packages load as ES modules. Serve the repository with
@@ -19,8 +19,8 @@
           "@floating-ui/core": "/node_modules/@floating-ui/core/dist/floating-ui.core.mjs",
           "@floating-ui/utils": "/node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs",
           "@floating-ui/utils/dom": "/node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs",
-          "@link-foundation/ui-components/charts": "/packages/ui-components/src/charts/index.js",
-          "@link-foundation/ui-core": "/packages/ui-core/src/index.js",
+          "@link-foundation/ui/components/charts": "/packages/ui-components/src/charts/index.js",
+          "@link-foundation/ui/core": "/packages/ui-core/src/index.js",
           "links-notation": "/node_modules/links-notation/dist/index.js",
           "d3-array": "/node_modules/d3-array/src/index.js",
           "d3-color": "/node_modules/d3-color/src/index.js",
@@ -391,7 +391,7 @@
       </section>
     </main>
     <script type="module">
-      import { defineChartElements } from '@link-foundation/ui-components/charts';
+      import { defineChartElements } from '@link-foundation/ui/components/charts';
 
       defineChartElements(window);
 

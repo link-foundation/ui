@@ -1,4 +1,4 @@
-import { propsOf } from '@link-foundation/ui-react/hooks';
+import { propsOf } from '@link-foundation/ui/react/hooks';
 import { toNativeStyle } from './style.js';
 
 export function developmentWarn(message) {

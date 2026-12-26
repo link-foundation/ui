@@ -1,8 +1,8 @@
 /** Docked timeline. Gestures preview freely and commit source once on release. */
-import { parseOrThrow } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
-import { render } from '@link-foundation/ui-dom';
-import { CONTROL_KIND_SPECS } from '@link-foundation/ui-components/controls';
+import { parseOrThrow } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
+import { render } from '@link-foundation/ui/dom';
+import { CONTROL_KIND_SPECS } from '@link-foundation/ui/components/controls';
 import { designerVocabulary } from '../catalog.js';
 import { element, editable } from '../dom.js';
 import { readTimeline } from './model.js';

@@ -6,11 +6,11 @@
  * text colours at least 4.5:1 (1.4.3); the tests check both.
  *
  * The renderers write `var(--color-chart-1, #1f6fb2)`, so a page restyles a
- * chart with the CSS custom properties of `@link-foundation/ui-tokens`
+ * chart with the CSS custom properties of `@link-foundation/ui/tokens`
  * (`chartTokensLino()` is the theme), and a lone SVG still has its colours.
  */
 
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 
 /** The number of categorical series colours. */
 export const SERIES_COUNT = 8;
@@ -78,7 +78,7 @@ export function tokenColor(path, tokens = null) {
 }
 
 /**
- * The chart tokens as a `@link-foundation/ui-tokens` theme in Links
+ * The chart tokens as a `@link-foundation/ui/tokens` theme in Links
  * Notation, in the nested form (#133), with the dark values under
  * `mode dark`.
  * @param {string} [name]  the theme name

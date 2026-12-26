@@ -1,6 +1,6 @@
 /* global document, window, structuredClone */
-import { parse, format } from '@link-foundation/ui-core';
-import { loadTheme } from '@link-foundation/ui-themes';
+import { parse, format } from '@link-foundation/ui/core';
+import { loadTheme } from '@link-foundation/ui/themes';
 import { mountControls } from '../../packages/ui-components/src/controls/index.js';
 const theme = await loadTheme('fluent2');
 const controls = parse(await (await fetch('./fluent2-controls.lino')).text())

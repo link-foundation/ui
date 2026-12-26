@@ -5,7 +5,7 @@
  * evaluated, and runtimes may evaluate CommonJS dependencies (Vue's Node
  * build) before the ES modules that import them run. So this module
  * installs the globals of one jsdom window per process first and only then
- * loads `vue`, `@vue/test-utils` and `@link-foundation/ui-vue` with dynamic
+ * loads `vue`, `@vue/test-utils` and `@link-foundation/ui/vue` with dynamic
  * imports; the tests take them from here.
  * `useDom()` re-installs the globals before the tests of a file and removes
  * them afterwards, so the window never leaks into the tests of other
@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { afterAll, afterEach, beforeAll } from 'test-anywhere';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 
 const SAMPLES = new URL(
   '../../../docs/case-studies/issue-1/samples/',
@@ -109,8 +109,8 @@ installDom();
 export const Vue = await import('vue');
 /** `@vue/test-utils`, loaded after the globals. */
 export const TestUtils = await import('@vue/test-utils');
-/** `@link-foundation/ui-vue`, loaded after the globals. */
-export const UiVue = await import('@link-foundation/ui-vue');
+/** `@link-foundation/ui/vue`, loaded after the globals. */
+export const UiVue = await import('@link-foundation/ui/vue');
 
 /**
  * Install the globals for the tests of the calling file, empty the body

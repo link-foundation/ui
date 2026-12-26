@@ -1,4 +1,4 @@
-import { parse, values } from '@link-foundation/ui-core';
+import { parse, values } from '@link-foundation/ui/core';
 
 const PROPERTIES = {
   'font-size': 'fontSize',

@@ -1,10 +1,10 @@
-import { parseNested } from '@link-foundation/ui-core';
-import { mount as stars } from '@link-foundation/ui-animation/backgrounds/starfield.js';
-import { mount as shader } from '@link-foundation/ui-animation/backgrounds/shader.js';
-import { nebula } from '@link-foundation/ui-animation/backgrounds/nebula.js';
-import { mount as beams } from '@link-foundation/ui-animation/backgrounds/beams.js';
-import { mount as rain } from '@link-foundation/ui-animation/backgrounds/rain.js';
-import { mount as grid } from '@link-foundation/ui-animation/backgrounds/grid.js';
+import { parseNested } from '@link-foundation/ui/core';
+import { mount as stars } from '@link-foundation/ui/animation/backgrounds/starfield.js';
+import { mount as shader } from '@link-foundation/ui/animation/backgrounds/shader.js';
+import { nebula } from '@link-foundation/ui/animation/backgrounds/nebula.js';
+import { mount as beams } from '@link-foundation/ui/animation/backgrounds/beams.js';
+import { mount as rain } from '@link-foundation/ui/animation/backgrounds/rain.js';
+import { mount as grid } from '@link-foundation/ui/animation/backgrounds/grid.js';
 
 const text = await (await fetch('./look.lino')).text();
 const root = parseNested(text)[0];

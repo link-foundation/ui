@@ -8,7 +8,8 @@ change) before you start.
 
 ## Repository map
 
-- `packages/*`: publishable workspace packages named `@link-foundation/ui-*`
+- `packages/*`: source folders exported from the single `@link-foundation/ui` package.
+  Keep manifests out of these folders
   (see [`docs/monorepo.md`](docs/monorepo.md)).
 - `docs/spec/`: the UI dialect specification and its conformance fixtures.
 - `docs/ARCHITECTURE.md`: the target design.
@@ -20,6 +21,7 @@ change) before you start.
 
 ```bash
 npm test
+npm run check:package
 npm run lint
 npm run format:check
 npm run check:duplication

@@ -1,4 +1,4 @@
-import { isUnsafeUrl } from '@link-foundation/ui-dom';
+import { isUnsafeUrl } from '@link-foundation/ui/dom';
 import { deliveryStatus } from './chat-model.js';
 import {
   capability,

@@ -5,13 +5,13 @@ import {
   createLinksServer,
   createLinksNames,
   createMemoryLinks,
-} from '@link-foundation/ui-links';
-import { listenLinksWebSocket } from '@link-foundation/ui-links/websocket-server';
+} from '@link-foundation/ui/links';
+import { listenLinksWebSocket } from '@link-foundation/ui/links/websocket-server';
 import {
   createStore,
   encodeDocument,
   writeDocumentLinks,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 
 test('two browsers edit a live UI document and undo only their own changes', async ({
   page,

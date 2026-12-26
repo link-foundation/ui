@@ -9,7 +9,7 @@ import {
   normalizeSizes,
   resizeSplit,
   restorePane,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 
 const total = (sizes) => sizes.reduce((a, b) => a + b, 0);
 const close = (a, b) => Math.abs(a - b) < 1e-6;

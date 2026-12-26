@@ -1,7 +1,7 @@
 // Token paths and mode names such as __proto__ and constructor are plain
 // names: printed "polluted: false", no exception.
 // Run: node experiments/ui-tokens-proto-keys.mjs
-import { readTokens, resolveTokens, toDtcg } from '@link-foundation/ui-tokens';
+import { readTokens, resolveTokens, toDtcg } from '@link-foundation/ui/tokens';
 
 for (const text of [
   "(t: theme (token __proto__.polluted '#FFFFFF'))",

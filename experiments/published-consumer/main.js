@@ -1,13 +1,13 @@
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { UiView } from '@link-foundation/ui-react';
-import { readSchema, defaults } from '@link-foundation/ui-settings';
+import { UiView } from '@link-foundation/ui/react';
+import { readSchema, defaults } from '@link-foundation/ui/settings';
 import {
   createLayoutRunner,
   defineLinksNetwork,
-} from '@link-foundation/ui-components/links-view';
-import icons from '@link-foundation/ui-components/dist/icons/own.js';
-import { mountForeignDevMode } from '@link-foundation/ui-devmode/foreign';
+} from '@link-foundation/ui/components/links-view';
+import icons from '@link-foundation/ui/components/dist/icons/own.js';
+import { mountForeignDevMode } from '@link-foundation/ui/devmode/foreign';
 
 createRoot(globalThis.document.querySelector('#react')).render(
   createElement(UiView, {

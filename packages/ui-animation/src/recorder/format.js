@@ -1,5 +1,5 @@
 /** Recording links, read by the official parser through ui-core. */
-import { formatLinks, parseLinks } from '@link-foundation/ui-core';
+import { formatLinks, parseLinks } from '@link-foundation/ui/core';
 
 export const EVENT_KINDS = [
   'set',

@@ -1,5 +1,5 @@
 import { defineLinksNetwork } from '../src/links-view/links-network.js';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 
 /** Deterministic rings with some references to link centres and free ends. */
 export function sampleLinks(count) {

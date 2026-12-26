@@ -15,7 +15,7 @@ import { diagnostic } from './diagnostics.js';
 
 /**
  * @param {ReturnType<typeof import('./tree.js').createTree>} tree
- * @param {readonly import('@link-foundation/ui-store').StoreEvent[]} events
+ * @param {readonly import('@link-foundation/ui/store').StoreEvent[]} events
  * @param {(d: object) => void} report
  */
 export function applyEvents(tree, events, report) {

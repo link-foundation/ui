@@ -4,7 +4,7 @@
  * read with ui-core `parse` (the official links-notation parser).
  */
 
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import { MESSAGE_HEAD } from './message.js';
 import { propAtom } from './props.js';
 import { i18nVocabulary } from './vocabulary.js';
@@ -75,9 +75,9 @@ function checkNode(node, context, diagnostics) {
  * @param {{
  *   textProps?: readonly string[],
  *   kinds?: Record<string, boolean>,
- *   vocabulary?: import('@link-foundation/ui-core').Vocabulary,
+ *   vocabulary?: import('@link-foundation/ui/core').Vocabulary,
  * }} [options]
- * @returns {import('@link-foundation/ui-core').Diagnostic[]} one
+ * @returns {import('@link-foundation/ui/core').Diagnostic[]} one
  *   `hardcoded-text` error per literal; parse errors of a document that
  *   requires i18n are passed through. Empty when no root has
  *   `(i18n required)`.

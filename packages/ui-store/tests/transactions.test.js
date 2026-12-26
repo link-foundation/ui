@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 import { errorCode, recorded } from './helpers.js';
 
 const TEXT = "(ok: button (label 'OK'))\n(stack (text a) (text b))\n";

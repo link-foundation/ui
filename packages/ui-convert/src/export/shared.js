@@ -1,5 +1,5 @@
 import { componentVocabulary } from '../mappings/index.js';
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 
 export const prop = (node, name) =>
   node.properties.find((p) => p.name === name)?.values[0];

@@ -1,4 +1,4 @@
-import { UiView } from '@link-foundation/ui-react';
+import { UiView } from '@link-foundation/ui/react';
 const source = `app: document
   title 'Links UI demo'
   body: stack

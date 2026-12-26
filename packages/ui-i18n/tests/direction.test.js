@@ -4,13 +4,13 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { format, parse } from '@link-foundation/ui-core';
+import { format, parse } from '@link-foundation/ui/core';
 import {
   createLocalizer,
   localeDirection,
   localizeDocument,
   propAtom,
-} from '@link-foundation/ui-i18n';
+} from '@link-foundation/ui/i18n';
 import { appDocument, catalogs, setup } from './helpers.js';
 
 describe('direction', () => {

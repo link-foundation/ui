@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { getKind } from '@link-foundation/ui-dom';
+import { getKind } from '@link-foundation/ui/dom';
 import { mountDesigner } from '../src/designer.js';
 import { DESIGNER_LAYOUT } from '../src/layout-text.js';
 

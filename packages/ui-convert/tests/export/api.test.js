@@ -11,7 +11,7 @@ test('exports an escaped React wrapper with one stub per action', async () => {
   assert.deepEqual(result.diagnostics, []);
 });
 
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   exportDocument,
   collectActions,
@@ -52,7 +52,7 @@ test('accepts a core tree and collects distinct action calls in order', async ()
   assert.deepEqual(
     await exportDocument(tree, { target: 'react' }),
     await exportDocument(
-      (await import('@link-foundation/ui-core')).format(tree),
+      (await import('@link-foundation/ui/core')).format(tree),
       { target: 'react' }
     )
   );

@@ -1,4 +1,4 @@
-import { readPatch } from '@link-foundation/ui-config';
+import { readPatch } from '@link-foundation/ui/config';
 
 export function restoreOverrides(adapter, text) {
   const patch = readPatch(text, { keyedProps: ['attr', 'style'] });

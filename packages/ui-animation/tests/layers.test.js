@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { loadAnimations, sampleLayers } from '@link-foundation/ui-animation';
+import { loadAnimations, sampleLayers } from '@link-foundation/ui/animation';
 
 const { animations } = loadAnimations(`(base: animation (duration 100ms)
   (track scale (key 0 0.9) (key 1 0.9))

@@ -5,8 +5,8 @@
  * text and a notice of the changes to ship with the icons: the icon build
  * writes both to dist/icons/licenses/material-symbols/.
  *
- *   import { registerIconSet } from '@link-foundation/ui-components';
- *   import { createMaterialSymbolsSource } from '@link-foundation/ui-components/icons/adapters/material-symbols';
+ *   import { registerIconSet } from '@link-foundation/ui/components';
+ *   import { createMaterialSymbolsSource } from '@link-foundation/ui/components/icons/adapters/material-symbols';
  *   registerIconSet('material-symbols', createMaterialSymbolsSource());
  */
 
@@ -67,7 +67,7 @@ folder, or https://www.apache.org/licenses/LICENSE-2.0).
 Source: https://github.com/google/material-design-icons
 Package: @material-symbols/svg-400 (outlined)
 
-Changes made by @link-foundation/ui-components: the SVG files were
+Changes made by @link-foundation/ui/components: the SVG files were
 optimised with SVGO, their width and height were removed, and their
 colour was set to currentColor so that they follow the text colour.
 `;

@@ -3,7 +3,7 @@
 /* Unsupported link destination moon on mystery for vue */
 /* Unsupported link magic sparkles on ok for vue */
 import { computed } from 'vue';
-import { UiView } from '@link-foundation/ui-vue';
+import { UiView } from '@link-foundation/ui/vue';
 const props = defineProps({ actions: { type: Object, default: () => ({}) } });
 const source = `app: document
   mystery: spaceship

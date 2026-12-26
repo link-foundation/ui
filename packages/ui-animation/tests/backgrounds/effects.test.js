@@ -263,7 +263,7 @@ test('each public effect bundles independently without importing other effects',
   ]) {
     const result = await build({
       stdin: {
-        contents: `import * as effect from '@link-foundation/ui-animation/backgrounds/${name}'; console.log(effect);`,
+        contents: `import * as effect from '@link-foundation/ui/animation/backgrounds/${name}'; console.log(effect);`,
         resolveDir: process.cwd(),
       },
       bundle: true,

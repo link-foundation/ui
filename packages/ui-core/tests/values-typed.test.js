@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { defaultVocabulary, parse, values } from '@link-foundation/ui-core';
+import { defaultVocabulary, parse, values } from '@link-foundation/ui/core';
 import {
   read,
   SAMPLES_DIR,

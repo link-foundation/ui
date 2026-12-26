@@ -1,7 +1,7 @@
 # Theme packages and boundaries
 
 Themes are named `theme` links, loaded by `loadThemes(text)` from
-`@link-foundation/ui-tokens/themes`. They use the token grammar and resolver
+`@link-foundation/ui/tokens/themes`. They use the token grammar and resolver
 of ui-tokens. `extends` lists parents in order; later parents and the child
 win. Unknown parents, alias errors and inheritance cycles return diagnostics.
 

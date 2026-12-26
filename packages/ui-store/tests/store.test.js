@@ -3,13 +3,13 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse, SPEC_VERSION } from '@link-foundation/ui-core';
+import { parse, SPEC_VERSION } from '@link-foundation/ui/core';
 import {
   createStore,
   DEFAULT_HISTORY_LIMIT,
   DEFAULT_ORIGIN,
   StoreError,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 import { errorCode, shape } from './helpers.js';
 
 const TEXT = `(screen: column

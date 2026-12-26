@@ -6,7 +6,7 @@ import {
   fromOptions,
 } from './options.js';
 import { networkLooks, networkSizePresets } from './presets.js';
-import { parseNested, formatLinks } from '@link-foundation/ui-core';
+import { parseNested, formatLinks } from '@link-foundation/ui/core';
 import { formatLinks as formatConfigurationLinks } from '../configuration-notations.js';
 import { element, button, field, choices } from './dom.js';
 import { doubletColor } from '../doublet-colors.js';

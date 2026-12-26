@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL, URL } from 'node:url';
 import { chromium } from '@playwright/test';
-import { differentPixels } from '@link-foundation/ui-convert/screenshot';
+import { differentPixels } from '@link-foundation/ui/convert/screenshot';
 import { decode, render } from '../../examples/svg-screenshot/capture.mjs';
 
 const [saved, scale] = process.argv.slice(2);

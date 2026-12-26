@@ -1,9 +1,9 @@
 /** Semantic web export, reversing the HTML import table. */
-import { HTML_MAPPING } from '@link-foundation/ui-import-dom';
+import { HTML_MAPPING } from '@link-foundation/ui/import-dom';
 import {
   unsafeAttribute,
   DROPPED_TAGS,
-} from '@link-foundation/ui-import-dom/security';
+} from '@link-foundation/ui/import-dom/security';
 import { nodeActions } from './actions.js';
 import { prop, textOf, quote, tokenPath } from './shared.js';
 

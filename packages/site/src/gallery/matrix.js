@@ -4,7 +4,7 @@ import {
   format,
   walk,
   defaultVocabulary,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 export function buildMatrix(
   example,

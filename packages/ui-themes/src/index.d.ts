@@ -1,4 +1,4 @@
-import type { Theme } from '@link-foundation/ui-tokens/themes';
+import type { Theme } from '@link-foundation/ui/tokens/themes';
 export interface ThemeEntry {
   id: string;
   kind: 'palette' | 'overlay';

@@ -1,5 +1,5 @@
 /**
- * `@link-foundation/ui-react/hooks` is DOM-free:
+ * `@link-foundation/ui/react/hooks` is DOM-free:
  *
  * - a static module graph walk from the entry (resolved through the
  *   `exports` map of ui-react) reaches no module of `react-dom` or
@@ -56,7 +56,7 @@ function evalCommand(script) {
 describe('the hooks entry', () => {
   it('reaches no react-dom or ui-dom module in its module graph', () => {
     const { files, unresolved } = moduleGraph(
-      '@link-foundation/ui-react/hooks',
+      '@link-foundation/ui/react/hooks',
       HERE
     );
     expect(files[0].endsWith('hooks.js')).toBe(true);
@@ -68,7 +68,7 @@ describe('the hooks entry', () => {
   });
 
   it('is told apart from the main entry, whose graph has both', () => {
-    const { files } = moduleGraph('@link-foundation/ui-react', HERE);
+    const { files } = moduleGraph('@link-foundation/ui/react', HERE);
     expect(files.some(isReactDom)).toBe(true);
     expect(files.some(isUiDom)).toBe(true);
   });

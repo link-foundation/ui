@@ -32,9 +32,9 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { default: vuePlugin } = await import('@vitejs/plugin-vue');
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
-const { UiView: ReactView } = await import('@link-foundation/ui-react');
+const { UiView: ReactView } = await import('@link-foundation/ui/react');
 const Vue = await import('vue');
-const { UiView: VueView } = await import('@link-foundation/ui-vue');
+const { UiView: VueView } = await import('@link-foundation/ui/vue');
 
 /** Build real generated files through Vite, keeping framework runtime identity. */
 async function compiled(target, source, use, mode = 'wrapper') {
@@ -64,8 +64,8 @@ async function compiled(target, source, use, mode = 'wrapper') {
             'react',
             'react/jsx-runtime',
             'vue',
-            '@link-foundation/ui-react',
-            '@link-foundation/ui-vue',
+            '@link-foundation/ui/react',
+            '@link-foundation/ui/vue',
           ],
         },
       },

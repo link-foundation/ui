@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { UiView, useUiProp } from '@link-foundation/ui-vue';
+import { UiView, useUiProp } from '@link-foundation/ui/vue';
 import styles from '../../docs/case-studies/issue-1/samples/styles.lino?raw';
 import tokens from '../../docs/case-studies/issue-1/samples/tokens.lino?raw';
 import SalesChart from './SalesChart.vue';

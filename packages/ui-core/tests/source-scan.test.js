@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'test-anywhere';
 import { stripComments } from 'links-notation';
-import { quotedEnd, scanDelimiters } from '@link-foundation/ui-core/source';
+import { quotedEnd, scanDelimiters } from '@link-foundation/ui/core/source';
 import { REPO } from './helpers.js';
 
 const kinds = (text) =>

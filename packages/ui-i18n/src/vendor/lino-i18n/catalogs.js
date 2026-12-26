@@ -1,6 +1,6 @@
 // Adapted from lino-i18n 0.5.0 (Unlicense). Keep its key projection and
 // escape handling, using ui-core's official Links Notation parser for structure.
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 import { expandCompatibilityAliases } from './compatibility.js';
 
 const SELECTOR_SUFFIXES = new Set([

@@ -2,9 +2,9 @@
 // dev mode and drive it through the global handle.
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
-import { mountDocument } from '@link-foundation/ui-dom';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
+import { mountDocument } from '@link-foundation/ui/dom';
 import { mountDevMode } from '../packages/ui-devmode/src/index.js';
 
 const s = (n) =>

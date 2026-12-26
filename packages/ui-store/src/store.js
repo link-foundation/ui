@@ -4,7 +4,7 @@
  * operation log (see README.md).
  */
 
-import { format, parseOrThrow } from '@link-foundation/ui-core';
+import { format, parseOrThrow } from '@link-foundation/ui/core';
 import { check } from './errors.js';
 import { createEmitter } from './emitter.js';
 import { createHistory } from './history.js';

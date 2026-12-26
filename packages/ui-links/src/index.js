@@ -1,11 +1,11 @@
 /**
- * @link-foundation/ui-links: associative links (doublets) behind one
+ * @link-foundation/ui/links: associative links (doublets) behind one
  * storage interface, link-cli's substitution queries over any of them,
  * types and permissions kept as links, a links protocol server and a synced
  * client that keeps a partial copy of it, and triplets over all of that.
  *
  * The TCP transport (node:net) is the separate entry point
- * `@link-foundation/ui-links/tcp`.
+ * `@link-foundation/ui/links/tcp`.
  */
 
 export * from './constants.js';

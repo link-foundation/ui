@@ -2,7 +2,7 @@ import { URL } from 'node:url';
 import { describe, it } from 'test-anywhere';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import { mapElement } from '../src/map.js';
 
 const sample = readFileSync(

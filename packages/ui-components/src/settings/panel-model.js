@@ -3,7 +3,7 @@ import {
   activePreset,
   countCustomized,
   merge,
-} from '@link-foundation/ui-settings';
+} from '@link-foundation/ui/settings';
 
 function matchesQuery(field, section, needle) {
   return [field.key, field.label, field.description, section.label]
@@ -35,7 +35,7 @@ export function selectedTab(section, tabs, available) {
 }
 
 /** Pure section/search model. Equality and validation belong to ui-settings.
- * @param {import('@link-foundation/ui-settings').SettingsSchema} schema
+ * @param {import('@link-foundation/ui/settings').SettingsSchema} schema
  * @param {Record<string, unknown>} values
  * @param {{ query?: string }} [options]
  */

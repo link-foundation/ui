@@ -6,7 +6,7 @@ import { basename } from 'node:path';
 import { moduleGraph } from '../../ui-react/tests/module-graph.js';
 it('native entry and its hooks graph import no DOM renderer or code evaluator', () => {
   const { files, unresolved } = moduleGraph(
-    '@link-foundation/ui-react-native',
+    '@link-foundation/ui/react-native',
     fileURLToPath(import.meta.url)
   );
   assert.equal(files.length > 1, true);
@@ -28,7 +28,7 @@ it('native entry and its hooks graph import no DOM renderer or code evaluator', 
 
 it('the memory store entry excludes optional persistence adapters', () => {
   const { files } = moduleGraph(
-    '@link-foundation/ui-store/memory',
+    '@link-foundation/ui/store/memory',
     fileURLToPath(import.meta.url)
   );
   assert.equal(

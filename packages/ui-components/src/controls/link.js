@@ -10,7 +10,7 @@
  *   (top: link 'Back to top' (href app))
  */
 
-import { isUnsafeUrl } from '@link-foundation/ui-dom';
+import { isUnsafeUrl } from '@link-foundation/ui/dom';
 import {
   atomOf,
   changesOf,

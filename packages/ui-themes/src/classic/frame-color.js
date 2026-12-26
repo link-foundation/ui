@@ -1,4 +1,4 @@
-import { values } from '@link-foundation/ui-core';
+import { values } from '@link-foundation/ui/core';
 
 export function colorCss(text) {
   const parts = text.split(' at ');

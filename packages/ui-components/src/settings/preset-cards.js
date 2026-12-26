@@ -1,4 +1,4 @@
-import { applyPreset, equalValues } from '@link-foundation/ui-settings';
+import { applyPreset, equalValues } from '@link-foundation/ui/settings';
 import { miniature } from './miniature.js';
 
 export function presetCards(

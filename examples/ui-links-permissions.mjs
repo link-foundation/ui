@@ -1,4 +1,4 @@
-// Usage of @link-foundation/ui-links: a links server whose types and
+// Usage of @link-foundation/ui/links: a links server whose types and
 // permissions are links, and synced clients that see only what their user
 // may read.
 // Run: node examples/ui-links-permissions.mjs [--server clink]
@@ -16,8 +16,8 @@ import {
   parseLino,
   typeMarkers,
   typeSystem,
-} from '@link-foundation/ui-links';
-import { connectLinks } from '@link-foundation/ui-links/tcp';
+} from '@link-foundation/ui/links';
+import { connectLinks } from '@link-foundation/ui/links/tcp';
 import { startClink } from './lib/ui-links-clink.mjs';
 
 // The data: Type -> User -> Admin, Type -> Doc -> Note -> Shared, and

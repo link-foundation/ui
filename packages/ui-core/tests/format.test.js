@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { format, parse } from '@link-foundation/ui-core';
+import { format, parse } from '@link-foundation/ui/core';
 import { samples, shape, sortedDiagnostics, specFixtures } from './helpers.js';
 
 const STYLES = ['inline', 'multiline', 'indented'];

@@ -1,4 +1,4 @@
-// Usage of @link-foundation/ui-components icons outside a browser: resolve
+// Usage of @link-foundation/ui/components icons outside a browser: resolve
 // own icons, switch to Lucide through its adapter (an optional peer
 // dependency), and list the licence records of what is shown.
 // Run: node examples/ui-components-icons.mjs
@@ -7,8 +7,8 @@ import {
   iconToSvg,
   registerIconSet,
   resolveIcon,
-} from '@link-foundation/ui-components';
-import { createLucideSource } from '@link-foundation/ui-components/icons/adapters/lucide';
+} from '@link-foundation/ui/components';
+import { createLucideSource } from '@link-foundation/ui/components/icons/adapters/lucide';
 
 // The own set (CC0-1.0) is always there.
 const close = await resolveIcon('close');

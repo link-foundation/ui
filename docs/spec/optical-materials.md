@@ -3,7 +3,7 @@
 Materials are independent, clipped surface layers below content and frame strokes.
 Use `readMaterial`, `materialStyle`, `opticalMaterialCss`,
 `createRefractionProvider`, and `observeMaterialVisibility` from
-`@link-foundation/ui-themes/classic/materials`. The framework ships original
+`@link-foundation/ui/themes/classic/materials`. The framework ships original
 mechanisms and fixtures; consumer presets, artwork and palette content stay local.
 
 ```lino

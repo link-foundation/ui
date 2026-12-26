@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { placeSections } from '@link-foundation/ui-components/settings';
+import { placeSections } from '@link-foundation/ui/components/settings';
 
 test('compact rows put C under B while taller rows put C under A', () => {
   const a = { rows: 1, extra: 60 };

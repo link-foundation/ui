@@ -1,5 +1,5 @@
 // How ui-core parses the layout sample of issue 36.
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 const r = parse(`(designer-shell: dock
   (persist 'designer.layout')
   (left: region (size 16rem) (panels toolbox outline))

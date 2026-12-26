@@ -1,6 +1,6 @@
-import { mountDocument } from '@link-foundation/ui-dom';
-import { formatLinks } from '@link-foundation/ui-core';
-import { readTokens, resolveTokens, toCss } from '@link-foundation/ui-tokens';
+import { mountDocument } from '@link-foundation/ui/dom';
+import { formatLinks } from '@link-foundation/ui/core';
+import { readTokens, resolveTokens, toCss } from '@link-foundation/ui/tokens';
 import { createStreamWindow, chatVocabulary } from '../src/chat/index.js';
 import { createDataSource } from '../src/data/source.js';
 import { findController } from '../src/layout/dom.js';

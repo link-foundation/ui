@@ -1,4 +1,4 @@
-import type { RawValue, UiDocument, UiNode } from '@link-foundation/ui-core';
+import type { RawValue, UiDocument, UiNode } from '@link-foundation/ui/core';
 
 export interface Diagnostic {
   readonly code: string;

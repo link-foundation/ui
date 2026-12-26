@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { URL } from 'node:url';
-import { readTokens, resolveTokens, toCss } from '@link-foundation/ui-tokens';
+import { readTokens, resolveTokens, toCss } from '@link-foundation/ui/tokens';
 
 // WCAG relative luminance, independently computed from generated CSS colors.
 function luminance(hex) {

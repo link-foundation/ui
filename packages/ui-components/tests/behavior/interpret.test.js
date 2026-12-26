@@ -9,7 +9,7 @@ import {
   attrValue,
   createMachine,
   interpret,
-} from '@link-foundation/ui-components/behavior';
+} from '@link-foundation/ui/components/behavior';
 
 const toggle = () => createMachine(TOGGLE_MACHINE);
 

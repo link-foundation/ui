@@ -1,11 +1,11 @@
 /**
- * Types of `@link-foundation/ui-react/hooks`: DOM-free React hooks over a
+ * Types of `@link-foundation/ui/react/hooks`: DOM-free React hooks over a
  * ui-store store (no `react-dom`, no `ui-dom`).
  */
 
 import type { Context, ReactNode } from 'react';
-import type { ElementView, Store } from '@link-foundation/ui-store';
-import type { RawValue } from '@link-foundation/ui-core';
+import type { ElementView, Store } from '@link-foundation/ui/store';
+import type { RawValue } from '@link-foundation/ui/core';
 
 /** The detail of a ui-dom `ui-action` event. */
 export interface ActionDetail {

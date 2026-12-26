@@ -12,7 +12,7 @@ const CONTROLS = Object.freeze({
   list: 'chips',
 });
 
-/** @param {import('@link-foundation/ui-settings').SettingField} field */
+/** @param {import('@link-foundation/ui/settings').SettingField} field */
 export function controlFor(field) {
   const element = CONTROLS[field.type];
   if (!element) {

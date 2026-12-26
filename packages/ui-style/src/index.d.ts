@@ -3,7 +3,7 @@ import type {
   RawValue,
   UiNode,
   values,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 export type { Diagnostic };
 export type TypedValue = values.TypedValue;

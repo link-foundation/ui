@@ -1,5 +1,5 @@
 import { doubletPalettes } from './doublet-colors.js';
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 
 export const DOUBLET_MARKERS = Object.freeze([
   'bar',

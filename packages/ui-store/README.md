@@ -1,6 +1,6 @@
-# @link-foundation/ui-store
+# @link-foundation/ui/store
 
-A UI document of [`@link-foundation/ui-core`](../ui-core/README.md) as a
+A UI document of [`@link-foundation/ui/core`](../ui-core/README.md) as a
 mutable links network: every element has a stable ID, every change is an
 event, changes are grouped in transactions, every transaction can be undone
 and redone, and all of them form an ordered operation log that can be written
@@ -8,11 +8,11 @@ as Links Notation and replayed.
 
 The store is the editing layer of the framework: renderers subscribe to its
 events, and the dev-mode editor changes the document only through its
-operations. It has no runtime dependency but `@link-foundation/ui-core`;
+operations. It has no runtime dependency but `@link-foundation/ui/core`;
 `openPersistentStore` saves it to IndexedDB (see "Persistence").
 
 ```js
-import { createStore, logToLino } from '@link-foundation/ui-store';
+import { createStore, logToLino } from '@link-foundation/ui/store';
 
 const store = createStore({
   text: "(main: stack (ok: button (label 'OK')) (text 'Hello'))",
@@ -237,7 +237,7 @@ transaction of `store` is written to the database (write-through), so the
 document, with its store IDs, comes back when the page is opened again.
 
 ```js
-import { openPersistentStore } from '@link-foundation/ui-store';
+import { openPersistentStore } from '@link-foundation/ui/store';
 
 const { store, persistence } = await openPersistentStore({
   name: 'demo',
@@ -380,7 +380,7 @@ the roots for `readDocumentLinks` and `bindStoreLinks`. See the
 
 `writeDocumentLinks(encoded, links, names?)` writes the document into any
 storage with `create()` and `update(id, source, target)`: the storages of
-[`@link-foundation/ui-links`](../ui-links/README.md) (memory, SQLite,
+[`@link-foundation/ui/links`](../ui-links/README.md) (memory, SQLite,
 doublets-web, IndexedDB, localStorage and Links Notation text through its
 persistence adapters, or a synced client of a links server). The storage may
 hold other links; the document gets new addresses. It returns
@@ -395,7 +395,7 @@ from `roots` (with `each(handler, { id, from_id, to_id })`) and decodes them;
 duck-typed.
 
 ```js
-import { createMemoryLinks, createNames } from '@link-foundation/ui-links';
+import { createMemoryLinks, createNames } from '@link-foundation/ui/links';
 
 const links = createMemoryLinks();
 const names = createNames();
@@ -419,8 +419,8 @@ links may remain in the same storage. A synced client supplies `onChange`,
 `onChange` and a shared names view explicitly.
 
 ```js
-import { createLinksNames } from '@link-foundation/ui-links';
-import { bindStoreLinks, createStore } from '@link-foundation/ui-store';
+import { createLinksNames } from '@link-foundation/ui/links';
+import { bindStoreLinks, createStore } from '@link-foundation/ui/store';
 
 // Seed once on the server. Use these same in-data names on the server.
 const names = createLinksNames(serverLinks);
@@ -507,7 +507,7 @@ tools that need the same IDs.
 
 ## In-memory entry for browser and native bundlers
 
-`import { createStore } from '@link-foundation/ui-store/memory'` loads only the
+`import { createStore } from '@link-foundation/ui/store/memory'` loads only the
 in-memory implementation. It has the same store API and avoids loading optional
 IndexedDB and WebAssembly adapters in browser and React Native/Metro applications.
 It also exports `DEFAULT_ORIGIN` and `GENERATED_ID_PREFIX`, with the same values

@@ -13,7 +13,7 @@ import {
   Link,
   PacketReader,
 } from 'links-notation';
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 import {
   ensureCreated,
   allLinks,

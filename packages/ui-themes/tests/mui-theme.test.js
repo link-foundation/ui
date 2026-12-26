@@ -3,8 +3,8 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Parser } from 'links-notation';
-import { values } from '@link-foundation/ui-core';
-import { loadThemes, resolveTheme } from '@link-foundation/ui-tokens/themes';
+import { values } from '@link-foundation/ui/core';
+import { loadThemes, resolveTheme } from '@link-foundation/ui/tokens/themes';
 import { loadTheme, muiThemeToLino } from '../src/index.js';
 
 for (const name of ['light', 'dark', 'custom']) {

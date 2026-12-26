@@ -1,5 +1,5 @@
 // Prints the nested form of the ui-store doc examples (#133).
-import { formatLinks, parseLinks } from '@link-foundation/ui-core';
+import { formatLinks, parseLinks } from '@link-foundation/ui/core';
 const show = (text) => console.log(`${formatLinks(parseLinks(text))}---`);
 show(
   '(document_tree (roots (e (id ok) (kind button) (pos) (props (p label (s OK))) (children) (unknown))) (unknown))'

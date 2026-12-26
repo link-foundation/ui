@@ -15,7 +15,7 @@
  *   the place for "vendor-specific data" (section 5.2.3).
  */
 
-import { values as coreValues } from '@link-foundation/ui-core';
+import { values as coreValues } from '@link-foundation/ui/core';
 import { COMPOSITE_FIELDS } from '../values.js';
 
 const { toHex } = coreValues;

@@ -38,7 +38,7 @@ import {
   formatLinks,
   parseLinks,
   parseOrThrow,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { check } from './errors.js';
 import { logFromLino, logToLino } from './log-lino.js';
 import { SCHEMA_VERSION } from './idb/schema.js';

@@ -1,6 +1,6 @@
 // Probe: how ui-core parseLinks/typeValue read a token set.
 import { readFileSync } from 'node:fs';
-import { parseLinks, values } from '@link-foundation/ui-core';
+import { parseLinks, values } from '@link-foundation/ui/core';
 const text = readFileSync(
   process.argv[2] ?? 'docs/case-studies/issue-1/samples/tokens.lino',
   'utf8'

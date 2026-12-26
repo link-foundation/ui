@@ -4,9 +4,9 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
-import { createStore } from '@link-foundation/ui-store';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
+import { createStore } from '@link-foundation/ui/store';
 import { parseDevModePolicy } from '../src/index.js';
 import {
   applyEdit,

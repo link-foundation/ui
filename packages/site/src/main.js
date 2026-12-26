@@ -1,9 +1,9 @@
 /* global document, window */
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
-import { createConfig, persistUserLayer } from '@link-foundation/ui-config';
-import { render } from '@link-foundation/ui-dom';
-import { mountDevMode } from '@link-foundation/ui-devmode';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
+import { createConfig, persistUserLayer } from '@link-foundation/ui/config';
+import { render } from '@link-foundation/ui/dom';
+import { mountDevMode } from '@link-foundation/ui/devmode';
 import themes from 'virtual:site-themes';
 import { registerSiteKinds, siteVocabulary } from './kinds.js';
 import { mountGallery } from './gallery/mount.js';

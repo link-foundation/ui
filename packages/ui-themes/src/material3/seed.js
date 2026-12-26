@@ -1,4 +1,4 @@
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 import {
   Hct,
   argbFromHex,

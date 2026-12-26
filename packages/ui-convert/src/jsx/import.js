@@ -4,7 +4,7 @@
  * `parseJsx` reads the markup; this module sorts every attribute into what
  * it becomes and hands the component nodes to the shared importer
  * (`components/import.js`), which maps them with the rule files (MUI by
- * default) and formats the result with `@link-foundation/ui-core`.
+ * default) and formats the result with `@link-foundation/ui/core`.
  *
  * - string, number and boolean props are literal values;
  * - `style` and `sx` objects whose values are all literal become
@@ -24,7 +24,7 @@ import {
   importComponents,
   unsupportedProp,
 } from '../components/import.js';
-import { TEXT } from '@link-foundation/ui-import-dom/tree';
+import { TEXT } from '@link-foundation/ui/import-dom/tree';
 import { EXPRESSION, parseJsx } from './parse.js';
 
 const CONSTRUCT = 'jsx-expression';

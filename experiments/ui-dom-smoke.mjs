@@ -5,7 +5,7 @@ const dom = new JSDOM(
   '<!doctype html><html><head></head><body><div id="app"></div></body></html>'
 );
 globalThis.window = dom.window;
-const { mountDocument, renderToHTML } = await import('@link-foundation/ui-dom');
+const { mountDocument, renderToHTML } = await import('@link-foundation/ui/dom');
 const read = (n) =>
   readFileSync(`docs/case-studies/issue-1/samples/${n}.lino`, 'utf8');
 const container = dom.window.document.getElementById('app');

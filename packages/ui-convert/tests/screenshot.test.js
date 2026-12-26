@@ -2,7 +2,7 @@ import { it, expect } from 'test-anywhere';
 import {
   screenshotSvg,
   differentPixels,
-} from '@link-foundation/ui-convert/screenshot';
+} from '@link-foundation/ui/convert/screenshot';
 
 function frame(width, height, bytes) {
   return { width, height, data: new Uint8Array(bytes) };

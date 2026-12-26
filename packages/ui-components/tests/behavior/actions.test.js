@@ -10,7 +10,7 @@ import {
   createActionRegistry,
   dispatchHandler,
   fail,
-} from '@link-foundation/ui-components/behavior';
+} from '@link-foundation/ui/components/behavior';
 
 describe('createActionRegistry', () => {
   it('registers, dispatches and unregisters actions', () => {

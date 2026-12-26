@@ -9,8 +9,8 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { Parser } from 'links-notation';
-import { format, parse } from '@link-foundation/ui-core';
-import { htmlVocabulary, importHtml } from '@link-foundation/ui-convert';
+import { format, parse } from '@link-foundation/ui/core';
+import { htmlVocabulary, importHtml } from '@link-foundation/ui/convert';
 import { fixtures } from './helpers.js';
 
 const STYLES = ['multiline', 'inline', 'indented'];

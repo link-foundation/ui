@@ -1,10 +1,10 @@
 /**
- * @link-foundation/ui-tokens: design tokens written in Links Notation,
+ * @link-foundation/ui/tokens: design tokens written in Links Notation,
  * resolved (extends, modes, aliases) and written as CSS custom properties,
  * DTCG 2025.10 JSON, SwiftUI and Jetpack Compose constants.
  *
  * ```js
- * import { readTokens, resolveTokens, toCss } from '@link-foundation/ui-tokens';
+ * import { readTokens, resolveTokens, toCss } from '@link-foundation/ui/tokens';
  *
  * const { sets } = readTokens(text);
  * const resolved = resolveTokens(sets, 'material3', { mode: null });

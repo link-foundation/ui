@@ -1,7 +1,7 @@
 // Dev mode experiment: formatting typed values and reading animations for the inspector tabs.
 import { readFileSync } from 'node:fs';
-import { parse, values, defaultVocabulary } from '@link-foundation/ui-core';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
+import { parse, values, defaultVocabulary } from '@link-foundation/ui/core';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
 const s = (n) =>
   readFileSync(`docs/case-studies/issue-1/samples/${n}.lino`, 'utf8');
 const t = resolveTokens(readTokens(s('tokens')).sets, 'material3');
@@ -27,7 +27,7 @@ console.log(
 console.log(t.get('motion.easing.standard'), [...t.keys()].slice(0, 40));
 
 // The inspector tab data of `ok`.
-const { readStyles } = await import('@link-foundation/ui-style');
+const { readStyles } = await import('@link-foundation/ui/style');
 const d = await import('../packages/ui-devmode/src/details.js');
 const doc = parse(s('document'));
 const ok = doc.byId.get('ok');

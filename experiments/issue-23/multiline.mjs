@@ -1,4 +1,4 @@
-import { parseLinks } from '@link-foundation/ui-core';
+import { parseLinks } from '@link-foundation/ui/core';
 for (const t of [
   "(a: (type range) (min 0)\n  (section x) (label 'B'))",
   '(a: (type range)\n  (min 0)\n  (section x))',

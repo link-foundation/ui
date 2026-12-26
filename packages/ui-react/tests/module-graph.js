@@ -95,6 +95,9 @@ function exportEntry(exports, subpath) {
 /** The package directory of `name`, looked up from `fromDir` upwards. */
 function packageDir(name, fromDir) {
   for (let dir = fromDir; ; dir = dirname(dir)) {
+    if (name === '@link-foundation/ui' && isFile(join(dir, 'package.json'))) {
+      return dir;
+    }
     const candidate = join(dir, 'node_modules', name);
     if (isFile(join(candidate, 'package.json'))) {
       return candidate;

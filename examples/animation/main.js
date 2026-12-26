@@ -1,4 +1,4 @@
-// Usage of @link-foundation/ui-animation in a browser: render a document
+// Usage of @link-foundation/ui/animation in a browser: render a document
 // with ui-dom, load the animations of animations.lino and play the `intro`
 // timeline on the rendered nodes (WAAPI for CSS tracks, the frame loop for
 // the seeded `decipher` effect). "Reduce motion" updates the document's
@@ -6,8 +6,8 @@
 // sets the `pressed` state in the store, which fires `press-feedback`.
 // Serve the repository with `node scripts/serve-static.mjs` and open
 // http://127.0.0.1:4173/examples/animation/
-import { mountDocument } from '@link-foundation/ui-dom';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
+import { mountDocument } from '@link-foundation/ui/dom';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
 import {
   createPlayer,
   createRecorder,
@@ -18,7 +18,7 @@ import {
   toCssLinear,
   tokenResolver,
   validateAnimations,
-} from '@link-foundation/ui-animation';
+} from '@link-foundation/ui/animation';
 
 const SAMPLES = new URL(
   '../../docs/case-studies/issue-1/samples/',

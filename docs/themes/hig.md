@@ -6,7 +6,7 @@ only system font names and our own colours, geometry and CSS, without bundled
 or downloaded Apple assets. HIG text and images are not reproduced here.
 
 Load `hig`, `hig-ios` or `hig-macos` with `loadTheme` from
-`@link-foundation/ui-themes`; pass the result in `themes` to `mountControls`.
+`@link-foundation/ui/themes`; pass the result in `themes` to `mountControls`.
 Use `controlsVocabulary()` in `parseOptions.vocabulary`. The public
 `compileThemeCss` compiler also works without a renderer. Shipped files are
 separate inherited theme fragments; no build or network font request is needed.

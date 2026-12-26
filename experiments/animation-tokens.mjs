@@ -1,6 +1,6 @@
 // The shape of resolved ui-tokens values for the issue-1 sample theme.
 import { readFileSync } from 'node:fs';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
 const text = readFileSync(
   'docs/case-studies/issue-1/samples/tokens.lino',
   'utf8'

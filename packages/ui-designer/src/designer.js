@@ -1,10 +1,10 @@
 /** A designer made from the framework's LiNo dock, layout and control renderers. */
-import { parseOrThrow } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
-import { render } from '@link-foundation/ui-dom';
-import { CONTROL_KIND_SPECS } from '@link-foundation/ui-components/controls';
-import { createConfig, persistUserLayer } from '@link-foundation/ui-config';
-import { defaultPolicy, parseDevModePolicy } from '@link-foundation/ui-devmode';
+import { parseOrThrow } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
+import { render } from '@link-foundation/ui/dom';
+import { CONTROL_KIND_SPECS } from '@link-foundation/ui/components/controls';
+import { createConfig, persistUserLayer } from '@link-foundation/ui/config';
+import { defaultPolicy, parseDevModePolicy } from '@link-foundation/ui/devmode';
 import { createCatalog, designerVocabulary } from './catalog.js';
 import { createDocumentSession } from './sync.js';
 import { createSelection } from './selection.js';

@@ -1,6 +1,6 @@
 // How ui-config resolves the root `locale` prop (absent, unknown sublink, set in user).
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 for (const src of [
   '(app: document (ok: button (label (t ok.label))))',
   '(app: document (locale zh) (ok: button))',

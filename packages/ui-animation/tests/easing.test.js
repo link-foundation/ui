@@ -13,7 +13,7 @@ import {
   steps,
   toCssLinear,
   SPRING_TOLERANCE,
-} from '@link-foundation/ui-animation';
+} from '@link-foundation/ui/animation';
 
 const near = (actual, expected, epsilon = 1e-6) =>
   expect(Math.abs(actual - expected) <= epsilon).toBe(true);

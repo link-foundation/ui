@@ -2,7 +2,7 @@ import { describe, it } from 'test-anywhere';
 import assert from 'node:assert/strict';
 import { act, createElement, StrictMode } from 'react';
 import { createRoot } from 'test-renderer';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 import { createUiNativeView } from '../src/UiNativeView.js';
 import { primitives, UiNativeView } from './fake-primitives.js';
 

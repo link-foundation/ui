@@ -1,11 +1,11 @@
 /** Two-way source synchronization through ui-core/source (#22) and ui-store (#16). */
-import { parse, formatLinks } from '@link-foundation/ui-core';
+import { parse, formatLinks } from '@link-foundation/ui/core';
 import {
   applyOpsToSource,
   indexSource,
   applyEdits,
-} from '@link-foundation/ui-core/source';
-import { createStore } from '@link-foundation/ui-store';
+} from '@link-foundation/ui/core/source';
+import { createStore } from '@link-foundation/ui/store';
 import { designerVocabulary } from './catalog.js';
 
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);

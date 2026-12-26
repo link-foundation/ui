@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { readSchema } from '@link-foundation/ui-settings';
+import { readSchema } from '@link-foundation/ui/settings';
 import {
   createWorkspaceTabs,
   createSettingsShortcuts,
-} from '@link-foundation/ui-components/layout';
+} from '@link-foundation/ui/components/layout';
 
 test('host selection restores one tab stop without stealing focus or notifying again', () => {
   const { document } = new JSDOM(

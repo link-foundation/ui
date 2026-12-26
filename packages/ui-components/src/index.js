@@ -1,5 +1,5 @@
 /**
- * `@link-foundation/ui-components`: components of the associative UI
+ * `@link-foundation/ui/components`: components of the associative UI
  * framework, each in its own folder and also exported on its own:
  *
  * - `./behavior`: behaviour state machines written in Links Notation with a

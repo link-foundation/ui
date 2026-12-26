@@ -10,7 +10,7 @@ import {
   persistUserLayer,
   readPatch,
   STORAGE_KEYS,
-} from '@link-foundation/ui-config';
+} from '@link-foundation/ui/config';
 import { appDocument, memoryStorage, sample } from './helpers.js';
 
 const newConfig = () => createConfig({ document: appDocument() });

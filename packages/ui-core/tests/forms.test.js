@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { join } from 'node:path';
-import { parse, toTree } from '@link-foundation/ui-core';
+import { parse, toTree } from '@link-foundation/ui/core';
 import {
   LOCAL_FIXTURES_DIR,
   SAMPLES_DIR,

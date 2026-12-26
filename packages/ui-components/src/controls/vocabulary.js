@@ -15,7 +15,7 @@ import {
   defaultVocabulary,
   parseNested,
   projectLinks,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { CONTROL_KINDS_TEXT } from './kinds-text.js';
 
 export { CONTROL_KINDS_TEXT };
@@ -150,7 +150,7 @@ let vocabulary = null;
 
 /**
  * The ui-dialect vocabulary with the control kinds (cached).
- * @returns {import('@link-foundation/ui-core').Vocabulary}
+ * @returns {import('@link-foundation/ui/core').Vocabulary}
  */
 export function controlsVocabulary() {
   if (vocabulary === null) {

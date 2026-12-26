@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { UiView } from '@link-foundation/ui-vue';
+import { UiView } from '@link-foundation/ui/vue';
 const props = defineProps({ actions: { type: Object, default: () => ({}) } });
 const source = `login: html
   tag form

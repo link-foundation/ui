@@ -20,8 +20,8 @@ test('HIG material scope roots blur while nested theme boundaries remain opaque'
   await page.goto('/examples/themes/hig.html');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
   await page.evaluate(async () => {
-    const { buildCss } = await import('@link-foundation/ui-dom');
-    const { loadTheme } = await import('@link-foundation/ui-themes');
+    const { buildCss } = await import('@link-foundation/ui/dom');
+    const { loadTheme } = await import('@link-foundation/ui/themes');
     const style = document.createElement('style');
     style.textContent = buildCss({
       themeRegistry: new Map([['hig', await loadTheme('hig')]]),

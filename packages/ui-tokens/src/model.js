@@ -18,7 +18,7 @@
  * vocabulary; `mode` is added to its properties here.
  */
 
-import { defaultVocabulary, parse } from '@link-foundation/ui-core';
+import { defaultVocabulary, parse } from '@link-foundation/ui/core';
 import { tokenDiagnostic } from './diagnostics.js';
 import { TOKEN_TYPES, typeTokenValue } from './values.js';
 

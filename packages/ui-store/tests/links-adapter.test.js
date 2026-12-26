@@ -14,13 +14,13 @@ import {
   persistLinks,
   typeMarkers,
   typeSystem,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import {
   createStore,
   encodeDocument,
   readDocumentLinks,
   writeDocumentLinks,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 import { TEXT } from './persistence-helpers.js';
 
 const store = createStore({ text: TEXT });

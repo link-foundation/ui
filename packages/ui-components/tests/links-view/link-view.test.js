@@ -8,7 +8,7 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { JSDOM } from 'jsdom';
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 import {
   KEY_ZOOM_STEP,
   LINK_VIEW_TAG,

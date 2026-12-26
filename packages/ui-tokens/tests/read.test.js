@@ -9,7 +9,7 @@ import {
   readTokens,
   isTokenPath,
   typeTokenValue,
-} from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/tokens';
 import { FULL, SAMPLE, codes } from './helpers.js';
 
 describe('readTokens: the issue-1 sample', () => {

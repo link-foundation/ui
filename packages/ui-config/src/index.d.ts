@@ -1,5 +1,5 @@
 /**
- * Type declarations of `@link-foundation/ui-config` (see README.md).
+ * Type declarations of `@link-foundation/ui/config` (see README.md).
  */
 
 import type {
@@ -7,8 +7,8 @@ import type {
   FormatOptions,
   RawValue,
   UiDocument,
-} from '@link-foundation/ui-core';
-import type { Store } from '@link-foundation/ui-store';
+} from '@link-foundation/ui/core';
+import type { Store } from '@link-foundation/ui/store';
 
 /** The configuration layers, lowest first. */
 export type Layer = 'defaults' | 'theme' | 'site' | 'user' | 'session';

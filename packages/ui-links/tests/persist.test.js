@@ -14,7 +14,7 @@ import {
   persistLinks,
   triplesFromLino,
   triplesOf,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { errorCode } from './helpers.js';
 
 /** A Web Storage over a Map. */

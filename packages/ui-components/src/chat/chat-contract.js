@@ -7,7 +7,7 @@
  * @typedef {ChatRecord & {chat?: string, sender?: string, time?: string, text?: string}} Message
  * @typedef {ChatRecord & {'can-edit'?: boolean, 'can-react'?: boolean, 'can-reply'?: boolean, 'max-attachments'?: number}} Chat
  */
-import { parseLinks, formatLinks } from '@link-foundation/ui-core';
+import { parseLinks, formatLinks } from '@link-foundation/ui/core';
 
 const KINDS = new Set([
   'chat',

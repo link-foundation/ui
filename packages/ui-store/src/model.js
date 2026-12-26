@@ -8,14 +8,14 @@
  * snapshots.
  */
 
-import { SPEC_VERSION } from '@link-foundation/ui-core';
+import { SPEC_VERSION } from '@link-foundation/ui/core';
 import { check } from './errors.js';
 import { createIdGenerator } from './ids.js';
 
 /**
- * @typedef {import('@link-foundation/ui-core').RawValue} RawValue
- * @typedef {import('@link-foundation/ui-core').UiNode} UiNode
- * @typedef {import('@link-foundation/ui-core').UiProperty} UiProperty
+ * @typedef {import('@link-foundation/ui/core').RawValue} RawValue
+ * @typedef {import('@link-foundation/ui/core').UiNode} UiNode
+ * @typedef {import('@link-foundation/ui/core').UiProperty} UiProperty
  *
  * @typedef {object} NodeRecord
  * @property {string} id                  the stable store ID
@@ -321,7 +321,7 @@ function givenIds(model, roots, ids) {
 }
 
 /**
- * The current network as a `UiDocument` of `@link-foundation/ui-core`.
+ * The current network as a `UiDocument` of `@link-foundation/ui/core`.
  * The store does not validate, so `diagnostics` is empty.
  * @param {Model} model
  */

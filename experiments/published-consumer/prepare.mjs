@@ -11,7 +11,6 @@ import {
   symlink,
   writeFile,
 } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,20 +57,20 @@ export function checkArchive(manifest, paths) {
     }
   }
   target(manifest.exports);
-  target(manifest.bin);
+  for (const file of Object.values(manifest.bin ?? {})) {
+    target(file.startsWith('./') ? file : `./${file}`);
+  }
+  target(manifest.browser);
   target(manifest.types);
 }
 
 async function packRelease(root, packages) {
-  // Use the semver implementation declared by the release CLI itself.
-  const require = createRequire(join(repo, 'package.json'));
-  const { satisfies, gte } = createRequire(
-    require.resolve('@changesets/cli/package.json')
-  )('semver');
   const stage = join(root, 'release');
   await mkdir(stage);
   for (const file of [
     'package.json',
+    'README.md',
+    'LICENSE',
     'package-lock.json',
     '.prettierrc',
     '.changeset',
@@ -80,15 +79,11 @@ async function packRelease(root, packages) {
   ]) {
     await cp(join(repo, file), join(stage, file), { recursive: true });
   }
-  // Copy package sources only; never copy a dependency tree or stale dist.
-  for (const pkg of packages) {
-    await cp(join(repo, pkg.dir), join(stage, pkg.dir), {
-      recursive: true,
-      filter: (source) =>
-        !['node_modules', 'dist', 'tests', 'e2e'].includes(
-          source.split(/[\\/]/).at(-1)
-        ),
-    });
+  // Stage only the published sources. Prepack regenerates icons and workers.
+  for (const path of (await json(join(repo, 'package.json'))).files) {
+    if (!path.endsWith('/dist/')) {
+      await cp(join(repo, path), join(stage, path), { recursive: true });
+    }
   }
   await symlink(
     join(repo, 'node_modules'),
@@ -106,28 +101,6 @@ async function packRelease(root, packages) {
   const manifests = await Promise.all(
     packages.map((pkg) => json(join(stage, pkg.dir, 'package.json')))
   );
-  const versions = new Map(manifests.map((p) => [p.name, p.version]));
-  for (const manifest of manifests) {
-    assert.ok(
-      gte(manifest.version, '0.1.0'),
-      `${manifest.name}: unreleased version`
-    );
-    for (const field of [
-      'dependencies',
-      'optionalDependencies',
-      'peerDependencies',
-      'devDependencies',
-    ]) {
-      for (const [name, range] of Object.entries(manifest[field] ?? {})) {
-        if (versions.has(name)) {
-          assert.ok(
-            satisfies(versions.get(name), range),
-            `${manifest.name}: ${name}@${range} excludes released sibling`
-          );
-        }
-      }
-    }
-  }
   const archives = [];
   for (const pkg of packages) {
     // Intentionally run prepack: ignoring it hid missing icons and workers.
@@ -142,7 +115,7 @@ async function packRelease(root, packages) {
       manifest,
       archive.files.map((f) => f.path)
     );
-    if (pkg.name === '@link-foundation/ui-components') {
+    if (pkg.name === '@link-foundation/ui') {
       for (const asset of [
         'icons/own.js',
         'icons/lucide.js',
@@ -162,7 +135,9 @@ async function packRelease(root, packages) {
         'network-layout-d3-timer-LICENSE.txt',
       ]) {
         assert.ok(
-          archive.files.some((f) => f.path === `dist/${asset}`),
+          archive.files.some(
+            (f) => f.path === `packages/ui-components/dist/${asset}`
+          ),
           `Missing generated asset ${asset}`
         );
       }
@@ -197,23 +172,17 @@ export async function prepareConsumer() {
           ])
     );
     const locked = await json(join(repo, 'package-lock.json'));
-    for (const name of ['react', 'react-dom', 'vue', 'vite']) {
+    for (const name of ['react', 'react-dom', 'vue', 'vite', 'esbuild']) {
       dependencies[name] = locked.packages[`node_modules/${name}`].version;
     }
     const allowScripts = {
-      'esbuild@0.25.12': true,
+      'esbuild@0.27.0': true,
       'fsevents@2.3.3': true,
     };
-    // These prepare hooks ran at pack time. npm matches local tarballs by
-    // file specifier and registry packages by name and version.
-    for (const name of [
-      '@link-foundation/ui-charts',
-      '@link-foundation/ui-controls',
-      '@link-foundation/ui-editor',
-    ]) {
-      const spec = dependencies[name];
-      allowScripts[registry ? `${name}@${spec}` : spec] = false;
-    }
+    const name = '@link-foundation/ui';
+    allowScripts[
+      registry ? `${name}@${dependencies[name]}` : dependencies[name]
+    ] = false;
     await writeFile(
       join(app, 'package.json'),
       JSON.stringify(

@@ -1,19 +1,19 @@
-# @link-foundation/ui-config
+# @link-foundation/ui/config
 
-Every property of a [`@link-foundation/ui-core`](../ui-core/README.md)
+Every property of a [`@link-foundation/ui/core`](../ui-core/README.md)
 document resolved through five configuration layers, with the layer that won.
 User and session overrides are edited here, and any layer is read and written
 as a Links Notation `overrides` patch: the format the dev mode hands to an AI
 agent with "make these the defaults" (`docs/ARCHITECTURE.md`).
 
 ```js
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
 import {
   createConfig,
   describeChanges,
   persistUserLayer,
-} from '@link-foundation/ui-config';
+} from '@link-foundation/ui/config';
 
 const document = parse(`(app: document
   (greeting: text 'Hello, links')

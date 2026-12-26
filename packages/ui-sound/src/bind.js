@@ -1,4 +1,4 @@
-import { parseLinks } from '@link-foundation/ui-core';
+import { parseLinks } from '@link-foundation/ui/core';
 
 export const DEFAULT_SOUND_MAPPING = `sound-map
   press click

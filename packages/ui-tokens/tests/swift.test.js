@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { toSwift } from '@link-foundation/ui-tokens';
+import { toSwift } from '@link-foundation/ui/tokens';
 import { full, golden, resolveText, sample } from './helpers.js';
 
 describe('toSwift', () => {

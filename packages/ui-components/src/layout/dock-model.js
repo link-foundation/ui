@@ -38,7 +38,7 @@ import {
   formatLinks,
   parse as parseUi,
   projectLinks,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { Link } from 'links-notation';
 import { layoutVocabulary } from './vocabulary.js';
 
@@ -152,7 +152,7 @@ function readFloating(values) {
 
 /**
  * The layout of a ui-core `dock` node.
- * @param {import('@link-foundation/ui-core').UiNode} node
+ * @param {import('@link-foundation/ui/core').UiNode} node
  * @returns {DockLayout}
  */
 export function dockLayoutFromNode(node) {

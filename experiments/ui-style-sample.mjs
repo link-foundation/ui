@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { readStyles, compileCss } from '@link-foundation/ui-style';
+import { readStyles, compileCss } from '@link-foundation/ui/style';
 const t = readFileSync('docs/case-studies/issue-1/samples/styles.lino', 'utf8');
 const r = readStyles(t);
 console.log(JSON.stringify(r, null, 1).slice(0, 1500));

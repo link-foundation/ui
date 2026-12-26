@@ -8,8 +8,8 @@ import {
   createMemoryLinks,
   createSyncedLinks,
   createLinksNames,
-} from '@link-foundation/ui-links';
-import * as api from '@link-foundation/ui-store';
+} from '@link-foundation/ui/links';
+import * as api from '@link-foundation/ui/store';
 
 const links = createMemoryLinks();
 const where = api.writeDocumentLinks(

@@ -97,13 +97,13 @@ and libraries, References). The sections below follow that template.
 
 ## Changesets
 
-- A change to a published package under `packages/` needs a changeset:
+- A change to the published `@link-foundation/ui` package needs a changeset:
 
   ```bash
   npx changeset
   ```
 
-  Pick the package (for example `@link-foundation/ui-core`) and the bump
+  Select `@link-foundation/ui` and the bump
   type. Commit the generated file in `.changeset/`.
 
 - Documentation-only changes do not need one. See
@@ -113,8 +113,9 @@ and libraries, References). The sections below follow that template.
 
 ## Hand-off
 
-- Run the four required commands from [`AGENTS.md`](../../AGENTS.md) on the
-  exact revision you push.
+- Run all required commands from [`AGENTS.md`](../../AGENTS.md) on the exact
+  revision you push. `npm run check` runs the package guard, lint, formatting
+  and duplication checks. Run `npm test` separately.
 - The pull request description starts with `Fixes #<N>` (one line per issue
   it closes) and lists every acceptance criterion with its evidence: the
   command and its output, a test name, or a screenshot.

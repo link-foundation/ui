@@ -1,14 +1,14 @@
-// Usage of @link-foundation/ui-style: read style rules, write them as CSS for
+// Usage of @link-foundation/ui/style: read style rules, write them as CSS for
 // the DOM renderer, and resolve the style of one element for a native
 // renderer in a state and a viewport.
 // Run: node examples/ui-style-basics.mjs
-import { parse, values } from '@link-foundation/ui-core';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
+import { parse, values } from '@link-foundation/ui/core';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
 import {
   compileCss,
   readStyles,
   resolveStyle,
-} from '@link-foundation/ui-style';
+} from '@link-foundation/ui/style';
 
 const { rules, diagnostics } = readStyles(`
 button-style: style

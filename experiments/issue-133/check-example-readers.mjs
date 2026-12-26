@@ -3,7 +3,7 @@
 // Run: node experiments/issue-133/check-example-readers.mjs
 import assert from 'node:assert/strict';
 import { parseDevModePolicy } from '../../packages/ui-devmode/src/policy.js';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 
 // The policy is frozen; compare it as plain data.
 const policy = (text) => JSON.parse(JSON.stringify(parseDevModePolicy(text)));

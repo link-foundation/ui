@@ -1,4 +1,4 @@
-import { readSchema, defineFieldType } from '@link-foundation/ui-settings';
+import { readSchema, defineFieldType } from '@link-foundation/ui/settings';
 
 // Applications own their custom types. The panel only supplies their controls.
 defineFieldType('vector', {

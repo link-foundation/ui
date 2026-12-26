@@ -11,8 +11,8 @@ import {
   named,
   group,
   parseLino,
-} from '@link-foundation/ui-links';
-import { connectLinks } from '@link-foundation/ui-links/tcp';
+} from '@link-foundation/ui/links';
+import { connectLinks } from '@link-foundation/ui/links/tcp';
 
 /** Start clink with a temporary database; close removes only this fixture. */
 export async function startClink({

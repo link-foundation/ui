@@ -1,5 +1,5 @@
-import type { Config } from '@link-foundation/ui-config';
-import type { SettingsSchema } from '@link-foundation/ui-settings';
+import type { Config } from '@link-foundation/ui/config';
+import type { SettingsSchema } from '@link-foundation/ui/settings';
 
 export interface Diagnostic {
   code: string;
@@ -178,7 +178,7 @@ export function soundSettingsSchema(): SettingsSchema;
 export function bindSoundConfig(
   config: Config,
   options?: { target?: string; schema?: SettingsSchema }
-): ReturnType<typeof import('@link-foundation/ui-settings').bindConfig> & {
+): ReturnType<typeof import('@link-foundation/ui/settings').bindConfig> & {
   readonly schema: SettingsSchema;
 };
 

@@ -1,4 +1,4 @@
-import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui/core';
 
 /** Additional data kinds; all values are parsed by the official LiNo reader. */
 export const DATA_VOCABULARY_TEXT = `list: kind

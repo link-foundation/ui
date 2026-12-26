@@ -1,5 +1,5 @@
 // Dev mode experiment: how ui-core parses the dev-mode policy link.
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 const text = `(site-dev-mode: dev-mode
   (enabled true)
   (entry shortcut url-parameter element)

@@ -6,9 +6,9 @@ import {
   createMemoryLinks,
   createSyncedLinks,
   linksToLino,
-} from '@link-foundation/ui-links';
-import { connectWebSocket } from '@link-foundation/ui-links/websocket';
-import { listenLinksWebSocket } from '@link-foundation/ui-links/websocket-server';
+} from '@link-foundation/ui/links';
+import { connectWebSocket } from '@link-foundation/ui/links/websocket';
+import { listenLinksWebSocket } from '@link-foundation/ui/links/websocket-server';
 
 export async function runWebSocketExample() {
   const server = createLinksServer({ links: createMemoryLinks() });

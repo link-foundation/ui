@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 import { designerVocabulary } from '../src/catalog.js';
-import { parseOrThrow } from '@link-foundation/ui-core';
+import { parseOrThrow } from '@link-foundation/ui/core';
 import {
   renderGeometry,
   resizeElement,

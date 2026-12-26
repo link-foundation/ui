@@ -9,13 +9,13 @@ import {
   parseMachine,
   trapFocus,
   ICON_NAMES,
-} from '@link-foundation/ui-components';
-import { createLucideSource } from '@link-foundation/ui-components/icons/adapters/lucide';
-import { createTablerSource } from '@link-foundation/ui-components/icons/adapters/tabler';
+} from '@link-foundation/ui/components';
+import { createLucideSource } from '@link-foundation/ui/components/icons/adapters/lucide';
+import { createTablerSource } from '@link-foundation/ui/components/icons/adapters/tabler';
 import {
   createMaterialSymbolsSource,
   MATERIAL_SYMBOLS_NOTICE,
-} from '@link-foundation/ui-components/icons/adapters/material-symbols';
+} from '@link-foundation/ui/components/icons/adapters/material-symbols';
 registerIconSet('lucide', createLucideSource());
 const x: Promise<unknown> = resolveIcon('close');
 void [

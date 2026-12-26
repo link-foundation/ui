@@ -26,7 +26,7 @@ For example, a compact layout can count rows in the first tab and include
 wrapped hints and previews.
 
 ```js
-import { placeSections } from '@link-foundation/ui-components/settings';
+import { placeSections } from '@link-foundation/ui/components/settings';
 
 const columns = placeSections(visibleSections, 2, (section) => {
   const rows = visibleRows(section, section.tabs?.[0], defaults);
@@ -42,7 +42,7 @@ plan while editing to avoid moving controls between columns.
 ## Jump to a control
 
 Import `findPanelTargets` and `nextTabIndex` from
-`@link-foundation/ui-components/settings`. Keep the search text separate from
+`@link-foundation/ui/components/settings`. Keep the search text separate from
 the panel filter so presets, other rows and live samples stay mounted.
 
 ```js

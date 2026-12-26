@@ -1,5 +1,5 @@
 // Probe: how ui-core projects a story file (the story format of the basic controls).
-import { projectLinks } from '@link-foundation/ui-core';
+import { projectLinks } from '@link-foundation/ui/core';
 import { Parser } from 'links-notation';
 const text = `(button-stories: stories
   (component button)

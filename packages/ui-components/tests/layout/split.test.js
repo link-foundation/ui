@@ -9,7 +9,7 @@ import {
   sizesFromLino,
   sizesToLino,
   splitSizes,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 import { memoryStorage, mountLayout, press } from './helpers.js';
 
 // One sublink per line: two links on one indented line form a group.

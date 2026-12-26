@@ -7,7 +7,7 @@ test('positional edits preserve button properties and undo in the browser', asyn
   await page.goto('/examples/ui-dom/');
   await expect(page.locator('#app[data-ready="true"]')).toBeAttached();
   await page.evaluate(async () => {
-    const { mountDocument } = await import('@link-foundation/ui-dom');
+    const { mountDocument } = await import('@link-foundation/ui/dom');
     document.querySelector('main').innerHTML =
       '<h1>Positional updates</h1><div id="probe"></div>';
     window.positionalProbe = mountDocument(

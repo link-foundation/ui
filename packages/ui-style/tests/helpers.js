@@ -10,9 +10,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse } from '@link-foundation/ui-core';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
-import { readStyles } from '@link-foundation/ui-style';
+import { parse } from '@link-foundation/ui/core';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
+import { readStyles } from '@link-foundation/ui/style';
 
 const here = dirname(fileURLToPath(import.meta.url));
 

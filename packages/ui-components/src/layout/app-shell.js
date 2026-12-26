@@ -17,7 +17,7 @@
  * (`detail.mode`) when it changes.
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import {
   atomOf,
   controllerOf,

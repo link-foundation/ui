@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createStore, logFromLino } from '@link-foundation/ui-store';
+import { createStore, logFromLino } from '@link-foundation/ui/store';
 import {
   TEXT,
   freshIndexedDB,

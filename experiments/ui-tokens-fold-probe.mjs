@@ -1,5 +1,5 @@
 // Probe: what links-notation returns for the token forms, and what ui-core parse() projects.
-import { parseLinks, parse } from '@link-foundation/ui-core';
+import { parseLinks, parse } from '@link-foundation/ui/core';
 const multi = `(m3: theme
   (extends base)
   (token color.primary '#6750A4')

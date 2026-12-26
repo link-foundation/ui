@@ -9,7 +9,7 @@ import {
   decodeBinary,
   encodeBinary,
   parseLino,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { connectWebSocket } from '../src/websocket.js';
 import { listenLinksWebSocket } from '../src/websocket-server.js';
 

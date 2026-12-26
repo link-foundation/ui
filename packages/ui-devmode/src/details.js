@@ -4,8 +4,8 @@
  * it and its Links Notation source. Every function here is pure.
  */
 
-import { format, values as uiValues } from '@link-foundation/ui-core';
-import { flatten, matches } from '@link-foundation/ui-style';
+import { format, values as uiValues } from '@link-foundation/ui/core';
+import { flatten, matches } from '@link-foundation/ui/style';
 import { formatValues, tokenPath } from './model.js';
 
 /** A typed value (ui-core `values`) as text; a colour as CSS (`#6750A4`). */

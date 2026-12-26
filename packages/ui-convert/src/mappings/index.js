@@ -4,9 +4,9 @@
  * component documents.
  */
 
-import { loadVocabulary } from '@link-foundation/ui-core';
+import { loadVocabulary } from '@link-foundation/ui/core';
 import { readSibling, mergeVocabulary } from '../interop/vocabulary.js';
-import { htmlVocabulary } from '@link-foundation/ui-import-dom';
+import { htmlVocabulary } from '@link-foundation/ui/import-dom';
 import { readRules } from '../rules.js';
 
 /** The names of the built-in rule files. */
@@ -25,9 +25,9 @@ let vocabulary = null;
  * vocabulary plus the component kinds the rule files map to, the `action`
  * action of event handlers and the properties every imported element may
  * have (`tag`, `attr`, `style`, `unsupported`, `on`, `when`, `each`,
- * `bind`). Pass it to `parse` from `@link-foundation/ui-core` to read an
+ * `bind`). Pass it to `parse` from `@link-foundation/ui/core` to read an
  * import result without diagnostics.
- * @returns {import('@link-foundation/ui-core').Vocabulary}
+ * @returns {import('@link-foundation/ui/core').Vocabulary}
  */
 export function componentVocabulary() {
   vocabulary ??= mergeVocabulary(

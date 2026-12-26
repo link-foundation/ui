@@ -1,4 +1,4 @@
-// Usage of @link-foundation/ui-links over TCP: a links server framed like
+// Usage of @link-foundation/ui/links over TCP: a links server framed like
 // `clink --serve`, link-cli's own JavaScript client, and a synced client
 // that gets the changes pushed.
 // Run: node examples/ui-links-tcp.mjs
@@ -8,8 +8,8 @@ import {
   createMemoryLinks,
   createSyncedLinks,
   linksToLino,
-} from '@link-foundation/ui-links';
-import { connectLinks, listenLinks } from '@link-foundation/ui-links/tcp';
+} from '@link-foundation/ui/links';
+import { connectLinks, listenLinks } from '@link-foundation/ui/links/tcp';
 
 const server = createLinksServer({ links: createMemoryLinks() });
 const listener = await listenLinks(server, { port: 0 });

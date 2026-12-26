@@ -134,34 +134,3 @@ describe('workspace-packages', () => {
     expect(packagePath('.', '.')).toBe('.');
   });
 });
-
-describe('repository workspace', () => {
-  it('publishes the expected workspace packages', async () => {
-    const names = (await listPublishablePackages('.')).map((p) => p.dir);
-    expect(names).toEqual([
-      'packages/ui-animation',
-      'packages/ui-charts',
-      'packages/ui-components',
-      'packages/ui-config',
-      'packages/ui-controls',
-      'packages/ui-convert',
-      'packages/ui-core',
-      'packages/ui-designer',
-      'packages/ui-devmode',
-      'packages/ui-dom',
-      'packages/ui-editor',
-      'packages/ui-i18n',
-      'packages/ui-import-dom',
-      'packages/ui-links',
-      'packages/ui-react',
-      'packages/ui-react-native',
-      'packages/ui-settings',
-      'packages/ui-sound',
-      'packages/ui-store',
-      'packages/ui-style',
-      'packages/ui-themes',
-      'packages/ui-tokens',
-      'packages/ui-vue',
-    ]);
-  });
-});

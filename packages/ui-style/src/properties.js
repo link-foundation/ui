@@ -8,7 +8,7 @@
  * CSS output: no free text, and never `url(`.
  */
 
-import { values } from '@link-foundation/ui-core';
+import { values } from '@link-foundation/ui/core';
 import { validClipPath } from './clip-path.js';
 import { styleDiagnostic } from './diagnostics.js';
 

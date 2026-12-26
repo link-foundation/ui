@@ -1,15 +1,15 @@
-// Usage of @link-foundation/ui-config: resolve a property through the
+// Usage of @link-foundation/ui/config: resolve a property through the
 // configuration layers, see which layer won, override it as the user, export
 // the overrides as a LiNo patch for an agent, describe the changes, keep the
 // user layer in storage and apply the configuration to a ui-store store.
 // Run: node examples/ui-config-basics.mjs
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
 import {
   createConfig,
   describeChanges,
   persistUserLayer,
-} from '@link-foundation/ui-config';
+} from '@link-foundation/ui/config';
 
 const document = parse(`app: document
   greeting: text 'Hello, links'

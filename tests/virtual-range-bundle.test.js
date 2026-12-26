@@ -6,7 +6,7 @@ test('bundling indexAt loads only the virtual range module', async () => {
   const { metafile } = await build({
     stdin: {
       contents:
-        "export { indexAt } from '@link-foundation/ui-components/data/virtual-range';",
+        "export { indexAt } from '@link-foundation/ui/components/data/virtual-range';",
       resolveDir: process.cwd(),
     },
     bundle: true,

@@ -4,7 +4,7 @@
  */
 
 import { IDBFactory } from 'fake-indexeddb';
-import { openPersistentStore } from '@link-foundation/ui-store';
+import { openPersistentStore } from '@link-foundation/ui/store';
 import { randomOp, seededRandom } from './helpers.js';
 
 export const TEXT =

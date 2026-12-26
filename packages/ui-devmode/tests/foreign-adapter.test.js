@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { importDom } from '@link-foundation/ui-convert';
-import { readPatch } from '@link-foundation/ui-config';
+import { importDom } from '@link-foundation/ui/convert';
+import { readPatch } from '@link-foundation/ui/config';
 import { createForeignAdapter } from '../src/foreign/adapter.js';
 
 function setup(t) {

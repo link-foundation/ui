@@ -18,7 +18,7 @@
  * (konard.github.io).
  */
 
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 
 import { formatValue } from './coerce.js';
 import { applySharedLook } from './presets.js';

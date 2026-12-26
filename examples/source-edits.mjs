@@ -1,6 +1,6 @@
-// Edit a UI document in place with @link-foundation/ui-core/source: the
+// Edit a UI document in place with @link-foundation/ui/core/source: the
 // comments and the layout of the text are kept.
-import { applyOpsToSource, setProp } from '@link-foundation/ui-core/source';
+import { applyOpsToSource, setProp } from '@link-foundation/ui/core/source';
 
 const text = `# primary action
 (ok: button

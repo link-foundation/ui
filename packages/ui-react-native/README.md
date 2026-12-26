@@ -1,11 +1,11 @@
-# @link-foundation/ui-react-native
+# @link-foundation/ui/react-native
 
 Render Links Notation UI documents with React Native's New Architecture
 (React Native >=0.82 and React >=19.1.1). No DOM renderer is imported.
 
 ```js
 import { createElement } from 'react';
-import { UiNativeView } from '@link-foundation/ui-react-native';
+import { UiNativeView } from '@link-foundation/ui/react-native';
 
 const source = `app: document
   body: stack
@@ -25,7 +25,7 @@ Install React and React Native in the host app. The native peer is optional in
 package metadata so the pure mapping entry can be installed and tested on Node
 without React Native. The default entry requires native primitives at runtime.
 
-The renderer uses `@link-foundation/ui-store/memory` to avoid loading optional
+The renderer uses `@link-foundation/ui/store/memory` to avoid loading optional
 persistence adapters in native bundles.
 
 Pass `store` for an existing ui-store store, or inherit it from the DOM-free
@@ -61,7 +61,7 @@ returned in `warnings`; mapping forwards these to the development warning sink
 (or an explicit `warn` function). Unsupported units require host conversion.
 Button text styles apply to the nested Text primitive.
 
-Pure helpers have separate `@link-foundation/ui-react-native/map` and `/style`
+Pure helpers have separate `@link-foundation/ui/react-native/map` and `/style`
 entries. `/renderer` exports `createUiNativeView(primitives)` for injecting native
 primitives in tests or another host. Tests use React's matching test renderer
 (currently supported but deprecated), without installing React Native.

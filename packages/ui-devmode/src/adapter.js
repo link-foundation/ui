@@ -1,5 +1,5 @@
 /** The shared inspector contract for ui-dom and foreign pages. */
-import { defaultVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary } from '@link-foundation/ui/core';
 import { applyEdit, propertyRows, topWritableLayer } from './model.js';
 
 /**

@@ -8,6 +8,7 @@ config.resolver.nodeModulesPaths = [
   path.join(root, 'node_modules'),
 ];
 config.resolver.extraNodeModules = {
+  '@link-foundation/ui': root,
   react: path.join(__dirname, 'node_modules/react'),
   'react-native': path.join(__dirname, 'node_modules/react-native'),
 };

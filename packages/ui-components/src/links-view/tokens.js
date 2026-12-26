@@ -9,12 +9,12 @@
  * blue, all at least 3:1 against the background (WCAG 2.2, 1.4.11).
  */
 
-import { values } from '@link-foundation/ui-core';
+import { values } from '@link-foundation/ui/core';
 import {
   cssVariable,
   readTokens,
   resolveTokens,
-} from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/tokens';
 
 /** The token set of a link view (`link-view` theme), light and dark. */
 export const LINK_TOKENS = `link-view: theme

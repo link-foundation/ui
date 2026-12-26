@@ -10,7 +10,7 @@ import {
   mergeCatalogs,
   readCatalogs,
   UI_LOCALES_URL,
-} from '@link-foundation/ui-i18n';
+} from '@link-foundation/ui/i18n';
 import { uiCatalogText } from './helpers.js';
 
 const LOCALES = ['en', 'ru', 'zh', 'hi'];

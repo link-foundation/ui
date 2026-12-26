@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { JSDOM } from 'jsdom';
-import { importDom, importHtml } from '@link-foundation/ui-convert';
+import { importDom, importHtml } from '@link-foundation/ui/convert';
 import { domFragment, fixtures } from './helpers.js';
 
 describe('importDom fixtures', () => {

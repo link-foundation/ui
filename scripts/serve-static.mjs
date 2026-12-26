@@ -28,7 +28,6 @@
  *
  * Usage: node scripts/serve-static.mjs [--port 4173] [--host 127.0.0.1]
  */
-import { createRequire } from 'node:module';
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -130,22 +129,7 @@ export function defaultMounts(root) {
   ]) {
     mounts.push({
       prefix: `/${parts.join('/')}/`,
-      dir:
-        parts.join('/') === 'node_modules/@material/material-color-utilities'
-          ? path.dirname(
-              createRequire(
-                path.join(root, 'packages/ui-themes/package.json')
-              ).resolve('@material/material-color-utilities')
-            )
-          : parts.join('/') === 'node_modules/d3-force'
-            ? path.dirname(
-                path.dirname(
-                  createRequire(
-                    path.join(root, 'packages/ui-components/package.json')
-                  ).resolve('d3-force')
-                )
-              )
-            : path.join(root, ...parts),
+      dir: path.join(root, ...parts),
     });
   }
   const packagesDir = path.join(root, 'packages');

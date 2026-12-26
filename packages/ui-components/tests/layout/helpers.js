@@ -5,8 +5,8 @@
  */
 
 import { JSDOM } from 'jsdom';
-import { mountDocument } from '@link-foundation/ui-dom';
-import { layoutVocabulary } from '@link-foundation/ui-components';
+import { mountDocument } from '@link-foundation/ui/dom';
+import { layoutVocabulary } from '@link-foundation/ui/components';
 
 /** A `localStorage`-like storage kept in a Map. */
 export function memoryStorage(entries = {}) {

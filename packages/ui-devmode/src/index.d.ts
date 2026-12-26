@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 
 /**
- * Type declarations of `@link-foundation/ui-devmode` (see README.md).
+ * Type declarations of `@link-foundation/ui/devmode` (see README.md).
  */
 
 /** The entry points that may open dev mode. */
@@ -129,7 +129,7 @@ export interface MountDevModeOptions {
   vocabulary?: object;
   messages?: Record<string, string>;
   commentOptions?: Pick<
-    import('@link-foundation/ui-devmode/comments').MountCommentsOptions,
+    import('@link-foundation/ui/devmode/comments').MountCommentsOptions,
     'storage' | 'storageKey' | 'text' | 'messages' | 'trace'
   >;
   /** The inspector layout (Links Notation); `inspector.lino` by default. */
@@ -155,11 +155,11 @@ export function mountDevMode(options: MountDevModeOptions): DevModeController;
 
 export interface OverrideExport {
   text: string;
-  links: import('@link-foundation/ui-core').RawValue[];
+  links: import('@link-foundation/ui/core').RawValue[];
   count: number;
 }
 export function exportOverrides(
-  config: import('@link-foundation/ui-config').Config,
+  config: import('@link-foundation/ui/config').Config,
   options?: {
     id?: string;
     base?: string;
@@ -175,26 +175,26 @@ export function shareUrl(
   text: string
 ): { url: string; tooLong: boolean };
 export interface ValidationSchema {
-  document: import('@link-foundation/ui-core').UiDocument;
-  vocabulary?: import('@link-foundation/ui-core').Vocabulary;
+  document: import('@link-foundation/ui/core').UiDocument;
+  vocabulary?: import('@link-foundation/ui/core').Vocabulary;
 }
 export interface ValidationReport {
-  links: import('@link-foundation/ui-core').RawValue[];
+  links: import('@link-foundation/ui/core').RawValue[];
   rejected: { link: unknown; reason: string }[];
 }
 export function validateOverrides(
   text: string,
   options: {
-    schema: ValidationSchema | import('@link-foundation/ui-core').UiDocument;
+    schema: ValidationSchema | import('@link-foundation/ui/core').UiDocument;
     policy?: DevModePolicy;
   }
 ): ValidationReport;
 export function applySharedOverrides(options: {
-  config: import('@link-foundation/ui-config').Config;
+  config: import('@link-foundation/ui/config').Config;
   location?: Location;
   history?: History;
   storage: Pick<Storage, 'setItem'>;
-  schema?: ValidationSchema | import('@link-foundation/ui-core').UiDocument;
+  schema?: ValidationSchema | import('@link-foundation/ui/core').UiDocument;
   policy?: DevModePolicy;
   text?: string;
   document?: Document;

@@ -40,7 +40,7 @@ export function encodeAny(value) {
 /**
  * Decode a LiNo value written by {@link encodeAny}. A link (an array) is
  * decoded value by value.
- * @param {import('@link-foundation/ui-core').RawValue} raw
+ * @param {import('@link-foundation/ui/core').RawValue} raw
  * @returns {unknown}
  */
 export function decodeAny(raw) {

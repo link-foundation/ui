@@ -1,6 +1,6 @@
 /** Shell buttons and shortcuts share the same document commands. */
-import { mountComments } from '@link-foundation/ui-devmode/comments';
-import { isEditableTarget } from '@link-foundation/ui-devmode';
+import { mountComments } from '@link-foundation/ui/devmode/comments';
+import { isEditableTarget } from '@link-foundation/ui/devmode';
 import {
   moveElements,
   removeElements,

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSchema, defaults, randomize } from '@link-foundation/ui-settings';
+import { readSchema, defaults, randomize } from '@link-foundation/ui/settings';
 import { controlFor, buildPanelModel } from '../../src/settings/index.js';
 
 for (const [type, element] of Object.entries({

@@ -2,9 +2,9 @@ import {
   readSchema,
   bindConfig,
   toShareHash,
-} from '@link-foundation/ui-settings';
-import { createConfig, persistLayer } from '@link-foundation/ui-config';
-import { parse } from '@link-foundation/ui-core';
+} from '@link-foundation/ui/settings';
+import { createConfig, persistLayer } from '@link-foundation/ui/config';
+import { parse } from '@link-foundation/ui/core';
 import { createSettingsPanel } from '../src/settings/index.js';
 
 export const { schema } = readSchema(`settings-schema: schema

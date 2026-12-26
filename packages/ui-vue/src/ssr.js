@@ -6,9 +6,9 @@
  * hydration keeps working.
  */
 
-import { parse } from '@link-foundation/ui-core';
-import { renderToHTML } from '@link-foundation/ui-dom';
-import { createStore } from '@link-foundation/ui-store';
+import { parse } from '@link-foundation/ui/core';
+import { renderToHTML } from '@link-foundation/ui/dom';
+import { createStore } from '@link-foundation/ui/store';
 import { hostKinds, withHostKinds } from './custom-elements.js';
 
 /**

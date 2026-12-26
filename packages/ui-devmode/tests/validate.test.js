@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import { sample } from './setup.js';
 import { validateOverrides } from '../src/validate.js';
 import { parseDevModePolicy } from '../src/policy.js';

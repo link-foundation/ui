@@ -15,8 +15,8 @@ import {
 } from './patches.js';
 import { bindStore } from './bind-store.js';
 
-/** @typedef {import('@link-foundation/ui-core').RawValue} RawValue */
-/** @typedef {import('@link-foundation/ui-core').UiDocument} UiDocument */
+/** @typedef {import('@link-foundation/ui/core').RawValue} RawValue */
+/** @typedef {import('@link-foundation/ui/core').UiDocument} UiDocument */
 /** @typedef {import('./layers.js').Layer} Layer */
 /** @typedef {import('./state.js').ConfigEvent} ConfigEvent */
 

@@ -2,8 +2,8 @@ import type {
   TokenValue,
   TokenSet,
   ResolvedTokens,
-} from '@link-foundation/ui-tokens';
-import type { StyleRule } from '@link-foundation/ui-style';
+} from '@link-foundation/ui/tokens';
+import type { StyleRule } from '@link-foundation/ui/style';
 export interface ThemeDiagnostic {
   code: string;
   severity: 'error' | 'warning' | 'info';

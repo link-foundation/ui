@@ -1,6 +1,6 @@
 # Links UI documentation site
 
-Private workspace `@link-foundation/ui-site`. Every page and the shared layout
+Run the site from the repository root. Every page and the shared layout
 are Links Notation documents rendered by ui-dom. The Vite plugin emits an HTML
 entry per route with a pre-rendered body; navigation and documentation work
 without JavaScript. JavaScript mounts the same document for interactive controls
@@ -8,10 +8,10 @@ and dev mode (`?ui-dev` or Alt+Shift+D).
 
 ```sh
 npm ci
-npm run dev --workspace @link-foundation/ui-site
-npm run build --workspace @link-foundation/ui-site
-npm test --workspace @link-foundation/ui-site
-npm run preview --workspace @link-foundation/ui-site
+npm run site:dev
+npm run site:build
+npm run site:test
+npm run site:preview
 ```
 
 Open `/en/` or `/ru/`. The root redirects using `navigator.language`, defaulting
@@ -44,7 +44,7 @@ implementation requires a merge and successful main deployment. Neither merging
 nor deployment is part of the PR validation.
 
 Browser checks are in `tests/ui/site.e2e.mjs` and run in the existing Playwright
-and axe workflow, which builds this workspace first. Screenshots are committed
+and axe workflow, which builds this site first. Screenshots are committed
 under `docs/screenshots/site/` for review.
 
 For a resource-saving local check with preinstalled Chrome:

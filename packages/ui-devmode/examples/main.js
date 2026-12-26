@@ -1,4 +1,4 @@
-// Usage of @link-foundation/ui-devmode in a browser: render the issue-1
+// Usage of @link-foundation/ui/devmode in a browser: render the issue-1
 // sample with ui-dom, keep its configuration with ui-config (the user layer
 // in localStorage, the session layer in sessionStorage) and mount dev mode
 // with the site policy of the issue.
@@ -10,19 +10,19 @@
 //   ?lock=<id>         lock an element (and its children) for dev mode
 // Serve the repository with `node scripts/serve-static.mjs` and open
 // http://127.0.0.1:4173/packages/ui-devmode/examples/?ui-dev
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   createConfig,
   persistSessionLayer,
   persistUserLayer,
-} from '@link-foundation/ui-config';
-import { mountDocument } from '@link-foundation/ui-dom';
+} from '@link-foundation/ui/config';
+import { mountDocument } from '@link-foundation/ui/dom';
 import {
   mountDevMode,
   applySharedOverrides,
   parseDevModePolicy,
   translator,
-} from '@link-foundation/ui-devmode';
+} from '@link-foundation/ui/devmode';
 
 const SAMPLES = new URL(
   '../../../docs/case-studies/issue-1/samples/',

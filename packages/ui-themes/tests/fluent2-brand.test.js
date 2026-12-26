@@ -6,8 +6,8 @@ import {
   createLightTheme,
   createDarkTheme,
 } from '@fluentui/tokens';
-import { values } from '@link-foundation/ui-core';
-import { loadThemes, resolveTheme } from '@link-foundation/ui-tokens/themes';
+import { values } from '@link-foundation/ui/core';
+import { loadThemes, resolveTheme } from '@link-foundation/ui/tokens/themes';
 import {
   loadTheme,
   fluentBrandRamp,

@@ -7,7 +7,7 @@
  *     (justify space-between) (wrap true) ...)
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import { atomOf, setTypedStyle } from './dom.js';
 
 const DIRECTIONS = {

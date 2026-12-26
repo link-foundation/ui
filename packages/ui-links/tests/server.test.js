@@ -15,7 +15,7 @@ import {
   encodeBinary,
   formatLino,
   parseLino,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { world } from './helpers.js';
 
 /** The requests of a conversation file and the replies it expects. */

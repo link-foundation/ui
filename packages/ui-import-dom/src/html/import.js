@@ -5,7 +5,7 @@
  * (`tree.js`), give every node a deterministic id (`ids.js`) and run the
  * same mapping step (`mapping.js`) that builds `Link` objects of
  * `links-notation`. The links are projected and formatted by
- * `@link-foundation/ui-core`, whose `format` writes every link with
+ * `@link-foundation/ui/core`, whose `format` writes every link with
  * `Link.format`; no Links Notation text is concatenated here.
  */
 
@@ -15,7 +15,7 @@ import {
   format,
   projectLinks,
   valueMatches,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { readHtml } from './from-html.js';
 import { readDom } from './from-dom.js';
 import { assignIds } from './ids.js';
@@ -183,7 +183,7 @@ class Importer {
  * @param {import('./tree.js').HtmlNode} node
  * @param {import('./tree.js').HtmlNode[]} children the children that stay
  * @param {[string, string][]} attrs the attributes that stay
- * @param {import('@link-foundation/ui-core').Vocabulary} vocabulary
+ * @param {import('@link-foundation/ui/core').Vocabulary} vocabulary
  * @param {readonly import('./mapping.js').MappingRule[]} [table]
  * @returns {{ head: Link[], attrs: [string, string][],
  *   children: import('./tree.js').HtmlNode[] } | null}

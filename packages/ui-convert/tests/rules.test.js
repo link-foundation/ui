@@ -10,7 +10,7 @@ import {
   matchTerm,
   readRules,
   substitute,
-} from '@link-foundation/ui-convert';
+} from '@link-foundation/ui/convert';
 
 const rules = (text) => readRules(text);
 

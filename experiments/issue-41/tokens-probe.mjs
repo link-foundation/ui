@@ -1,4 +1,4 @@
-import { readTokens, resolveTokens, toCss } from '@link-foundation/ui-tokens';
+import { readTokens, resolveTokens, toCss } from '@link-foundation/ui/tokens';
 const { sets, diagnostics } = readTokens(`(links: theme
   (token color.link.line '#37474F')
   (token color.link.grid.major '#FFFFFF')

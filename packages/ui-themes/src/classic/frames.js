@@ -1,4 +1,4 @@
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 
 import { corners, lines } from './frame-vocabulary.js';
 export { corners, lines };

@@ -3,8 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import {
   createLinksServer,
   createMemoryLinks,
-} from '@link-foundation/ui-links';
-import { listenLinksWebSocket } from '@link-foundation/ui-links/websocket-server';
+} from '@link-foundation/ui/links';
+import { listenLinksWebSocket } from '@link-foundation/ui/links/websocket-server';
 
 for (const binary of [false, true]) {
   test(`two tabs sync over ${binary ? 'binary' : 'text'} WebSocket messages`, async ({

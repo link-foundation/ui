@@ -1,4 +1,4 @@
-import { formatLinks, values } from '@link-foundation/ui-core';
+import { formatLinks, values } from '@link-foundation/ui/core';
 import { fluentTokenPath } from './names.js';
 import { BRAND_ALIASES } from './brand-aliases.js';
 

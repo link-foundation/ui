@@ -4,8 +4,8 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createTypeahead } from '@link-foundation/ui-components/a11y';
-import { createManualClock } from '@link-foundation/ui-components/behavior';
+import { createTypeahead } from '@link-foundation/ui/components/a11y';
+import { createManualClock } from '@link-foundation/ui/components/behavior';
 
 const LABELS = ['Apple', 'Banana', 'Blueberry', 'Cherry', 'Banana split'];
 

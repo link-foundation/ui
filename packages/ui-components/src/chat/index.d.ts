@@ -72,7 +72,7 @@ export const CHAT_FILTERS: readonly string[];
 export const DAY_GROUPS: readonly string[];
 export const CHAT_KINDS: readonly string[];
 export function chatVocabulary(): ReturnType<
-  typeof import('@link-foundation/ui-core').defaultVocabulary
+  typeof import('@link-foundation/ui/core').defaultVocabulary
 >;
 export function dayGroup(iso: string, options: ChatDateOptions): string;
 export function dayLabel(iso: string, options: ChatDateOptions): string;

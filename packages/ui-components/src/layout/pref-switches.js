@@ -1,5 +1,5 @@
 /** Quick controls over a ui-settings bindConfig target; no separate storage. */
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import {
   controllerOf,
   dropController,

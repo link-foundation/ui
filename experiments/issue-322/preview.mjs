@@ -2,7 +2,7 @@ import {
   createNetworkEditorProvider,
   networkOptionsFromParams,
   networkOptionsToLino,
-} from '@link-foundation/ui-components/links-view';
+} from '@link-foundation/ui/components/links-view';
 import { decode } from '../../packages/ui-components/src/links-view/configurations.js';
 const p = createNetworkEditorProvider();
 console.log(

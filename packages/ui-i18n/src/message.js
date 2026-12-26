@@ -8,10 +8,10 @@
  * messages itself and hands every other value to ui-core `values.typeValue`.
  */
 
-import { values } from '@link-foundation/ui-core';
+import { values } from '@link-foundation/ui/core';
 
 /**
- * @typedef {import('@link-foundation/ui-core').RawValue} RawValue
+ * @typedef {import('@link-foundation/ui/core').RawValue} RawValue
  * @typedef {string | number | Message} MessageParam
  * @typedef {{ type: 'message', key: string, params: Record<string, MessageParam> }} Message
  */

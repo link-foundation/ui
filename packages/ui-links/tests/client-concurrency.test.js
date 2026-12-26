@@ -11,7 +11,7 @@ import {
   linoTextAdapter,
   openSyncedLinks,
   parseLino,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 async function fixture() {
   const links = createMemoryLinks();

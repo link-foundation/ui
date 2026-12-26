@@ -1,10 +1,10 @@
-// Usage of @link-foundation/ui-i18n: a document that refers to catalog
+// Usage of @link-foundation/ui/i18n: a document that refers to catalog
 // messages with (t KEY), the locale as the root prop `locale` resolved through
 // the ui-config layers, plurals, right-to-left direction and the hard-coded
 // text check that `npm run check:i18n` runs in CI.
 // Run: node examples/ui-i18n-basics.mjs
-import { format, parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { format, parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 import {
   checkHardcodedText,
   createLocalizer,
@@ -13,7 +13,7 @@ import {
   mergeCatalogs,
   message,
   readCatalogs,
-} from '@link-foundation/ui-i18n';
+} from '@link-foundation/ui/i18n';
 
 const appCatalogs = readCatalogs(`en
   files

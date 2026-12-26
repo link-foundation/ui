@@ -1,5 +1,5 @@
 /**
- * @link-foundation/ui-settings: settings schemas written in Links Notation,
+ * @link-foundation/ui/settings: settings schemas written in Links Notation,
  * with validation, presets, randomised looks, migrations, diff-only values
  * documents and share links.
  */

@@ -12,15 +12,15 @@
           "@floating-ui/core": "/node_modules/@floating-ui/core/dist/floating-ui.core.mjs",
           "@floating-ui/utils": "/node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs",
           "@floating-ui/utils/dom": "/node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs",
-          "@link-foundation/ui-settings": "/packages/ui-settings/src/index.js",
-          "@link-foundation/ui-config": "/packages/ui-config/src/index.js",
-          "@link-foundation/ui-core": "/packages/ui-core/src/index.js",
-          "@link-foundation/ui-store": "/packages/ui-store/src/index.js",
-          "@link-foundation/ui-store/memory": "/packages/ui-store/src/memory.js",
-          "@link-foundation/ui-dom": "/packages/ui-dom/src/index.js",
-          "@link-foundation/ui-style": "/packages/ui-style/src/index.js",
-          "@link-foundation/ui-tokens": "/packages/ui-tokens/src/index.js",
-          "@link-foundation/ui-tokens/themes": "/packages/ui-tokens/src/themes/index.js",
+          "@link-foundation/ui/settings": "/packages/ui-settings/src/index.js",
+          "@link-foundation/ui/config": "/packages/ui-config/src/index.js",
+          "@link-foundation/ui/core": "/packages/ui-core/src/index.js",
+          "@link-foundation/ui/store": "/packages/ui-store/src/index.js",
+          "@link-foundation/ui/store/memory": "/packages/ui-store/src/memory.js",
+          "@link-foundation/ui/dom": "/packages/ui-dom/src/index.js",
+          "@link-foundation/ui/style": "/packages/ui-style/src/index.js",
+          "@link-foundation/ui/tokens": "/packages/ui-tokens/src/index.js",
+          "@link-foundation/ui/tokens/themes": "/packages/ui-tokens/src/themes/index.js",
           "links-notation": "/node_modules/links-notation/dist/index.js"
         }
       }
@@ -105,7 +105,7 @@
     </main>
     <script type="module">
       import { createSettingsPanel } from '../src/settings/index.js';
-      import { fromShareHash } from '@link-foundation/ui-settings';
+      import { fromShareHash } from '@link-foundation/ui/settings';
       import { schema } from './settings-schema.js';
       const drawer = new URLSearchParams(location.search).has('drawer');
       const panel = createSettingsPanel(schema, {

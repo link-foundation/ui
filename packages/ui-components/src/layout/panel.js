@@ -6,7 +6,7 @@
  *   (outline: panel (title Outline) (closable true) ...)
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import { atomOf, setAttr } from './dom.js';
 
 defineKind('panel', {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'test-anywhere';
-import { documentConstraint } from '@link-foundation/ui-core';
+import { documentConstraint } from '@link-foundation/ui/core';
 import {
   createMinilinks,
   createDeepClient,
@@ -9,7 +9,7 @@ import {
   createSyncedTriplets,
   LinksError,
   withTriplets,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { world, errorCode } from './helpers.js';
 import { createDeepValues } from '../src/deep-values.js';
 

@@ -7,7 +7,7 @@
  *   (accent: color-field 'Accent' (name accent) (value '#6750a4'))
  */
 
-import { contrastRatio } from '@link-foundation/ui-tokens/themes';
+import { contrastRatio } from '@link-foundation/ui/tokens/themes';
 import {
   changesOf,
   commitValue,

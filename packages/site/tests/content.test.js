@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { loadPages } from '../pages.js';
-import { listThemes } from '@link-foundation/ui-themes';
+import { listThemes } from '@link-foundation/ui/themes';
 
 export const pageOptions = {
   contentDir: fileURLToPath(new globalThis.URL('../content', import.meta.url)),

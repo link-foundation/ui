@@ -4,12 +4,12 @@ import {
   resolveFrame,
   frameGeometry,
   frameStyle,
-} from '@link-foundation/ui-themes/classic/frames';
+} from '@link-foundation/ui/themes/classic/frames';
 import {
   readMaterial,
   materialStyle,
-} from '@link-foundation/ui-themes/classic/materials';
-import { readStyles, compileCss } from '@link-foundation/ui-style';
+} from '@link-foundation/ui/themes/classic/materials';
+import { readStyles, compileCss } from '@link-foundation/ui/style';
 
 const schema = readFrames(`frames
   panel

@@ -1,4 +1,4 @@
-import { parseLinks } from '@link-foundation/ui-core';
+import { parseLinks } from '@link-foundation/ui/core';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPage } from './setup.js';

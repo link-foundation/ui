@@ -1,5 +1,5 @@
 /**
- * The value layer of `@link-foundation/ui-core` (#15), exported as `values`:
+ * The value layer of `@link-foundation/ui/core` (#15), exported as `values`:
  * typed values (docs/spec/values.md), units, colours and references.
  */
 

@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { mountDocument, render } from '@link-foundation/ui-dom';
+import { mountDocument, render } from '@link-foundation/ui/dom';
 import {
   countedStore,
   createDom,

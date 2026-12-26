@@ -2,7 +2,7 @@
  * Our SVG renderer of `flowchart` and `state` diagrams: a model and its
  * layout become one deterministic SVG string. Every label is escaped text;
  * colours come from design tokens (CSS custom properties of
- * `@link-foundation/ui-tokens`, with fallbacks), so the drawing follows the
+ * `@link-foundation/ui/tokens`, with fallbacks), so the drawing follows the
  * theme and `prefers-color-scheme` of the page.
  */
 

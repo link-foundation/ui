@@ -19,12 +19,12 @@ import {
   format,
   parse,
   SPEC_VERSION,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { DEFAULT_KEYED_PROPS, isLayer, LAYERS } from './layers.js';
 import { diagnostic } from './errors.js';
 
-/** @typedef {import('@link-foundation/ui-core').RawValue} RawValue */
-/** @typedef {import('@link-foundation/ui-core').Diagnostic} Diagnostic */
+/** @typedef {import('@link-foundation/ui/core').RawValue} RawValue */
+/** @typedef {import('@link-foundation/ui/core').Diagnostic} Diagnostic */
 /** @typedef {import('./layers.js').Layer} Layer */
 
 /**
@@ -55,7 +55,7 @@ let vocabulary = null;
 /**
  * The ui-dialect/0 vocabulary plus the `overrides` kind, so `parse` reads
  * every `set` and `unset` as a property, in order.
- * @returns {import('@link-foundation/ui-core').Vocabulary}
+ * @returns {import('@link-foundation/ui/core').Vocabulary}
  */
 function patchVocabulary() {
   if (vocabulary === null) {
@@ -182,7 +182,7 @@ function readOp(prop, index, keyedProps, diagnostics) {
  * @param {unknown} text
  * @param {number} maxSize
  * @param {Diagnostic[]} diagnostics
- * @returns {import('@link-foundation/ui-core').UiNode|null}
+ * @returns {import('@link-foundation/ui/core').UiNode|null}
  */
 function findPatchRoot(text, maxSize, diagnostics) {
   if (typeof text !== 'string') {
@@ -322,7 +322,7 @@ export function readPatch(text, options = {}) {
 /**
  * Write a patch as Links Notation (ui-core `format`, multiline style).
  * @param {Patch} patch
- * @param {import('@link-foundation/ui-core').FormatOptions} [options]
+ * @param {import('@link-foundation/ui/core').FormatOptions} [options]
  * @returns {string}
  */
 export function writePatch(patch, options) {

@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 
-import type { RawValue } from '@link-foundation/ui-core';
-import type { KindSpec } from '@link-foundation/ui-dom';
+import type { RawValue } from '@link-foundation/ui/core';
+import type { KindSpec } from '@link-foundation/ui/dom';
 
 // ---------------------------------------------------------------- geometry
 
@@ -599,7 +599,7 @@ export function registerLinksNetworkKind(
   options?: LinksNetworkOptions
 ): Readonly<KindSpec>;
 
-export function networkVocabulary(): import('@link-foundation/ui-core').Vocabulary;
+export function networkVocabulary(): import('@link-foundation/ui/core').Vocabulary;
 
 // ----------------------------------------------------- LiNo network converter
 export interface LinoSourcePosition {

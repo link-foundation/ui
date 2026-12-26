@@ -1,7 +1,7 @@
 // Round-trip Adaptive Cards samples: node experiments/issue-61/ac-roundtrip.mjs <card.json>...
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import { parse, format } from '@link-foundation/ui-core';
+import { parse, format } from '@link-foundation/ui/core';
 import { importAdaptiveCard } from '../../packages/ui-convert/src/interop/adaptive-cards/import.js';
 import { exportAdaptiveCard } from '../../packages/ui-convert/src/interop/adaptive-cards/export.js';
 import { interopVocabulary } from '../../packages/ui-convert/src/interop/vocabulary.js';

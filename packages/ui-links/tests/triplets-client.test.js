@@ -11,7 +11,7 @@ import {
   createSyncedTriplets,
   LinksError,
   MAX_ADDRESS,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { world } from './helpers.js';
 
 function running() {

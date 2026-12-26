@@ -10,7 +10,7 @@ import {
   escapeIdentifier,
   quoteString,
   readStyles,
-} from '@link-foundation/ui-style';
+} from '@link-foundation/ui/style';
 import { fixtureStyles, golden, sampleStyles } from './helpers.js';
 
 /** Every rule of a stylesheet as `[selector, [prop: value...]]`, with its at-rules. */

@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { values } from '@link-foundation/ui-core';
+import { values } from '@link-foundation/ui/core';
 import { checkTyped } from './helpers.js';
 
 const typed = (raw, type, expected) =>

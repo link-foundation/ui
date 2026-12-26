@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { URL } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 
 const dom = new JSDOM(
   '<!doctype html><html><head></head><body></body></html>',

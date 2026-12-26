@@ -1,6 +1,6 @@
 # Page navigation and quick preferences
 
-Import `@link-foundation/ui-components/layout` and its `layout.css`. Parse with
+Import `@link-foundation/ui/components/layout` and its `layout.css`. Parse with
 `layoutVocabulary()` (combined with other vocabularies as needed). The kinds also
 work through the DOM, React and Vue renderers.
 
@@ -132,7 +132,7 @@ locale. Both hooks use the same preference target as the default buttons.
 
 ## Controlled workspace tabs and settings shortcuts
 
-Import `@link-foundation/ui-components/layout.css` once. Pass translated labels,
+Import `@link-foundation/ui/components/layout.css` once. Pass translated labels,
 a unique key per tab and the host's panel elements. The strip preserves panel
 IDs and manages visibility, accessible names and keyboard focus order.
 
@@ -140,7 +140,7 @@ IDs and manages visibility, accessible names and keyboard focus order.
 import {
   createWorkspaceTabs,
   createSettingsShortcuts,
-} from '@link-foundation/ui-components/layout';
+} from '@link-foundation/ui/components/layout';
 
 const strip = createWorkspaceTabs({
   label: 'Workspace',

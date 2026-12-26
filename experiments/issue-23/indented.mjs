@@ -1,4 +1,4 @@
-import { parseLinks } from '@link-foundation/ui-core';
+import { parseLinks } from '@link-foundation/ui/core';
 for (const t of [
   'liquid.blur:\n  type range\n  default 18\n  apply\n    css-var --x',
   "preset calm\n  label 'Calm'\n  set a 1",

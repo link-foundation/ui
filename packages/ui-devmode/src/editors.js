@@ -6,7 +6,7 @@
  * the session layer at once.
  */
 
-import { values as uiValues } from '@link-foundation/ui-core';
+import { values as uiValues } from '@link-foundation/ui/core';
 import { tokenPath } from './model.js';
 
 /** The single atom of a value, or `undefined`. */

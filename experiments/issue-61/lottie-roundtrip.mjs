@@ -12,10 +12,8 @@ import {
 } from '../../packages/ui-convert/src/interop/lottie/index.js';
 import { readLino } from '../../packages/ui-convert/src/interop/lino.js';
 
-const require = createRequire(
-  new URL('../../packages/ui-convert/package.json', import.meta.url)
-);
-const { Ajv2020 } = require('ajv/dist/2020');
+const require = createRequire(new URL('../../package.json', import.meta.url));
+const { Ajv2020 } = require('ajv2020/dist/2020');
 const {
   LottieValidator,
   get_schema_path: getSchemaPath,

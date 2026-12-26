@@ -1,4 +1,4 @@
-import { parseLinks, formatLinks } from '@link-foundation/ui-core';
+import { parseLinks, formatLinks } from '@link-foundation/ui/core';
 for (const t of [
   '(create: (0 0))',
   "(set-name: (2 'a pair'))",

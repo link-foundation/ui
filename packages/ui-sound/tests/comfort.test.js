@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig, persistUserLayer } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig, persistUserLayer } from '@link-foundation/ui/config';
 import {
   readSchema,
   applyPreset,
   applySharedLook,
   randomize,
-} from '@link-foundation/ui-settings';
+} from '@link-foundation/ui/settings';
 import { bindSoundConfig, SOUND_SETTINGS_LINO } from '../src/comfort.js';
 
 const document = () => parse('settings: box');

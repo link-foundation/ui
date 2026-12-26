@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { listThemes, loadTheme } from '@link-foundation/ui-themes';
-import { compileThemeCss } from '@link-foundation/ui-tokens/themes';
+import { listThemes, loadTheme } from '@link-foundation/ui/themes';
+import { compileThemeCss } from '@link-foundation/ui/tokens/themes';
 
 async function computed(page, theme) {
   return page.evaluate(

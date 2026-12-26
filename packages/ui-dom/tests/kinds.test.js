@@ -9,7 +9,7 @@ import {
   isCustomElementName,
   mountDocument,
   registeredKinds,
-} from '@link-foundation/ui-dom';
+} from '@link-foundation/ui/dom';
 import { createDom } from './setup-dom.js';
 
 function mount(text, options = {}) {

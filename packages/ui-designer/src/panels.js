@@ -4,9 +4,9 @@ import {
   flattenOutline,
   propertyRows,
   isLocked,
-} from '@link-foundation/ui-devmode/model';
-import { renderProperties } from '@link-foundation/ui-devmode/views';
-import { createConfig } from '@link-foundation/ui-config';
+} from '@link-foundation/ui/devmode/model';
+import { renderProperties } from '@link-foundation/ui/devmode/views';
+import { createConfig } from '@link-foundation/ui/config';
 import { designerVocabulary } from './catalog.js';
 import { element } from './dom.js';
 import { setProperty } from './commands.js';

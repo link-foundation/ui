@@ -6,7 +6,7 @@
  * `<ui-sparkline>`.
  *
  * The ECharts adapter is a separate entry
- * (`@link-foundation/ui-components/charts/echarts`); `<ui-chart>` loads it
+ * (`@link-foundation/ui/components/charts/echarts`); `<ui-chart>` loads it
  * only for `(renderer echarts)`.
  */
 

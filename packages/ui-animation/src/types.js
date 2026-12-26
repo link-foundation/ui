@@ -1,10 +1,10 @@
 /**
- * Shared JSDoc types of `@link-foundation/ui-animation` (the same types are
+ * Shared JSDoc types of `@link-foundation/ui/animation` (the same types are
  * declared for TypeScript in index.d.ts).
  */
 
 /**
- * @typedef {import('@link-foundation/ui-core').Diagnostic} Diagnostic
+ * @typedef {import('@link-foundation/ui/core').Diagnostic} Diagnostic
  */
 
 /**

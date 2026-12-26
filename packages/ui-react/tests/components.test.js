@@ -5,8 +5,8 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { Profiler, useEffect } from 'react';
-import { createStore } from '@link-foundation/ui-store';
-import { UiView } from '@link-foundation/ui-react';
+import { createStore } from '@link-foundation/ui/store';
+import { UiView } from '@link-foundation/ui/react';
 import { change, h, mount } from './setup-dom.js';
 
 const CHART_DOC = `(app: document

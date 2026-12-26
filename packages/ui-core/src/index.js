@@ -1,5 +1,5 @@
 /**
- * `@link-foundation/ui-core`: the core of the associative UI framework.
+ * `@link-foundation/ui/core`: the core of the associative UI framework.
  *
  * It reads the UI dialect of Links Notation (docs/spec/) into a plain JSON
  * element tree and writes it back. Text is read only by the official

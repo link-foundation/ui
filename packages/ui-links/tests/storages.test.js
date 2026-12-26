@@ -13,7 +13,7 @@ import {
   getLink,
   openDoubletsWebLinks,
   search,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { errorCode } from './helpers.js';
 
 /** Why `open` cannot run in this runtime, or `null` when it can. */

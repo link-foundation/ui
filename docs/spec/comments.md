@@ -2,7 +2,7 @@
 
 Issue [#147](https://github.com/link-foundation/ui/issues/147) adds the
 `ui-comments` interchange format, version `1`, owned by
-`@link-foundation/ui-devmode/comments`. This is a separate annotation document,
+`@link-foundation/ui/devmode/comments`. This is a separate annotation document,
 read with ui-core `parseLinks` (the official Links Notation parser), rather
 than an element kind in the core UI vocabulary. It never executes instructions
 or applies application patches.

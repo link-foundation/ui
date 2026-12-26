@@ -1,5 +1,5 @@
-import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui-core';
-import { defineKind } from '@link-foundation/ui-dom';
+import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui/core';
+import { defineKind } from '@link-foundation/ui/dom';
 import { createEmbed } from './controller.js';
 
 const attributes = [

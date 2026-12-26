@@ -9,7 +9,7 @@ import {
   documentConstraint,
   encodingKinds,
   encodingParts,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { badDeepQuery } from './deep-query.js';
 import { LinksError } from './links.js';
 

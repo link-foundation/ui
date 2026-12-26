@@ -24,7 +24,7 @@ import { FORMAT, readMessages } from './shared.js';
 import { StateFolder } from './state.js';
 
 /**
- * @typedef {import('@link-foundation/ui-core').UiNode} UiNode
+ * @typedef {import('@link-foundation/ui/core').UiNode} UiNode
  * @typedef {{ positional: string[], properties: object[] }} DiffProps
  * @typedef {{ op: 'insert'|'set'|'remove', id: string, parent?: string,
  *   index?: number, kind?: string, props?: DiffProps }} Diff

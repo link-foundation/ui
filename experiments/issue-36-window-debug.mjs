@@ -1,6 +1,6 @@
 // Debug: the focus and z-index of windows opened from the store.
 import { mountLayout } from '../packages/ui-components/tests/layout/helpers.js';
-import { createLayerManager } from '@link-foundation/ui-components';
+import { createLayerManager } from '@link-foundation/ui/components';
 const layers = createLayerManager();
 layers.register('modal', 'modal');
 const page = await mountLayout(

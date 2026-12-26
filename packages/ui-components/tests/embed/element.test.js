@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'test-anywhere';
-import { mountDocument, renderToHTML } from '@link-foundation/ui-dom';
+import { mountDocument, renderToHTML } from '@link-foundation/ui/dom';
 import { defineEmbedElement, embedVocabulary } from '../../src/embed/index.js';
 import { registerEmbedProvider } from '../../src/embed/registry.js';
 import { createDom, microtasks } from '../support/dom.js';

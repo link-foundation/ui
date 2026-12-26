@@ -5,7 +5,7 @@ import {
   toLino,
   readSettingsText,
   toShareHash,
-} from '@link-foundation/ui-settings';
+} from '@link-foundation/ui/settings';
 
 import { presetCards } from './preset-cards.js';
 

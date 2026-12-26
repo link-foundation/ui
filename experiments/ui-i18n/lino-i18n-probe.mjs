@@ -1,4 +1,4 @@
-// Probe of lino-i18n 0.5.0 behaviour used by @link-foundation/ui-i18n.
+// Probe of lino-i18n 0.5.0 behaviour used by @link-foundation/ui/i18n.
 import {
   createI18n,
   parseLinoCatalogs,

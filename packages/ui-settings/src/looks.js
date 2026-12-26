@@ -2,7 +2,7 @@ import {
   formatLinks,
   parseLinks,
   UiParseError,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { readRecords, clausesOf } from './read.js';
 import { toLino, fromLino, fromLegacyJson } from './codec.js';
 

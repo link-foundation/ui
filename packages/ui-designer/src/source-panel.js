@@ -1,5 +1,5 @@
 /** Single-document Source panel using the shared, lazy LiNo editor engine. */
-import { createEditorEngine } from '@link-foundation/ui-components/editor';
+import { createEditorEngine } from '@link-foundation/ui/components/editor';
 import { element } from './dom.js';
 
 export function mountSourcePanel(

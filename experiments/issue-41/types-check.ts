@@ -5,8 +5,8 @@ import {
   defineLinkView,
   linkGeometry,
   renderLinkSvg,
-} from '@link-foundation/ui-components';
-import * as lv from '@link-foundation/ui-components/links-view';
+} from '@link-foundation/ui/components';
+import * as lv from '@link-foundation/ui/components/links-view';
 
 export const used = [
   defineLinkView,

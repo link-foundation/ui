@@ -24,7 +24,7 @@ import {
   permissionMarkers,
   typeMarkers,
   typeSystem,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 /**
  * A small world of types, subjects, data and rules:

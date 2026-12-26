@@ -1,6 +1,6 @@
 // Convert a host config to a theme and check it parses: node experiments/issue-61/host-config.mjs <hostconfig.json>
 import { readFileSync } from 'node:fs';
-import { parse, format, defaultVocabulary } from '@link-foundation/ui-core';
+import { parse, format, defaultVocabulary } from '@link-foundation/ui/core';
 import { hostConfigToThemeDetails } from '../../packages/ui-convert/src/interop/adaptive-cards/host-config.js';
 import { interopVocabulary } from '../../packages/ui-convert/src/interop/vocabulary.js';
 

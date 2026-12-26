@@ -1,5 +1,5 @@
 /**
- * Type declarations of `@link-foundation/ui-links` (see README.md).
+ * Type declarations of `@link-foundation/ui/links` (see README.md).
  */
 export * from './deep.js';
 

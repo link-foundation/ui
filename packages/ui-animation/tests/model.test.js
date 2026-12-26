@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { loadAnimations } from '@link-foundation/ui-animation';
+import { loadAnimations } from '@link-foundation/ui/animation';
 import { SAMPLE_TEXT, STEP_2_TEXT, errorsOf } from './helpers.js';
 
 const codes = (model) => model.diagnostics.map((d) => d.code);

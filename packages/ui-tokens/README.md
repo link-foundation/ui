@@ -1,4 +1,4 @@
-# @link-foundation/ui-tokens
+# @link-foundation/ui/tokens
 
 Design tokens of the associative UI framework, written in Links Notation:
 token sets that extend each other, aliases between tokens and modes such as
@@ -8,12 +8,12 @@ token file, SwiftUI constants and Jetpack Compose constants. It can also read
 a DTCG file back as Links Notation, and it can hand the tokens to
 [Style Dictionary](https://styledictionary.com) for other platforms.
 
-The theme entry point also uses `@link-foundation/ui-style`. Style Dictionary
+The theme entry point also uses `@link-foundation/ui/style`. Style Dictionary
 is an optional peer dependency, and it is loaded only by
-`@link-foundation/ui-tokens/style-dictionary`.
+`@link-foundation/ui/tokens/style-dictionary`.
 
 ```js
-import { readTokens, resolveTokens, toCss } from '@link-foundation/ui-tokens';
+import { readTokens, resolveTokens, toCss } from '@link-foundation/ui/tokens';
 
 const { sets, diagnostics } = readTokens(`
 (material3: theme
@@ -196,14 +196,14 @@ Two tokens that would get the same constant name (`color.on-primary` and
 
 ### `buildWithStyleDictionary(resolved, config, options?)`
 
-From `@link-foundation/ui-tokens/style-dictionary`. It writes the tokens as
+From `@link-foundation/ui/tokens/style-dictionary`. It writes the tokens as
 a temporary DTCG file, makes it the `source` of the Style Dictionary
 `config`, builds all platforms and returns the Style Dictionary instance. Use
 it for platforms this package does not write itself (SCSS, Android XML,
 Flutter and so on):
 
 ```js
-import { buildWithStyleDictionary } from '@link-foundation/ui-tokens/style-dictionary';
+import { buildWithStyleDictionary } from '@link-foundation/ui/tokens/style-dictionary';
 
 await buildWithStyleDictionary(resolveTokens(sets, 'brand', { mode: 'dark' }), {
   platforms: {
@@ -244,7 +244,7 @@ usage.
 
 ## Themes
 
-`@link-foundation/ui-tokens/themes` exports `loadThemes`, `resolveTheme`,
+`@link-foundation/ui/tokens/themes` exports `loadThemes`, `resolveTheme`,
 `compileThemeCss`, `contrastRatio`, `ensureContrast`, `resolveTemplate`,
 `themeBootScript` and `exportThemeResolver`. See the
 [theme contract](../../docs/spec/themes.md) and

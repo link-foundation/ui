@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { importVue, parseVue } from '@link-foundation/ui-convert';
+import { importVue, parseVue } from '@link-foundation/ui/convert';
 import { codes, componentFixtures, expectParses } from './helpers.js';
 
 const template = (markup) => `<template>${markup}</template>`;

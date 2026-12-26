@@ -8,7 +8,7 @@ import { execFile } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { promisify } from 'node:util';
 import { JSDOM } from 'jsdom';
-import { getKind } from '@link-foundation/ui-dom';
+import { getKind } from '@link-foundation/ui/dom';
 import { readDocument } from '../pages.js';
 import { createBuildTrace, TRACE_PREFIX } from '../build-trace.js';
 

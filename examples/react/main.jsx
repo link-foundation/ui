@@ -1,4 +1,4 @@
-// Usage of @link-foundation/ui-react in a Vite + React app:
+// Usage of @link-foundation/ui/react in a Vite + React app:
 // - the issue-1 sample document with its styles and tokens, in a <UiView>;
 // - a counter that changes `greeting` through the store (one DOM patch,
 //   the <UiView> itself does not re-render) and reads it back with a hook;
@@ -13,7 +13,7 @@ import {
   storeOfSource,
   useUiAction,
   useUiProp,
-} from '@link-foundation/ui-react';
+} from '@link-foundation/ui/react';
 import sampleDocument from '../../docs/case-studies/issue-1/samples/document.lino?raw';
 import sampleStyles from '../../docs/case-studies/issue-1/samples/styles.lino?raw';
 import sampleTokens from '../../docs/case-studies/issue-1/samples/tokens.lino?raw';

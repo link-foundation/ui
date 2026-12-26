@@ -1,7 +1,7 @@
 // Probe: the store events the DOM patcher consumes (setProp on a positional
 // name, removeProp, subtree insert, move, rename, remove).
 import { readFileSync } from 'node:fs';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 const text = readFileSync(
   'docs/case-studies/issue-1/samples/document.lino',
   'utf8'

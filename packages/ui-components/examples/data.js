@@ -1,9 +1,9 @@
-import { mountBehavior } from '@link-foundation/ui-components/behavior/dom';
+import { mountBehavior } from '@link-foundation/ui/components/behavior/dom';
 import {
   createDataSource,
   dataVocabulary,
-} from '@link-foundation/ui-components/data';
-import { parseLinks, formatLinks } from '@link-foundation/ui-core';
+} from '@link-foundation/ui/components/data';
+import { parseLinks, formatLinks } from '@link-foundation/ui/core';
 
 const text = await (
   await fetch(new URL('./data.lino', import.meta.url))

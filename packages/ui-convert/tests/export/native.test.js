@@ -10,7 +10,7 @@ import {
   resolveTokens,
   toSwift,
   toKotlin,
-} from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/tokens';
 
 const source = `app: document
   row: stack
@@ -76,7 +76,7 @@ test('native token references match the actual ui-tokens identifiers', async () 
 
 test('native strings escape interpolation, controls, backslashes and quotes', async () => {
   const document = 't: text hi\n';
-  const { parse } = await import('@link-foundation/ui-core');
+  const { parse } = await import('@link-foundation/ui/core');
   const tree = parse(document);
   tree.roots[0].positional = ['\\(danger) $danger "quoted"\n\u0001'];
   const swift = (await exportDocument(tree, { target: 'swiftui' })).files[0]

@@ -60,7 +60,7 @@ later version (#33 owns the behaviour runtime).
 ## State machines
 
 Behaviour beyond a single handler is a **state machine**: an element of kind
-`machine`, written in LiNo and run by `@link-foundation/ui-components`
+`machine`, written in LiNo and run by `@link-foundation/ui/components`
 ([README](../../packages/ui-components/README.md)). Any element refers to
 one with the common property `machine`, which can map machine parts to other
 elements:

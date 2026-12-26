@@ -1,8 +1,8 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileThemeCss } from '@link-foundation/ui-tokens/themes';
+import { compileThemeCss } from '@link-foundation/ui/tokens/themes';
 import { loadTheme } from '../src/index.js';
-import { readStyles, compileCss } from '@link-foundation/ui-style';
+import { readStyles, compileCss } from '@link-foundation/ui/style';
 
 it('all three materials compile through style rules with an opaque, supported-only fallback', async () => {
   const theme = await loadTheme('hig');

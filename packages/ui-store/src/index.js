@@ -1,5 +1,5 @@
 /**
- * @link-foundation/ui-store: a UI document as a mutable links network with
+ * @link-foundation/ui/store: a UI document as a mutable links network with
  * stable IDs, change events, transactions, undo/redo and an operation log.
  */
 

@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { importJsx, parseJsx } from '@link-foundation/ui-convert';
+import { importJsx, parseJsx } from '@link-foundation/ui/convert';
 import { codes, componentFixtures, expectParses } from './helpers.js';
 
 const lino = (text, options) => importJsx(text, options).text;

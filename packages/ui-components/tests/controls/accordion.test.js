@@ -4,8 +4,8 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
-import { renderToHTML } from '@link-foundation/ui-dom';
+import { parse } from '@link-foundation/ui/core';
+import { renderToHTML } from '@link-foundation/ui/dom';
 import {
   controlsVocabulary,
   registerControls,

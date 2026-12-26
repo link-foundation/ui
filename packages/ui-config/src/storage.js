@@ -21,8 +21,8 @@ export const STORAGE_KEYS = Object.freeze({
  * @param {'user'|'session'} layer
  * @param {Pick<Storage, 'getItem'|'setItem'|'removeItem'>|undefined} storage
  * @param {string} [key]
- * @param {{ sync?: boolean, eventTarget?: Window, onDiagnostic?: (d: import('@link-foundation/ui-core').Diagnostic) => void }} [options]
- * @returns {{ diagnostics: import('@link-foundation/ui-core').Diagnostic[], stop: () => void }}
+ * @param {{ sync?: boolean, eventTarget?: Window, onDiagnostic?: (d: import('@link-foundation/ui/core').Diagnostic) => void }} [options]
+ * @returns {{ diagnostics: import('@link-foundation/ui/core').Diagnostic[], stop: () => void }}
  */
 export function persistLayer(config, layer, storage, key, options = {}) {
   if (!EDITABLE_LAYERS.includes(layer)) {

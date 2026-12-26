@@ -1,7 +1,7 @@
 import { URL } from 'node:url';
 /** Small native source printer. Kind names are loaded from LiNo data. */
 import { readFileSync } from 'node:fs';
-import { parseLinks } from '@link-foundation/ui-core';
+import { parseLinks } from '@link-foundation/ui/core';
 import {
   prop,
   textOf,

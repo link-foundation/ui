@@ -24,7 +24,7 @@
  * `css-syntax` errors and skipped, never silently accepted.
  */
 
-import { defaultVocabulary, parse, walk } from '@link-foundation/ui-core';
+import { defaultVocabulary, parse, walk } from '@link-foundation/ui/core';
 import { styleDiagnostic } from './diagnostics.js';
 import {
   PROPERTIES,

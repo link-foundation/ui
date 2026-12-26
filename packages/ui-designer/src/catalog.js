@@ -1,7 +1,7 @@
 /** Component metadata shared by the toolbox and every drop validation. */
-import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui-core';
-import { controlKindNames } from '@link-foundation/ui-components/controls';
-import { layoutVocabulary } from '@link-foundation/ui-components/layout';
+import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui/core';
+import { controlKindNames } from '@link-foundation/ui/components/controls';
+import { layoutVocabulary } from '@link-foundation/ui/components/layout';
 
 /** The controls of #34 plus the document, basic visual and layout kinds. */
 export function createCatalog(vocabulary = designerVocabulary()) {

@@ -1,5 +1,5 @@
 // How ui-core and links-notation read the link-view example.
-import { parse, parseLinks } from '@link-foundation/ui-core';
+import { parse, parseLinks } from '@link-foundation/ui/core';
 const text = `(simple: link-view
   (link (id 1) (source 1) (target 2))
   (markers (source bar) (target arrow))

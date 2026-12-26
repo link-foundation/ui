@@ -1,11 +1,11 @@
-# @link-foundation/ui-themes
+# @link-foundation/ui/themes
 
 Theme packages written in Links Notation. The collection contains `base`, `material3`, `fluent2`, `hig`, `hig-ios` and `hig-macos`, with light, dark, high contrast and reduced motion tokens, contrast
 pairs, scoped styles and a button part template.
 
 ```js
-import { listThemes, loadTheme } from '@link-foundation/ui-themes';
-import { compileThemeCss } from '@link-foundation/ui-tokens/themes';
+import { listThemes, loadTheme } from '@link-foundation/ui/themes';
+import { compileThemeCss } from '@link-foundation/ui/tokens/themes';
 
 listThemes(); // base, material3, fluent2, hig, hig-ios, hig-macos and the classic collection
 const base = await loadTheme('base');
@@ -50,8 +50,8 @@ When the host app supplies its own palette, scope the fallback to the host,
 lower its selector specificity, or order it below the theme in a cascade layer.
 See the [host palette guide](../ui-tokens/README.md#combining-a-theme-with-a-host-palette).
 
-Pass `{ themes: [base] }` to `mountDocument` from `@link-foundation/ui-dom`.
-The native button from `@link-foundation/ui-components/controls` consumes the
+Pass `{ themes: [base] }` to `mountDocument` from `@link-foundation/ui/dom`.
+The native button from `@link-foundation/ui/components/controls` consumes the
 template at mount time. See [the theme contract](../../docs/spec/themes.md)
 and [the runnable example](../../examples/themes/README.md).
 
@@ -61,7 +61,7 @@ only their own axis, so colours inherit from the enclosing skin. Open the
 [classic gallery](../../examples/themes/classic.html) for all five families.
 
 ```js
-import { frameStyle } from '@link-foundation/ui-themes/classic/frames';
+import { frameStyle } from '@link-foundation/ui/themes/classic/frames';
 const frame = frameStyle({ corner: 'cut', line: 'accent', size: 12 });
 // frame is nested style-rule LiNo; pass it to ui-style.readStyles.
 ```
@@ -102,7 +102,7 @@ material and stroke on separate pseudo-elements with those APIs.
 
 ### Adaptive effect governor
 
-`createEffectGovernor` from `@link-foundation/ui-themes/classic/materials`
+`createEffectGovernor` from `@link-foundation/ui/themes/classic/materials`
 shares a frame scheduler across host artwork effects. Existing
 `draw(time, state)` callbacks remain supported; `time` is the animation-frame
 clock in milliseconds. The third argument is elapsed seconds since that effect's

@@ -5,8 +5,8 @@
  *   node examples/html-import.js
  */
 
-import { format, parse } from '@link-foundation/ui-core';
-import { htmlVocabulary, importHtml } from '@link-foundation/ui-convert';
+import { format, parse } from '@link-foundation/ui/core';
+import { htmlVocabulary, importHtml } from '@link-foundation/ui/convert';
 
 const html = `<form id="login">
   <h1>Sign in</h1>

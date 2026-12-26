@@ -11,8 +11,8 @@ import {
   PROPERTIES,
   declarationCss,
   typeDeclaration,
-} from '@link-foundation/ui-style';
-import { cssVariable } from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/style';
+import { cssVariable } from '@link-foundation/ui/tokens';
 import { isUnsafeUrl } from '../diagnostics.js';
 import { defineKind } from '../kinds.js';
 import { atom } from '../model.js';

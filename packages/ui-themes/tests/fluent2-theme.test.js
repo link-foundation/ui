@@ -5,7 +5,7 @@ import { loadTheme } from '../src/index.js';
 import {
   compileThemeCss,
   contrastRatio,
-} from '@link-foundation/ui-tokens/themes';
+} from '@link-foundation/ui/tokens/themes';
 
 it('loads Fluent with unchanged accessible pairs in all schemes', async () => {
   const theme = await loadTheme('fluent2');

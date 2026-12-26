@@ -3,13 +3,13 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { bindMachine } from '@link-foundation/ui-components/a11y';
+import { bindMachine } from '@link-foundation/ui/components/a11y';
 import {
   DISCLOSURE_MACHINE,
   TOGGLE_MACHINE,
   createManualClock,
   interpret,
-} from '@link-foundation/ui-components/behavior';
+} from '@link-foundation/ui/components/behavior';
 import { createDom, press } from '../support/dom.js';
 
 describe('bindMachine', () => {

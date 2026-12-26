@@ -22,7 +22,7 @@ import {
   toValue,
   watch,
 } from 'vue';
-import { render } from '@link-foundation/ui-dom';
+import { render } from '@link-foundation/ui/dom';
 import { hostKinds, withHostKinds } from './custom-elements.js';
 import {
   UI_ACTIONS_KEY,
