@@ -10,7 +10,7 @@ import {
   matches,
   readStyles,
   specificity,
-} from '@link-foundation/ui-style';
+} from '@link-foundation/ui/style';
 import { node, sampleDocument, sampleStyles } from './helpers.js';
 
 const sel = (parts = {}) => ({

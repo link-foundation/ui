@@ -15,7 +15,7 @@
  * link renames them.
  */
 
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 import { decodeAny, encodeAny } from './extra.js';
 import { readSibling } from './vocabulary.js';
 
@@ -141,7 +141,7 @@ export class Mapping {
   /**
    * Decode one LiNo value of a property written by {@link encode}.
    * @param {string} name
-   * @param {import('@link-foundation/ui-core').RawValue} raw
+   * @param {import('@link-foundation/ui/core').RawValue} raw
    */
   decode(name, raw) {
     const table = this.values.get(name);
@@ -176,7 +176,7 @@ export class Mapping {
   /**
    * Map the LiNo properties of a node back to the JSON keys of `type`.
    * @param {string} type
-   * @param {(name: string) => import('@link-foundation/ui-core').RawValue|undefined} read
+   * @param {(name: string) => import('@link-foundation/ui/core').RawValue|undefined} read
    * @returns {Record<string, unknown>}
    */
   exportProperties(type, read) {

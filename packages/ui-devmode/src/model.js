@@ -11,7 +11,7 @@ import {
   formatLinks,
   valueMatches,
   values as uiValues,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 /** The layers below `user`: dev mode reads them and never writes them. */
 export const READ_ONLY_LAYERS = Object.freeze(['defaults', 'theme', 'site']);

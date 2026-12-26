@@ -1,7 +1,7 @@
 # Overlays and navigation
 
-Import `@link-foundation/ui-components/overlays` before mounting a document
-with ui-dom, and load `@link-foundation/ui-components/overlays.css`. The
+Import `@link-foundation/ui/components/overlays` before mounting a document
+with ui-dom, and load `@link-foundation/ui/components/overlays.css`. The
 shared dialect includes all fifteen kinds; the gallery at
 `packages/ui-components/e2e/pages/overlays.html` loads the LiNo stories directly.
 Serve it with `node scripts/serve-static.mjs`.

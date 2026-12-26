@@ -14,8 +14,8 @@ import {
   createSyncedLinks,
   linksToLino,
   MAX_ADDRESS,
-} from '@link-foundation/ui-links';
-import { connectLinks, listenLinks } from '@link-foundation/ui-links/tcp';
+} from '@link-foundation/ui/links';
+import { connectLinks, listenLinks } from '@link-foundation/ui/links/tcp';
 import { world } from './helpers.js';
 
 /** Resolve once `check()` holds (pushes arrive asynchronously over TCP). */

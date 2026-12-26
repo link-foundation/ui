@@ -41,7 +41,7 @@ describe('behavior: no DOM', () => {
     expect(files.some((file) => file.includes('/a11y/'))).toBe(false);
     expect(files.some((file) => file.endsWith('/behavior/dom.js'))).toBe(false);
     const bare = [...graph.values()].flat().filter((s) => !s.startsWith('.'));
-    expect([...new Set(bare)]).toEqual(['@link-foundation/ui-core']);
+    expect([...new Set(bare)]).toEqual(['@link-foundation/ui/core']);
   });
 
   it('loads and runs a machine in a process without window or document', () => {

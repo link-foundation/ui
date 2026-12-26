@@ -2,18 +2,18 @@
  * Token values: typing the Links Notation value of a `(token PATH VALUE)`
  * link and writing it back. Primitive values (colours, dimensions,
  * durations, numbers, `(token ...)` aliases) are the typed values of
- * `@link-foundation/ui-core` (#15); the DTCG-only types (`fontFamily`,
+ * `@link-foundation/ui/core` (#15); the DTCG-only types (`fontFamily`,
  * `fontWeight`, `cubicBezier`) and the composites (`shadow`, `typography`)
  * are added here.
  */
 
-import { values as coreValues } from '@link-foundation/ui-core';
+import { values as coreValues } from '@link-foundation/ui/core';
 
 const { parseColor, parseDimension, parseDuration, parseNumber, toRaw } =
   coreValues;
 
 /**
- * @typedef {import('@link-foundation/ui-core').RawValue} RawValue
+ * @typedef {import('@link-foundation/ui/core').RawValue} RawValue
  * @typedef {import('./types.js').TokenValue} TokenValue
  */
 

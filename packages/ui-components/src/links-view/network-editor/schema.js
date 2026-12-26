@@ -1,6 +1,6 @@
 import { angleControls } from '../doublet-options.js';
 import { doubletPalettes } from '../doublet-colors.js';
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 
 /** Canonical editor schema: key type default min max step section availability. */
 const paletteChoices = Object.freeze(doubletPalettes.join(' '));

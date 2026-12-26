@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'test-anywhere';
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { defaultVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary } from '@link-foundation/ui/core';
 import {
   CONTROL_KINDS_TEXT,
   controlKindMeta,

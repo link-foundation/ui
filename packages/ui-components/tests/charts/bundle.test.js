@@ -79,7 +79,7 @@ describe('the bundle of the chart entries', () => {
     // links-notation.
     expect([...packages].sort()).toEqual([
       '@floating-ui/dom',
-      '@link-foundation/ui-core',
+      '@link-foundation/ui/core',
       'd3-scale',
       'd3-shape',
       'links-notation',

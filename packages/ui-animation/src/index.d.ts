@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 
 /**
- * Type declarations of `@link-foundation/ui-animation` (see README.md).
+ * Type declarations of `@link-foundation/ui/animation` (see README.md).
  */
 
-import type { Diagnostic } from '@link-foundation/ui-core';
+import type { Diagnostic } from '@link-foundation/ui/core';
 
 export type { Diagnostic };
 
@@ -478,7 +478,7 @@ export interface RecordingEvent {
     | 'play'
     | 'cancel'
     | 'mark';
-  args: import('@link-foundation/ui-core').RawValue[];
+  args: import('@link-foundation/ui/core').RawValue[];
 }
 export interface Recording {
   id: string;
@@ -497,7 +497,7 @@ export type RecordingSource = string | Recording;
 export function parseRecording(text: string): Recording;
 export function serializeRecording(recording: Recording): string;
 export interface RecorderOptions {
-  store: import('@link-foundation/ui-store').Store;
+  store: import('@link-foundation/ui/store').Store;
   player?: Player;
   root?: Element;
   handle?: { idFor(node: Node): string | null };
@@ -544,7 +544,7 @@ export interface ReplayControl {
 export function replay(
   recording: RecordingSource,
   options: {
-    store: import('@link-foundation/ui-store').Store;
+    store: import('@link-foundation/ui/store').Store;
     player?: Player;
     clock?: TimerClock;
   }
@@ -557,12 +557,12 @@ export function verifyReplay(
       clock: ManualClock
     ):
       | {
-          store: import('@link-foundation/ui-store').Store;
+          store: import('@link-foundation/ui/store').Store;
           dispatchInput(event: RecordingEvent): void | Promise<void>;
           dispose?(): void;
         }
       | Promise<{
-          store: import('@link-foundation/ui-store').Store;
+          store: import('@link-foundation/ui/store').Store;
           dispatchInput(event: RecordingEvent): void | Promise<void>;
           dispose?(): void;
         }>;

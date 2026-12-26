@@ -1,10 +1,10 @@
 /** Source-span edits, committed through the designer session as one transaction. */
-import { formatLinks, parseLinks } from '@link-foundation/ui-core';
+import { formatLinks, parseLinks } from '@link-foundation/ui/core';
 import {
   indexSource,
   findElement,
   applyEdits,
-} from '@link-foundation/ui-core/source';
+} from '@link-foundation/ui/core/source';
 import {
   readTimeline,
   moveKeyframe,

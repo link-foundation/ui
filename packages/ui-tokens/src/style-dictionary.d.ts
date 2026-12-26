@@ -1,4 +1,4 @@
-import type { ResolvedTokens } from '@link-foundation/ui-tokens';
+import type { ResolvedTokens } from '@link-foundation/ui/tokens';
 
 /**
  * Build the tokens with Style Dictionary: they (not the other modes) are written as a DTCG

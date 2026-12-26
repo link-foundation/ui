@@ -1,6 +1,6 @@
 /** LiNo storage adapter for document tabs, bases, drafts and conflicts. */
 import { Parser, Link } from 'links-notation';
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 
 const field = (name, value) =>
   new Link(null, [new Link(name), new Link(value)]);

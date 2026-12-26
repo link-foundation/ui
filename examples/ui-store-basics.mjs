@@ -1,7 +1,7 @@
-// Usage of @link-foundation/ui-store: edit a UI document, listen to the
+// Usage of @link-foundation/ui/store: edit a UI document, listen to the
 // change events, undo, and write the operation log as Links Notation.
 // Run: node examples/ui-store-basics.mjs
-import { createStore, logFromLino, logToLino } from '@link-foundation/ui-store';
+import { createStore, logFromLino, logToLino } from '@link-foundation/ui/store';
 
 const store = createStore({
   text: `main: stack

@@ -5,8 +5,8 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { Profiler } from 'react';
-import { createStore } from '@link-foundation/ui-store';
-import { UiProvider, UiView } from '@link-foundation/ui-react';
+import { createStore } from '@link-foundation/ui/store';
+import { UiProvider, UiView } from '@link-foundation/ui/react';
 import { change, h, mount, sample } from './setup-dom.js';
 
 const SAVE_DOC =

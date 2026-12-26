@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { importJsx, mappingRules } from '@link-foundation/ui-convert';
+import { importJsx, mappingRules } from '@link-foundation/ui/convert';
 import { expectParses } from './helpers.js';
 
 /** [name, JSX, expected LiNo, first applied rule] */

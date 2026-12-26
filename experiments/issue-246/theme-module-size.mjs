@@ -1,6 +1,6 @@
 // Size of the `virtual:site-themes` module the site plugin inlines into the
 // client bundle, per theme. Usage: node experiments/issue-246/theme-module-size.mjs
-import { listThemes, loadTheme } from '@link-foundation/ui-themes';
+import { listThemes, loadTheme } from '@link-foundation/ui/themes';
 
 const replacer = (_key, value) =>
   value instanceof Map ? { siteMap: [...value] } : value;

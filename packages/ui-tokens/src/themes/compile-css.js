@@ -1,6 +1,6 @@
 import { themeExtrasCss } from './extras-css.js';
-import { values } from '@link-foundation/ui-core';
-import { compileCss } from '@link-foundation/ui-style';
+import { values } from '@link-foundation/ui/core';
+import { compileCss } from '@link-foundation/ui/style';
 import { toCss } from '../export/css.js';
 import { cssVariable } from '../names.js';
 import { resolveTokens } from '../resolve.js';

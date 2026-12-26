@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { appShellMode, shellMode } from '@link-foundation/ui-components';
+import { appShellMode, shellMode } from '@link-foundation/ui/components';
 import { mountLayout, setViewport } from './helpers.js';
 
 const SHELL = `(app: app-shell (label Main)

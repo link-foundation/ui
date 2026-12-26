@@ -65,7 +65,7 @@ export const resolveText = (value, localizer, params) =>
 
 /**
  * @param {{
- *   config?: import('@link-foundation/ui-config').Config,
+ *   config?: import('@link-foundation/ui/config').Config,
  *   catalogs: Catalogs,
  *   approved?: string[],
  *   defaultLocale?: string,

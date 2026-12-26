@@ -1,5 +1,5 @@
 /** Pure timeline projections and immutable editing operations. Values remain LiNo values. */
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 
 export const fieldsOf = (node) => [
   ...node.properties.map(({ name, values }) => [name, ...values]),

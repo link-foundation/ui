@@ -1,9 +1,9 @@
 /** Content loading and layout projection; LiNo is always parsed by ui-core. */
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { parse, format, walk } from '@link-foundation/ui-core';
-import { createLocalizer, readCatalogs } from '@link-foundation/ui-i18n';
-import { listThemes } from '@link-foundation/ui-themes';
+import { parse, format, walk } from '@link-foundation/ui/core';
+import { createLocalizer, readCatalogs } from '@link-foundation/ui/i18n';
+import { listThemes } from '@link-foundation/ui/themes';
 import { siteVocabulary } from './src/kinds.js';
 import { loadCatalog } from './src/gallery/catalog.js';
 

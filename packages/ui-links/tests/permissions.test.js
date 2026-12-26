@@ -8,7 +8,7 @@ import {
   createNames,
   typeSystem,
   withPermissions,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { errorCode, world } from './helpers.js';
 
 describe('types', () => {

@@ -6,9 +6,9 @@
  * the model it imports).
  */
 
-import { parse } from '@link-foundation/ui-core';
-import { readStyles } from '@link-foundation/ui-style';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
+import { parse } from '@link-foundation/ui/core';
+import { readStyles } from '@link-foundation/ui/style';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
 import {
   ancestorsOf,
   animationsOf,

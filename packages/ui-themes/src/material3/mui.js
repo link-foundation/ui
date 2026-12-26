@@ -1,4 +1,4 @@
-import { formatLinks, values } from '@link-foundation/ui-core';
+import { formatLinks, values } from '@link-foundation/ui/core';
 
 const record = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);

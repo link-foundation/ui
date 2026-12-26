@@ -4,7 +4,7 @@ import {
   open,
   seededEdits,
 } from '../packages/ui-store/tests/persistence-helpers.js';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 const db = freshIndexedDB();
 const a = await open(db);
 seededEdits(a.store, 3, 30);

@@ -7,7 +7,7 @@
  * `(p: data text)` marked `(n: r p)` is a name. Shared text nodes are kept
  * after removal, just like other unreferenced data in a doublets storage.
  */
-import { documentConstraint, encodingParts } from '@link-foundation/ui-core';
+import { documentConstraint, encodingParts } from '@link-foundation/ui/core';
 import {
   allLinks,
   compareAddresses,

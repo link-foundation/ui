@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { formatLinks } from 'links-notation';
-import { importHtml } from '@link-foundation/ui-convert';
+import { importHtml } from '@link-foundation/ui/convert';
 import { fixtures } from './helpers.js';
 
 describe('importHtml fixtures', () => {

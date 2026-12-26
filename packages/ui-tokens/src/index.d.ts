@@ -1,4 +1,4 @@
-import type { Diagnostic, RawValue, values } from '@link-foundation/ui-core';
+import type { Diagnostic, RawValue, values } from '@link-foundation/ui/core';
 
 export type { Diagnostic };
 

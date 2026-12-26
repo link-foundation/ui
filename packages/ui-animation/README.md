@@ -1,4 +1,4 @@
-# @link-foundation/ui-animation
+# @link-foundation/ui/animation
 
 Animations of the associative UI framework, written in Links Notation. The
 package has four parts:
@@ -21,7 +21,7 @@ Safety is part of the model: `validateAnimation` reports fills that leave
 and movement without a reduced-motion variant.
 
 Text is read only by the `parse` function of
-[`@link-foundation/ui-core`](../ui-core/README.md), the official
+[`@link-foundation/ui/core`](../ui-core/README.md), the official
 `links-notation` parser. That is the only runtime dependency.
 
 ```js
@@ -29,8 +29,8 @@ import {
   loadAnimations,
   validateAnimations,
   createPlayer,
-} from '@link-foundation/ui-animation';
-import { mountDocument } from '@link-foundation/ui-dom';
+} from '@link-foundation/ui/animation';
+import { mountDocument } from '@link-foundation/ui/dom';
 
 const { store, handle } = mountDocument(app, documentText);
 const model = loadAnimations(animationsText); // { animations, timelines, triggers, diagnostics }
@@ -361,7 +361,7 @@ import {
   animationsAt,
   verifyReplay,
   toPlaywright,
-} from '@link-foundation/ui-animation';
+} from '@link-foundation/ui/animation';
 
 const recorder = createRecorder({ store, player, root, handle, seed: 42 });
 recorder.start();

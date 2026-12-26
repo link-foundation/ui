@@ -1,4 +1,4 @@
-import { parse, format } from '@link-foundation/ui-core';
+import { parse, format } from '@link-foundation/ui/core';
 import { format as pretty } from 'prettier';
 import { componentVocabulary } from '../mappings/index.js';
 import { collectActions } from './actions.js';
@@ -13,7 +13,7 @@ const generators = { react, vue, swiftui, compose };
 
 /**
  * One-way source export. Prettier 3 makes formatting asynchronous.
- * @param {string | import('@link-foundation/ui-core').UiDocument} source
+ * @param {string | import('@link-foundation/ui/core').UiDocument} source
  * @param {import('../index.d.ts').ExportOptions} options
  */
 export async function exportDocument(

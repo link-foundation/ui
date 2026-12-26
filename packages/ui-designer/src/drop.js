@@ -1,5 +1,5 @@
 /** Shared canvas/Outline drop rules use catalog child constraints. */
-import { isLocked } from '@link-foundation/ui-devmode/model';
+import { isLocked } from '@link-foundation/ui/devmode/model';
 import { canContain } from './catalog.js';
 import { property } from './geometry.js';
 

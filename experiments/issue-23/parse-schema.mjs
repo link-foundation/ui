@@ -1,4 +1,4 @@
-import { parse, parseLinks } from '@link-foundation/ui-core';
+import { parse, parseLinks } from '@link-foundation/ui/core';
 const text = `(settings-schema: schema (version 2))
 (appearance: section (label 'Appearance'))
 (liquid.blur: (type range) (default 18) (min 0) (max 40) (step 1) (unit px)

@@ -39,7 +39,7 @@ document back loses them.
 
 Decided by #22, all three:
 
-- (c) `@link-foundation/ui-core/source` edits the text in place: it maps every
+- (c) `@link-foundation/ui/core/source` edits the text in place: it maps every
   element, property and value to its span, changes only those bytes, and
   checks after each edit that the new text parses to the expected tree.
   Comments, blank lines and layout around the edit are kept, and a comment on
@@ -158,7 +158,7 @@ The `asset` kind lists the fields used by the samples (`kind`, `source`,
 
 ## Icon element kind
 
-`vocabulary.lino` has no `icon` kind. `@link-foundation/ui-components` (#44)
+`vocabulary.lino` has no `icon` kind. `@link-foundation/ui/components` (#44)
 declares one in `ICON_KIND_TEXT`. Its forms are `(icon close)`, with the name as
 the first positional value, and `(icon (set lucide) (name check) (label 'Done'))`.
 It has these properties:
@@ -179,7 +179,7 @@ kind and a warning is reported.
 
 ## Designer geometry
 
-`@link-foundation/ui-designer` (#56) needs explicit size and pixel positioning
+`@link-foundation/ui/designer` (#56) needs explicit size and pixel positioning
 for resize handles, nudging and snaplines. The core vocabulary has no general
 geometry properties. Its `designerVocabulary()` extends the layout vocabulary
 with `x` and `y` (`number`, CSS pixels) and `width` and `height` (`dimension`)

@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 import {
   DiagramError,
   describeDiagram,
@@ -12,7 +12,7 @@ import {
   diagramToLino,
   diagramsFromLinks,
   parseDiagram,
-} from '@link-foundation/ui-components/diagrams';
+} from '@link-foundation/ui/components/diagrams';
 import { fixture, linoFixtures } from './fixtures.js';
 
 // The readers' own parse: indented lines are values of the line above.

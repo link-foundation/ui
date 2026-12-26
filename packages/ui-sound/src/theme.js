@@ -1,5 +1,5 @@
 /** Sound graphs are data read by the official LiNo reader in ui-core. */
-import { parseLinks } from '@link-foundation/ui-core';
+import { parseLinks } from '@link-foundation/ui/core';
 
 const WAVES = ['sine', 'triangle', 'square', 'sawtooth'];
 const FILTERS = [

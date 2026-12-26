@@ -2,8 +2,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, renderToHTML, buildCss } from '@link-foundation/ui-dom';
-import { listThemes, loadTheme } from '@link-foundation/ui-themes';
+import { escapeHtml, renderToHTML, buildCss } from '@link-foundation/ui/dom';
+import { listThemes, loadTheme } from '@link-foundation/ui/themes';
 import { loadPages } from './pages.js';
 import { loadCatalog } from './src/gallery/catalog.js';
 import { renderGallery, renderMatrix } from './src/gallery/render.js';

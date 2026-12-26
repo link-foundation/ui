@@ -7,9 +7,9 @@ import type {
   UiDocument,
   UiNode,
   UiProperty,
-} from '@link-foundation/ui-core';
-import type { Store, StoreOptions } from '@link-foundation/ui-store';
-import type { ResolvedTokens } from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/core';
+import type { Store, StoreOptions } from '@link-foundation/ui/store';
+import type { ResolvedTokens } from '@link-foundation/ui/tokens';
 
 /** A diagnostic of the renderer (`unknown-kind`, `missing-alt`, …). */
 export interface DomDiagnostic {
@@ -52,7 +52,7 @@ export interface UiElement {
 
 export interface KindContext {
   /** Effective theme at mount time. Theme switching preserves this part tree. */
-  theme(): import('@link-foundation/ui-tokens/themes').Theme | null;
+  theme(): import('@link-foundation/ui/tokens/themes').Theme | null;
   /** The document nodes are created in. */
   document: Document;
   /** The render options. */
@@ -130,8 +130,8 @@ export interface RenderOptions extends StyleOptions {
   /** Theme packages as LiNo, loaded themes, or a registry. */
   themes?:
     | string
-    | import('@link-foundation/ui-tokens/themes').Theme[]
-    | Map<string, import('@link-foundation/ui-tokens/themes').Theme>;
+    | import('@link-foundation/ui/tokens/themes').Theme[]
+    | Map<string, import('@link-foundation/ui/tokens/themes').Theme>;
   /** Layered configuration; comfort choices from user/session always win. */
   config?: {
     resolve(

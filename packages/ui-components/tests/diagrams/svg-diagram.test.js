@@ -9,7 +9,7 @@ import {
   layoutDiagram,
   parseDiagram,
   renderDiagramSvg,
-} from '@link-foundation/ui-components/diagrams';
+} from '@link-foundation/ui/components/diagrams';
 import { fixture } from './fixtures.js';
 
 const draw = (name, tokens) => {

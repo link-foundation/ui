@@ -1,8 +1,8 @@
 /* global document, window, localStorage */
-import { parse } from '@link-foundation/ui-core';
-import { mountDocument } from '@link-foundation/ui-dom';
-import { createConfig, persistLayer } from '@link-foundation/ui-config';
-import { bindConfig, readSchema } from '@link-foundation/ui-settings';
+import { parse } from '@link-foundation/ui/core';
+import { mountDocument } from '@link-foundation/ui/dom';
+import { createConfig, persistLayer } from '@link-foundation/ui/config';
+import { bindConfig, readSchema } from '@link-foundation/ui/settings';
 import {
   layoutVocabulary,
   PREF_SWITCHES_SCHEMA,

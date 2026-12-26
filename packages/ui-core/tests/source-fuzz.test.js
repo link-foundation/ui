@@ -7,11 +7,11 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { stripComments } from 'links-notation';
-import { defaultVocabulary, parse } from '@link-foundation/ui-core';
+import { defaultVocabulary, parse } from '@link-foundation/ui/core';
 import {
   applyOpToTree,
   applyOpsToSource,
-} from '@link-foundation/ui-core/source';
+} from '@link-foundation/ui/core/source';
 import {
   commentsOf,
   samples,

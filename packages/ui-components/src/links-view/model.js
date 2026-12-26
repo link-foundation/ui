@@ -14,11 +14,11 @@
  * whose source and target are the same reference is a self-loop.
  */
 
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import { DEFAULT_ENDS, getMarker } from './markers.js';
 
 /**
- * @typedef {import('@link-foundation/ui-core').RawValue} RawValue
+ * @typedef {import('@link-foundation/ui/core').RawValue} RawValue
  * @typedef {object} LinkViewModel
  * @property {string|null} name  the id of the `link-view` element
  * @property {string|null} id  the link id

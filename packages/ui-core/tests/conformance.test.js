@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse, toTree } from '@link-foundation/ui-core';
+import { parse, toTree } from '@link-foundation/ui/core';
 import { sortedDiagnostics, specFixtures } from './helpers.js';
 
 const fixtures = specFixtures();

@@ -1,4 +1,4 @@
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 import { readThemeAsset } from './read-theme-asset.js';
 import { themeFileUrls } from './theme-file-urls.js';
 

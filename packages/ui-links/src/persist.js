@@ -11,7 +11,7 @@
  * The SQL storage (`createSqlLinks`) needs none: it is persistent itself.
  */
 
-import { formatLinks, parseLinks } from '@link-foundation/ui-core';
+import { formatLinks, parseLinks } from '@link-foundation/ui/core';
 import { observe } from './decorators.js';
 import {
   allLinks,

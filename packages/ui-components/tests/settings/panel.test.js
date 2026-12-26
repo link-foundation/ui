@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { toLino, defaults } from '@link-foundation/ui-settings';
+import { toLino, defaults } from '@link-foundation/ui/settings';
 import { schema, diagnostics } from '../../examples/settings-schema.js';
 import { createSettingsPanel } from '../../src/settings/index.js';
 
@@ -178,9 +178,9 @@ test('Escape closes non-modal drawer and restores opener focus', () => {
 
 for (const layer of ['user', 'session']) {
   test(`panel writes through the real config ${layer} binding`, async () => {
-    const { parse } = await import('@link-foundation/ui-core');
-    const { createConfig } = await import('@link-foundation/ui-config');
-    const { bindConfig } = await import('@link-foundation/ui-settings');
+    const { parse } = await import('@link-foundation/ui/core');
+    const { createConfig } = await import('@link-foundation/ui/config');
+    const { bindConfig } = await import('@link-foundation/ui/settings');
     const config = createConfig({
       document: parse('app: document\n  settings: group'),
     });

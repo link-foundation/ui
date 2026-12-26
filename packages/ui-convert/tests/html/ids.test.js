@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { assignIds, importHtml, isValidId } from '@link-foundation/ui-convert';
+import { assignIds, importHtml, isValidId } from '@link-foundation/ui/convert';
 import { fixtures } from './helpers.js';
 
 const ids = (html) => [...importHtml(html).tree.byId.keys()];

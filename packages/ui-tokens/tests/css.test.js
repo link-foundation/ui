@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { cssVariable, toCss } from '@link-foundation/ui-tokens';
+import { cssVariable, toCss } from '@link-foundation/ui/tokens';
 import { full, golden, resolveText, sample } from './helpers.js';
 
 describe('toCss: the issue-1 sample', () => {

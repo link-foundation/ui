@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { URL, fileURLToPath } from 'node:url';
 import { Parser } from 'links-notation';
-import { parse, walk } from '@link-foundation/ui-core';
+import { parse, walk } from '@link-foundation/ui/core';
 import {
   controlsVocabulary,
   layoutVocabulary,
   overlayVocabulary,
   registerControls,
-} from '@link-foundation/ui-components';
-import { getKind } from '@link-foundation/ui-dom';
-import { readStyles } from '@link-foundation/ui-style';
-import { loadThemes } from '@link-foundation/ui-tokens/themes';
+} from '@link-foundation/ui/components';
+import { getKind } from '@link-foundation/ui/dom';
+import { readStyles } from '@link-foundation/ui/style';
+import { loadThemes } from '@link-foundation/ui/tokens/themes';
 
 const directory = fileURLToPath(
   new URL('../../docs/migration/examples/', import.meta.url)

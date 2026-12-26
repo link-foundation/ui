@@ -1,4 +1,4 @@
-import { parseNested, formatLinks } from '@link-foundation/ui-core';
+import { parseNested, formatLinks } from '@link-foundation/ui/core';
 import { networkToRaster } from './export.js';
 
 const clone = (value) => globalThis.structuredClone(value);

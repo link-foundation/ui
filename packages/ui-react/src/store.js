@@ -3,8 +3,8 @@
  * text (parsed once per distinct string), else the store of the provider.
  */
 
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
 
 /**
  * A store of Links Notation text with the parse diagnostics.

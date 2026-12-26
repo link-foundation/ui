@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { renderToHTML } from '@link-foundation/ui-dom';
+import { renderToHTML } from '@link-foundation/ui/dom';
 import { CONTROL_KIND_SPECS } from '../../src/controls/index.js';
 import { mountDoc, typeInto, press, microtasks } from '../support/controls.js';
 

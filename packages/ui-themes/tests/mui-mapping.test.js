@@ -2,8 +2,8 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { defaultVocabulary } from '@link-foundation/ui-core';
-import { getKind } from '@link-foundation/ui-dom';
+import { defaultVocabulary } from '@link-foundation/ui/core';
+import { getKind } from '@link-foundation/ui/dom';
 import { registerControls } from '../../ui-components/src/controls/index.js';
 import '../../ui-components/src/layout/index.js';
 import '../../ui-components/src/overlays/index.js';

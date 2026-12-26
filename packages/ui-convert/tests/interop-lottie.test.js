@@ -28,7 +28,7 @@ import {
 } from './helpers.js';
 
 const require = createRequire(join(PACKAGE_DIR, 'package.json'));
-const { Ajv2020 } = require('ajv/dist/2020');
+const { Ajv2020 } = require('ajv2020/dist/2020');
 const {
   LottieValidator,
   get_schema_path: getSchemaPath,

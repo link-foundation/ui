@@ -21,7 +21,7 @@ import {
   observe,
   parseLino,
   withCascade,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { errorCode } from './helpers.js';
 
 /** A storage with `1: 1 1`, `2: 1 2` and `3: 2 2`. */

@@ -15,7 +15,7 @@
  * nothing runs while nothing changes.
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import { createAnimator } from './animator.js';
 import { linkGeometry } from './geometry.js';
 import {
@@ -461,7 +461,7 @@ export function defineLinkView(win = globalThis.window, options = {}) {
  * The ui-dom kind of `link-view`: a ui-dom document with a `link-view`
  * element renders it as this element, drawing the element's sub-links.
  * @param {{tag?: string}} [options]
- * @returns {import('@link-foundation/ui-dom').KindSpec}
+ * @returns {import('@link-foundation/ui/dom').KindSpec}
  */
 export function linkViewKind({ tag = LINK_VIEW_TAG } = {}) {
   const setLinks = (node, el, ctx) => {

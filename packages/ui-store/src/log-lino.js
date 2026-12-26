@@ -14,15 +14,15 @@
  * ```
  *
  * The text is written with `formatLinks` and read with `parseLinks` of
- * `@link-foundation/ui-core` (no regular expressions). The forms of the
+ * `@link-foundation/ui/core` (no regular expressions). The forms of the
  * operations are listed in README.md ("Operation log").
  */
 
-import { formatLinks, parseLinks } from '@link-foundation/ui-core';
+import { formatLinks, parseLinks } from '@link-foundation/ui/core';
 import { StoreError, check } from './errors.js';
 
 /** @typedef {import('./ops.js').Op} Op */
-/** @typedef {import('@link-foundation/ui-core').RawValue} RawValue */
+/** @typedef {import('@link-foundation/ui/core').RawValue} RawValue */
 
 const META = ['origin', 'label', 'undoes', 'redoes'];
 

@@ -4,12 +4,12 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   SourceIndexError,
   findElement,
   indexSource,
-} from '@link-foundation/ui-core/source';
+} from '@link-foundation/ui/core/source';
 import { samples, sourceFixtures, specFixtures } from './helpers.js';
 
 // Fixtures whose text the parser rejects: there is nothing to index.

@@ -7,7 +7,7 @@ import {
   escapeMermaidLabel,
   parseDiagram,
   toMermaid,
-} from '@link-foundation/ui-components/diagrams';
+} from '@link-foundation/ui/components/diagrams';
 import { fixture } from './fixtures.js';
 
 describe('toMermaid', () => {

@@ -6,8 +6,8 @@
  * escaped. No `on*` attribute and no `<script>` is ever written.
  */
 
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store/memory';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store/memory';
 import { createTree } from './tree.js';
 import { applyThemes } from './themes.js';
 
@@ -219,10 +219,10 @@ function storeOf(source, report) {
 }
 
 /**
- * @param {string|import('@link-foundation/ui-store').Store|
- *   import('@link-foundation/ui-core').UiDocument|
- *   import('@link-foundation/ui-core').UiNode|
- *   import('@link-foundation/ui-core').UiNode[]} source
+ * @param {string|import('@link-foundation/ui/store').Store|
+ *   import('@link-foundation/ui/core').UiDocument|
+ *   import('@link-foundation/ui/core').UiNode|
+ *   import('@link-foundation/ui/core').UiNode[]} source
  * @param {{kinds?: Map<string, object>|Record<string, object>,
  *   onDiagnostic?: (diagnostic: object) => void, prefix?: string}} [options]
  * @returns {string}

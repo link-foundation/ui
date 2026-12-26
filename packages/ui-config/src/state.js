@@ -3,7 +3,7 @@
  * property name is read for an element, and change events.
  */
 
-import { walk } from '@link-foundation/ui-core';
+import { walk } from '@link-foundation/ui/core';
 import {
   DEFAULT_KEYED_PROPS,
   DOCUMENT_LAYER,
@@ -16,10 +16,10 @@ import { check, ConfigError } from './errors.js';
 import { DEFAULT_MAX_PATCH_OPS, DEFAULT_MAX_PATCH_SIZE } from './patch.js';
 import { freezeValues, valueIn, valuesEqual } from './values.js';
 
-/** @typedef {import('@link-foundation/ui-core').RawValue} RawValue */
-/** @typedef {import('@link-foundation/ui-core').UiDocument} UiDocument */
-/** @typedef {import('@link-foundation/ui-core').UiNode} UiNode */
-/** @typedef {import('@link-foundation/ui-core').Diagnostic} Diagnostic */
+/** @typedef {import('@link-foundation/ui/core').RawValue} RawValue */
+/** @typedef {import('@link-foundation/ui/core').UiDocument} UiDocument */
+/** @typedef {import('@link-foundation/ui/core').UiNode} UiNode */
+/** @typedef {import('@link-foundation/ui/core').Diagnostic} Diagnostic */
 /** @typedef {import('./layers.js').Layer} Layer */
 
 /**

@@ -1,4 +1,4 @@
-# @link-foundation/ui-components
+# @link-foundation/ui/components
 
 Components of the associative UI framework, written in
 [Links Notation](https://github.com/link-foundation/links-notation):
@@ -42,24 +42,24 @@ Components of the associative UI framework, written in
   Material Symbols that emit licence records ([Icons](#icons)).
 
 ```sh
-npm install @link-foundation/ui-components
+npm install @link-foundation/ui
 ```
 
 | Entry point                                           | What it has                                                             | DOM |
 | ----------------------------------------------------- | ----------------------------------------------------------------------- | --- |
-| `@link-foundation/ui-components`                      | everything below except `./behavior/dom` and adapters                   | yes |
-| `@link-foundation/ui-components/behavior`             | `parseMachine`, `interpret`, `createActionRegistry`, ...                | no  |
-| `@link-foundation/ui-components/behavior/dom`         | `mountBehavior`, `BEHAVIOR_CSS`                                         | yes |
-| `@link-foundation/ui-components/a11y`                 | `trapFocus`, `createRovingTabindex`, `bindKeys`, ...                    | yes |
-| `@link-foundation/ui-components/charts`               | `parseChart`, `renderChartSvg`, `defineChartElements`, ...              | yes |
-| `@link-foundation/ui-components/charts/echarts`       | `toEChartsOption`, `renderECharts`                                      | yes |
-| `@link-foundation/ui-components/diagrams`             | `parseDiagram`, `toMermaid`, `defineDiagram`, ...                       | yes |
-| `@link-foundation/ui-components/layout`               | the layout kinds, `createLayerManager`, `resizeSplit`, `movePanel`, ... | yes |
-| `@link-foundation/ui-components/layout.css`           | the CSS of the layout kinds                                             |     |
-| `@link-foundation/ui-components/controls`             | `mountControls`, `registerControls`, `nextValue`, `parseStories`, ...   | yes |
-| `@link-foundation/ui-components/controls.css`         | the token-only CSS of the basic controls                                |     |
-| `@link-foundation/ui-components/links-view`           | `defineLinkView`, `linkGeometry`, `renderLinkSvg`, ...                  | yes |
-| `@link-foundation/ui-components/icons`                | `resolveIcon`, `registerIconSet`, `ui-icon`, ...                        | yes |
+| `@link-foundation/ui/components`                      | everything below except `./behavior/dom` and adapters                   | yes |
+| `@link-foundation/ui/components/behavior`             | `parseMachine`, `interpret`, `createActionRegistry`, ...                | no  |
+| `@link-foundation/ui/components/behavior/dom`         | `mountBehavior`, `BEHAVIOR_CSS`                                         | yes |
+| `@link-foundation/ui/components/a11y`                 | `trapFocus`, `createRovingTabindex`, `bindKeys`, ...                    | yes |
+| `@link-foundation/ui/components/charts`               | `parseChart`, `renderChartSvg`, `defineChartElements`, ...              | yes |
+| `@link-foundation/ui/components/charts/echarts`       | `toEChartsOption`, `renderECharts`                                      | yes |
+| `@link-foundation/ui/components/diagrams`             | `parseDiagram`, `toMermaid`, `defineDiagram`, ...                       | yes |
+| `@link-foundation/ui/components/layout`               | the layout kinds, `createLayerManager`, `resizeSplit`, `movePanel`, ... | yes |
+| `@link-foundation/ui/components/layout.css`           | the CSS of the layout kinds                                             |     |
+| `@link-foundation/ui/components/controls`             | `mountControls`, `registerControls`, `nextValue`, `parseStories`, ...   | yes |
+| `@link-foundation/ui/components/controls.css`         | the token-only CSS of the basic controls                                |     |
+| `@link-foundation/ui/components/links-view`           | `defineLinkView`, `linkGeometry`, `renderLinkSvg`, ...                  | yes |
+| `@link-foundation/ui/components/icons`                | `resolveIcon`, `registerIconSet`, `ui-icon`, ...                        | yes |
 | `.../icons/adapters/{lucide,tabler,material-symbols}` | an icon source over the npm package of the set                          | no  |
 
 ## A machine in LiNo
@@ -134,7 +134,7 @@ import {
   createManualClock,
   interpret,
   DISCLOSURE_MACHINE,
-} from '@link-foundation/ui-components/behavior';
+} from '@link-foundation/ui/components/behavior';
 
 const clock = createManualClock(); // or globalThis (the default)
 const service = interpret(DISCLOSURE_MACHINE, { clock });
@@ -163,7 +163,7 @@ transition. A loop that goes deeper than 32 steps stops with an
 ## The actions registry
 
 ```js
-import { createActionRegistry } from '@link-foundation/ui-components/behavior';
+import { createActionRegistry } from '@link-foundation/ui/components/behavior';
 
 const registry = createActionRegistry({
   onUnknown: (d) => console.warn(d.message), // unknown-action
@@ -191,7 +191,7 @@ a test checks that the rules stay on.
 ## In a ui-dom document
 
 ```js
-import { mountBehavior } from '@link-foundation/ui-components/behavior/dom';
+import { mountBehavior } from '@link-foundation/ui/components/behavior/dom';
 
 const behavior = mountBehavior(
   app,
@@ -276,7 +276,7 @@ login-flow: diagram
 ```
 
 ```js
-import { defineDiagram } from '@link-foundation/ui-components';
+import { defineDiagram } from '@link-foundation/ui/components';
 
 defineDiagram();
 const diagram = document.createElement('ui-diagram');
@@ -327,7 +327,7 @@ import {
   toMermaid, // DiagramModel → Mermaid text
   defineDiagram, // <ui-diagram> and <ui-mermaid-view>
   setMermaidImporter, // where Mermaid is imported from
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 ```
 
 `toMermaid` of the login flow above returns, with no trailing newline:
@@ -385,7 +385,7 @@ Other engines, such as ELK.js (EPL-2.0) or Graphviz through
 
 ```js
 import ELK from 'elkjs/lib/elk.bundled.js'; // EPL-2.0: the app's choice
-import { registerLayout } from '@link-foundation/ui-components';
+import { registerLayout } from '@link-foundation/ui/components';
 
 registerLayout('elk', async (model, options) => {
   // … return { width, height, nodes, edges, groups } like layoutDiagram
@@ -402,7 +402,7 @@ that no package of this repository lists an EPL package in its
 `link-view` draws a single link. The geometry, markers and colours follow
 [links-visuals](https://github.com/konard/links-visuals) (Unlicense).
 The element reads its model from Links Notation through the official parser
-(`@link-foundation/ui-core` over `links-notation`) and draws it as SVG (the
+(`@link-foundation/ui/core` over `links-notation`) and draws it as SVG (the
 default) or on a canvas. Each element has its own zoom and pan, and asks for
 no animation frame while nothing moves.
 
@@ -412,7 +412,7 @@ no animation frame while nothing moves.
 ></link-view>
 
 <script type="module">
-  import { defineLinkView } from '@link-foundation/ui-components/links-view';
+  import { defineLinkView } from '@link-foundation/ui/components/links-view';
   defineLinkView(window);
 </script>
 ```
@@ -479,7 +479,7 @@ import {
   linkGeometry,
   linkColors,
   renderLinkSvg,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 
 const geometry = linkGeometry({
   source: { x: 0, y: 0 },
@@ -514,11 +514,11 @@ floating surface, and a dock layout can be saved and read back as Links
 Notation.
 
 ```js
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 import {
   createLayerManager,
   layoutVocabulary,
-} from '@link-foundation/ui-components/layout';
+} from '@link-foundation/ui/components/layout';
 
 mountDocument(app, text, {
   parseOptions: { vocabulary: layoutVocabulary() },
@@ -527,7 +527,7 @@ mountDocument(app, text, {
 ```
 
 ```html
-<link rel="stylesheet" href="@link-foundation/ui-components/layout.css" />
+<link rel="stylesheet" href="@link-foundation/ui/components/layout.css" />
 ```
 
 Importing `./layout` (or the package) registers the layout kinds with
@@ -606,7 +606,7 @@ The models have no DOM and return new values.
 import {
   createLayerManager,
   LAYERS,
-} from '@link-foundation/ui-components/layout';
+} from '@link-foundation/ui/components/layout';
 
 const layers = createLayerManager();
 layers.register('confirm', 'modal');
@@ -625,7 +625,7 @@ layer, so a raised window never covers a modal.
 import {
   resizeSplit,
   collapsePane,
-} from '@link-foundation/ui-components/layout';
+} from '@link-foundation/ui/components/layout';
 
 resizeSplit([30, 70], 0, 60, { min: 20, max: 75 }); // [75, 25]
 collapsePane([30, 70], 0, { min: 20, collapsible: true }); // [0, 100]
@@ -641,7 +641,7 @@ import {
   dockLayoutFromLinks,
   dockLayoutToLino,
   movePanel,
-} from '@link-foundation/ui-components/layout';
+} from '@link-foundation/ui/components/layout';
 
 const layout = dockLayoutFromLinks(`designer: dock
   persist designer.layout
@@ -679,7 +679,7 @@ back, and the parenthesized form reads the same.
 Each follows its [APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/) and runs its state machine when present (`src/controls/machines/<kind>.lino`).
 
 ```js
-import { mountControls } from '@link-foundation/ui-components/controls';
+import { mountControls } from '@link-foundation/ui/components/controls';
 
 const mounted = mountControls(
   form,
@@ -693,11 +693,11 @@ mounted.store.get('volume'); // the committed values live in the store
 ```
 
 ```html
-<link rel="stylesheet" href="@link-foundation/ui-components/controls.css" />
+<link rel="stylesheet" href="@link-foundation/ui/components/controls.css" />
 ```
 
 Import one renderer with
-`import { PROGRESS_KIND } from '@link-foundation/ui-components/controls/progress'`.
+`import { PROGRESS_KIND } from '@link-foundation/ui/components/controls/progress'`.
 Each `/controls/<kind>` exports its uppercase name with underscores and a
 `_KIND` suffix. Pass it to ui-dom’s `defineKind` to register it.
 
@@ -761,7 +761,7 @@ its kind entry, story file, catalog entry or test file.
 
 - a public-domain (CC0-1.0) icon set of our own;
 - the `ui-icon` element and the `icon` kind of
-  [`@link-foundation/ui-dom`](../ui-dom/README.md);
+  [`@link-foundation/ui/dom`](../ui-dom/README.md);
 - adapters for Lucide, Tabler and Material Symbols. Every icon they supply
   carries its licence record.
 
@@ -769,8 +769,8 @@ its kind entry, story file, catalog entry or test file.
 import {
   registerIconSet,
   resolveIcon,
-} from '@link-foundation/ui-components/icons';
-import { createLucideSource } from '@link-foundation/ui-components/icons/adapters/lucide';
+} from '@link-foundation/ui/components/icons';
+import { createLucideSource } from '@link-foundation/ui/components/icons/adapters/lucide';
 
 await resolveIcon('close'); // {viewBox, body, mirrorInRtl, record, set: 'own'}
 registerIconSet('lucide', createLucideSource());
@@ -906,7 +906,7 @@ icons keep their licences, as recorded in [Adapters](#adapters).
 
 ## Overlays and navigation
 
-`@link-foundation/ui-components/overlays` registers dialog, alert-dialog,
+`@link-foundation/ui/components/overlays` registers dialog, alert-dialog,
 popover, tooltip, menu, menu-item, menu-separator, context-menu, radial-menu,
 tabs, tab, tab-panel, toast, toaster and drawer. Load `overlays.css` and see
 [the overlay guide](../../docs/overlays.md) for LiNo examples, controllers,
@@ -915,8 +915,8 @@ keyboard behavior, injected clocks and the runnable gallery.
 
 ## Lists, trees and tables
 
-Import `@link-foundation/ui-components/data` to register the `list`, `tree`
-and `table` ui-dom kinds and load `@link-foundation/ui-components/data.css`.
+Import `@link-foundation/ui/components/data` to register the `list`, `tree`
+and `table` ui-dom kinds and load `@link-foundation/ui/components/data.css`.
 Parse with `{ vocabulary: dataVocabulary() }`. The
 [data gallery](examples/data.html) runs without a bundler when served with
 `node scripts/serve-static.mjs`.
@@ -1010,7 +1010,7 @@ touch and nested scroll chaining are preserved. Each component also accepts
 `loading true`, `error 'message'`, and `empty 'message'`.
 
 Import `listOffsets`, `indexAt`, `listRange`, and `anchorScrollTop` from
-`@link-foundation/ui-components/data/virtual-range` without loading ui-dom
+`@link-foundation/ui/components/data/virtual-range` without loading ui-dom
 or registering controls. The full `/data` entry also exports `selectItem`,
 `nextSort`, `sortItems`, and `flattenTree`. The chat kit can reuse these
 DOM-free models. `anchorScrollTop` takes `{keys, offsets, scrollTop}` before,
@@ -1019,7 +1019,7 @@ offset. Range ends are exclusive. `indexAt` returns `-1` for an empty collection
 
 ### Links network
 
-`@link-foundation/ui-components/links-view` also exports `defineLinksNetwork`
+`@link-foundation/ui/components/links-view` also exports `defineLinksNetwork`
 and `registerLinksNetworkKind`. Pass `parseOptions: { vocabulary: networkVocabulary() }`
 to `mountDocument` when rendering the kind and its LiNo event handlers. Define the element explicitly, set `items` to
 `{ id, source, target, label? }[]`, or set `store` to a real `ui-store` instance.
@@ -1104,7 +1104,7 @@ Formatting is not preserved. Writing view edits into text is outside this API.
 Networks without LiNo origin metadata are rejected.
 
 ```js
-import { defineLinoNetwork } from '@link-foundation/ui-components/links-view';
+import { defineLinoNetwork } from '@link-foundation/ui/components/links-view';
 defineLinoNetwork();
 const view = document.createElement('lino-network');
 view.textContent = "greeting: hello 'world'";
@@ -1137,15 +1137,15 @@ See [structural identity in the ontology viewer](../../docs/spec/named-document-
 
 ## Code and LiNo source editor
 
-Import `@link-foundation/ui-components/editor` to register `<ui-code-editor>`
-and the `code-editor` ui-dom kind. Load `@link-foundation/ui-components/editor.css`
-and `@link-foundation/ui-components/controls.css` in the host page. The editor
+Import `@link-foundation/ui/components/editor` to register `<ui-code-editor>`
+and the `code-editor` ui-dom kind. Load `@link-foundation/ui/components/editor.css`
+and `@link-foundation/ui/components/controls.css` in the host page. The editor
 uses the existing basic buttons, light DOM, theme tokens and APG document tabs.
 Run `node scripts/serve-static.mjs` and open
 `/packages/ui-components/examples/editor.html` for the two sample files.
 
 ```js
-import '@link-foundation/ui-components/editor';
+import '@link-foundation/ui/components/editor';
 const editor = document.createElement('ui-code-editor');
 editor.setAttribute('label', 'Document source');
 editor.editorOptions = { storage: localStorage };
@@ -1230,7 +1230,7 @@ history and four light/dark skins. Try [the 10,000-message example](examples/cha
 ## Settings panel
 
 Import `createSettingsPanel`, `controlFor` and `buildPanelModel` from
-`@link-foundation/ui-components/settings` and load `controls.css` and
+`@link-foundation/ui/components/settings` and load `controls.css` and
 `settings.css` from this package. The panel uses the real `ui-settings`
 schema engine and the basic controls. See the [host settings guide](src/settings/README.md).
 Try [`examples/settings.html`](examples/settings.html) (serve with
@@ -1306,7 +1306,7 @@ notation conversion, editing helpers, renaming classes and `<links-gallery>`.
 
 The opt-in [`embed` module](src/embed/README.md) provides `<ui-embed>` and
 `embedVocabulary()`, deferred SDK loading, archive fallback and a toggle.
-Import X, Telegram and VK adapters from `@link-foundation/ui-components/embed/providers/`.
+Import X, Telegram and VK adapters from `@link-foundation/ui/components/embed/providers/`.
 
 See [brand marks, presentation variants and static subsets](ICONS.md) for
 Simple Icons and localized inline messages.

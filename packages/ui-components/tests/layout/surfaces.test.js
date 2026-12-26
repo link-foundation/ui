@@ -7,9 +7,9 @@
 /* global URL */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
-import { getKind, renderToHTML } from '@link-foundation/ui-dom';
-import { layoutVocabulary } from '@link-foundation/ui-components';
+import { parse } from '@link-foundation/ui/core';
+import { getKind, renderToHTML } from '@link-foundation/ui/dom';
+import { layoutVocabulary } from '@link-foundation/ui/components';
 import { parseStories } from '../../src/controls/index.js';
 import { mountLayout } from './helpers.js';
 

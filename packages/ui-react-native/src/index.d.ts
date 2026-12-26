@@ -1,8 +1,8 @@
 import type { ComponentType, ReactNode } from 'react';
-import type { Store, ElementView } from '@link-foundation/ui-store';
-import type { UiNode } from '@link-foundation/ui-core';
-import type { ActionDetail, Actions } from '@link-foundation/ui-react/hooks';
-export { UiProvider } from '@link-foundation/ui-react/hooks';
+import type { Store, ElementView } from '@link-foundation/ui/store';
+import type { UiNode } from '@link-foundation/ui/core';
+import type { ActionDetail, Actions } from '@link-foundation/ui/react/hooks';
+export { UiProvider } from '@link-foundation/ui/react/hooks';
 
 export interface NativeNode {
   type: 'View' | 'Text' | 'Pressable' | 'Image' | 'ScrollView';

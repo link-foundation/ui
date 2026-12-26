@@ -1,6 +1,6 @@
 # Independent frames and optical materials
 
-`@link-foundation/ui-themes/classic/frames` reads the following vocabulary
+`@link-foundation/ui/themes/classic/frames` reads the following vocabulary
 with ui-core's official Links Notation projection. These are reusable frame
 schemas, separate from component documents and surface materials.
 
@@ -62,7 +62,7 @@ import {
   readFrames,
   framesCss,
   frameLayers,
-} from '@link-foundation/ui-themes/classic/frames';
+} from '@link-foundation/ui/themes/classic/frames';
 
 const frames = readFrames(source);
 const css = framesCss(frames, {
@@ -206,7 +206,7 @@ corners and arms by `fitScale` (default 0.5); 0 gives a plain rectangle. A limit
 of 0 disables that bound. Opt in to the small ui-dom helper only when needed:
 
 ```js
-import { observeFrameFit } from '@link-foundation/ui-dom';
+import { observeFrameFit } from '@link-foundation/ui/dom';
 const fit = observeFrameFit(document, {
   scope: document.documentElement,
   levels: { panel: ['article', '.card'], block: ['.block'] },

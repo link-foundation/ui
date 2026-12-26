@@ -291,7 +291,7 @@ it('allows invalidation to bypass a cap and cancellation to remove a queued repa
 
 it('the exported quality watcher accepts host gaps without scheduling frames', async () => {
   const { createQualityWatcher } =
-    await import('@link-foundation/ui-themes/classic/materials');
+    await import('@link-foundation/ui/themes/classic/materials');
   const watcher = createQualityWatcher({ resolution: false });
   for (const gap of [200, 200, 200, 200, 200, 0, 5000]) {
     assert.equal(watcher.feed(gap), false);

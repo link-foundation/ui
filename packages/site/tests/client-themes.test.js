@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
-import { createStore } from '@link-foundation/ui-store';
-import { render } from '@link-foundation/ui-dom';
-import { listThemes, loadTheme } from '@link-foundation/ui-themes';
-import { CONTROL_KIND_SPECS } from '@link-foundation/ui-components/controls';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
+import { createStore } from '@link-foundation/ui/store';
+import { render } from '@link-foundation/ui/dom';
+import { listThemes, loadTheme } from '@link-foundation/ui/themes';
+import { CONTROL_KIND_SPECS } from '@link-foundation/ui/components/controls';
 import { clientThemes } from '../client-themes.js';
 
 test('CSS-backed client themes preserve rendering and switches for every theme', async () => {

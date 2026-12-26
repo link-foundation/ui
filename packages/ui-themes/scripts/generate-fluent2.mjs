@@ -11,7 +11,7 @@ import {
   createLightTheme,
   createDarkTheme,
 } from '@fluentui/tokens';
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 import { fluentTokenPath } from '../src/fluent2/names.js';
 
 const category = (name) => {

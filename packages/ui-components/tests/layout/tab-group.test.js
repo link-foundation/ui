@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { activeTab } from '@link-foundation/ui-components';
+import { activeTab } from '@link-foundation/ui/components';
 import { mountLayout, press, tabTitles } from './helpers.js';
 
 const TABS = `(inspector: tab-group (label Inspector)

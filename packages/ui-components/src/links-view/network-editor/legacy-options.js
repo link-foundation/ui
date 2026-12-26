@@ -1,4 +1,4 @@
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 
 const aliases = Object.freeze({
   placement: 'layout',

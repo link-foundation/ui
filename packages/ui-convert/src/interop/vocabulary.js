@@ -12,7 +12,7 @@
 
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui/core';
 
 /** Read a `.lino` file that sits next to a module. */
 export const readSibling = (moduleUrl, name) =>
@@ -42,8 +42,8 @@ const copyKind = (spec) => ({ ...spec, properties: new Map(spec.properties) });
 
 /**
  * Merge an extension vocabulary into a copy of a base vocabulary.
- * @param {import('@link-foundation/ui-core').Vocabulary} base
- * @param {import('@link-foundation/ui-core').Vocabulary} extension
+ * @param {import('@link-foundation/ui/core').Vocabulary} base
+ * @param {import('@link-foundation/ui/core').Vocabulary} extension
  */
 export function mergeVocabulary(base, extension) {
   const kinds = new Map(
@@ -92,7 +92,7 @@ let cached = null;
 
 /**
  * The interop vocabulary, built lazily and cached. Do not change it.
- * @returns {import('@link-foundation/ui-core').Vocabulary}
+ * @returns {import('@link-foundation/ui/core').Vocabulary}
  */
 export function interopVocabulary() {
   cached ??= mergeVocabulary(

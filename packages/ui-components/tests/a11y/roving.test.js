@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createRovingTabindex } from '@link-foundation/ui-components/a11y';
+import { createRovingTabindex } from '@link-foundation/ui/components/a11y';
 import { createDom, press } from '../support/dom.js';
 
 function toolbar(extra = '') {

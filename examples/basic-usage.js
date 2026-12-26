@@ -1,12 +1,12 @@
 /**
- * Basic usage example for @link-foundation/ui-core.
+ * Basic usage example for @link-foundation/ui.
  *
- * Run with any runtime after `npm install` (links the workspace package):
+ * Run with any runtime after `npm install`:
  * - Bun: bun examples/basic-usage.js
  * - Node.js: node examples/basic-usage.js
  * - Deno: deno run examples/basic-usage.js
  */
 
-import { UI_DIALECT_VERSION } from '../packages/ui-core/src/index.js';
+import { UI_DIALECT_VERSION } from '@link-foundation/ui';
 
 console.log(`UI dialect version: ${UI_DIALECT_VERSION}`);

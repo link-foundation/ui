@@ -3,7 +3,7 @@ import {
   parse,
   defaultVocabulary,
   formatLinks,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 const base = defaultVocabulary();
 const theme = base.kinds.get('theme');
 const vocabulary = {

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
 const t = readFileSync(
   'docs/case-studies/issue-1/samples/document.lino',
   'utf8'

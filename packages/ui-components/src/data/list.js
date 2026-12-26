@@ -2,7 +2,7 @@
 import { expandTree } from './tree.js';
 import { drawRow, refreshData } from './render-data.js';
 import { dataKeydown } from './keyboard.js';
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import {
   atomOf,
   controllerOf,

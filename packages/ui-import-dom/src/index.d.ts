@@ -3,7 +3,7 @@ import type {
   Diagnostic,
   UiDocument,
   Vocabulary,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 /** UTF-16 offsets into the HTML text: `html.slice(start, end)`. */
 export interface Span {
@@ -82,7 +82,7 @@ export interface ImportDomOptions extends ImportOptions {
 }
 
 export interface ImportResult {
-  /** Links Notation text, formatted by `@link-foundation/ui-core`. */
+  /** Links Notation text, formatted by `@link-foundation/ui/core`. */
   text: string;
   /** The projected element tree of `text`. */
   tree: UiDocument;

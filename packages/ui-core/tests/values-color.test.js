@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse, values } from '@link-foundation/ui-core';
+import { parse, values } from '@link-foundation/ui/core';
 import { checkTyped, seededRandom } from './helpers.js';
 
 const color = (raw, expected) =>

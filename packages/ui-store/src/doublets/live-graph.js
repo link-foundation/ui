@@ -1,5 +1,5 @@
 /** Stable handles `(id: 0 value)` over the immutable document encoding. */
-import { documentConstraint } from '@link-foundation/ui-core';
+import { documentConstraint } from '@link-foundation/ui/core';
 import { documentString } from './string-names.js';
 import { check } from '../errors.js';
 import { decodeDocument } from './encode.js';

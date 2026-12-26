@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 
-import type { UiNode, Vocabulary } from '@link-foundation/ui-core';
+import type { UiNode, Vocabulary } from '@link-foundation/ui/core';
 // @deno-types="./scroll-navigation.d.ts"
 export * from './scroll-navigation.js';
 
@@ -300,7 +300,7 @@ export function createWorkspaceTabs(
   }
 ): { element: HTMLElement; select(id: string): boolean; destroy(): void };
 export function createSettingsShortcuts(
-  schema: import('@link-foundation/ui-settings').SettingsSchema,
+  schema: import('@link-foundation/ui/settings').SettingsSchema,
   options: WorkspaceOptions & {
     keys: readonly string[];
     target: import('../settings/index.d.ts').SettingsTarget;

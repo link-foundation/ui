@@ -1,11 +1,11 @@
 /**
- * `@link-foundation/ui-convert`: converters between other UI formats and
+ * `@link-foundation/ui/convert`: converters between other UI formats and
  * the UI dialect of Links Notation: the HTML/DOM importer, the JSX and Vue
  * component importers with LiNo mapping rules (MUI), and the A2UI,
  * Adaptive Cards, JSON Forms and Lottie interop.
  */
 
-export * from '@link-foundation/ui-import-dom';
+export * from '@link-foundation/ui/import-dom';
 
 export { importJsx } from './jsx/import.js';
 export { parseJsx, cleanJsxText } from './jsx/parse.js';

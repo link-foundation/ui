@@ -2,7 +2,7 @@
 // pinned immortality styles.css described in README.md; no source app executes.
 import process from 'node:process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { formatLinks as formatRaw } from '@link-foundation/ui-core';
+import { formatLinks as formatRaw } from '@link-foundation/ui/core';
 
 const strings = (v) =>
   Array.isArray(v) ? v.map(strings) : typeof v === 'number' ? String(v) : v;
@@ -385,7 +385,7 @@ for (const id of ['t3', 'telegram', 'whatsapp', 'signal']) {
     'utf8'
   );
   // Use the official parser/formatter, including existing colour and layout tokens.
-  const { parseNested } = await import('@link-foundation/ui-core');
+  const { parseNested } = await import('@link-foundation/ui/core');
   const link = parseNested(source)[0];
   const raw = (l) => (l.values.length ? l.values.map(raw) : l.id);
   const original = link.values.slice(1).map(raw);

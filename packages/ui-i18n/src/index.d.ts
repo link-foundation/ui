@@ -1,5 +1,5 @@
 /**
- * Type declarations of `@link-foundation/ui-i18n` (see README.md).
+ * Type declarations of `@link-foundation/ui/i18n` (see README.md).
  */
 
 import type {
@@ -10,8 +10,8 @@ import type {
   UiNode,
   Vocabulary,
   values,
-} from '@link-foundation/ui-core';
-import type { Config } from '@link-foundation/ui-config';
+} from '@link-foundation/ui/core';
+import type { Config } from '@link-foundation/ui/config';
 
 /** Messages of every locale: `{ en: { 'ui.dialog.close': 'Close' } }`. */
 export type Catalogs = Record<string, Record<string, string>>;

@@ -1,4 +1,4 @@
-import { reset } from '@link-foundation/ui-settings';
+import { reset } from '@link-foundation/ui/settings';
 import { buildPanelModel } from './panel-model.js';
 import { planSectionColumns, columnCount } from './section-layout.js';
 import { presetCards } from './preset-cards.js';

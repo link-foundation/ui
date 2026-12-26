@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   createActionRegistry,
   createMachine,
@@ -13,7 +13,7 @@ import {
   checkHandler,
   interpret,
   isUnsafeUrl,
-} from '@link-foundation/ui-components/behavior';
+} from '@link-foundation/ui/components/behavior';
 
 /** Run `fn` with globalThis.x watched: it must stay undefined. */
 function withoutSideEffects(fn) {

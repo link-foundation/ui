@@ -1,5 +1,5 @@
 /**
- * `@link-foundation/ui-components/a11y`: DOM accessibility helpers —
+ * `@link-foundation/ui/components/a11y`: DOM accessibility helpers —
  * focus trap and restoration, roving tabindex, typeahead, key bindings,
  * a shared live region, and `bindMachine` to connect a behaviour machine
  * to elements.

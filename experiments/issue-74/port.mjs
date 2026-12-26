@@ -1,7 +1,7 @@
 /** Reproduce the data port from the pinned Unlicense source. No audio files. */
 import { readFile, writeFile } from 'node:fs/promises';
 import { transform } from 'esbuild';
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 
 const raw = (value) => (Array.isArray(value) ? value.map(raw) : String(value));
 const revision = '16a6172c38fc120133485f805c49d980b9850bc4';

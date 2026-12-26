@@ -1,5 +1,5 @@
 /**
- * `@link-foundation/ui-core/source`: source-preserving edits of LiNo text.
+ * `@link-foundation/ui/core/source`: source-preserving edits of LiNo text.
  *
  * A stopgap until `links-notation` reports source positions: then
  * `source/index.js` reads them from the parser and `source/scan.js` goes.

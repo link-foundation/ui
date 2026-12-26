@@ -11,7 +11,7 @@ export interface DataSource<T = DataItem> {
   subscribe(listener: (items: T[]) => void): () => void;
 }
 export function createDataSource<T = DataItem>(items?: T[]): DataSource<T>;
-export * from '@link-foundation/ui-components/data/virtual-range';
+export * from '@link-foundation/ui/components/data/virtual-range';
 export function selectItem(input: {
   keys: string[];
   selected?: Set<string>;
@@ -31,7 +31,7 @@ export function sortItems<T>(
   sort?: DataSort,
   compare?: (a: T, b: T) => number
 ): T[];
-export function dataVocabulary(): import('@link-foundation/ui-core').Vocabulary;
+export function dataVocabulary(): import('@link-foundation/ui/core').Vocabulary;
 export const DATA_VOCABULARY_TEXT: string;
 export function flattenTree(
   items: DataItem[],
@@ -55,7 +55,7 @@ export interface DataOptions {
     clearTimeout(handle: unknown): void;
   };
 }
-declare module '@link-foundation/ui-dom' {
+declare module '@link-foundation/ui/dom' {
   interface RenderOptions {
     data?: DataOptions;
   }

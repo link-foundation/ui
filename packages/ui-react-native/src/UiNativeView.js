@@ -1,11 +1,11 @@
 import { createElement, memo, useMemo } from 'react';
-import { createStore } from '@link-foundation/ui-store/memory';
+import { createStore } from '@link-foundation/ui/store/memory';
 import {
   UiProvider,
   useUiContext,
   useUiElement,
   useUiStore,
-} from '@link-foundation/ui-react/hooks';
+} from '@link-foundation/ui/react/hooks';
 import { mapElement } from './map.js';
 
 const sameIds = (a, b) =>

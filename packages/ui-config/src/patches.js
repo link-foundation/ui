@@ -233,7 +233,7 @@ const clone = (node) => ({
 /**
  * The base document with all layers applied.
  * @param {State} state
- * @returns {import('@link-foundation/ui-core').UiDocument}
+ * @returns {import('@link-foundation/ui/core').UiDocument}
  */
 export function effectiveDocument(state) {
   const { document } = state;

@@ -10,7 +10,7 @@ import {
   toDtcg,
   toKotlin,
   toSwift,
-} from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/tokens';
 
 const [file, setId] = process.argv.slice(2);
 const { sets, diagnostics } = readTokens(readFileSync(file, 'utf8'));

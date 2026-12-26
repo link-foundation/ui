@@ -14,8 +14,8 @@
  * direction (or any icon with `mirror="true"`) flip in right-to-left text.
  */
 
-import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui-core';
-import { defineKind } from '@link-foundation/ui-dom';
+import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui/core';
+import { defineKind } from '@link-foundation/ui/dom';
 import {
   onIconSetsChange,
   parseIconRef,
@@ -87,7 +87,7 @@ let vocabulary;
 /**
  * The ui-dialect/0 vocabulary plus the `icon` kind, for ui-core `parse`
  * and ui-dom `mountDocument` (`parseOptions: {vocabulary}`).
- * @returns {import('@link-foundation/ui-core').Vocabulary}
+ * @returns {import('@link-foundation/ui/core').Vocabulary}
  */
 export function iconVocabulary() {
   if (vocabulary === undefined) {

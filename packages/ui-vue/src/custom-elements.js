@@ -27,7 +27,7 @@ export const UI_VUE_HOST_TAG = 'ui-vue-host';
  * @param {Record<string, unknown>|null|undefined} components
  * @param {{created?: (host: HTMLElement, el: object) => void,
  *   destroyed?: (host: HTMLElement) => void}} [hooks]
- * @returns {Record<string, import('@link-foundation/ui-dom').KindSpec>}
+ * @returns {Record<string, import('@link-foundation/ui/dom').KindSpec>}
  */
 export function hostKinds(components, hooks = {}) {
   const kinds = {};

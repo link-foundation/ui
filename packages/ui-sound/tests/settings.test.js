@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'test-anywhere';
 import { JSDOM } from 'jsdom';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 import {
   readSchema,
   defaults,
   applyPreset,
   applySharedLook,
   randomize,
-} from '@link-foundation/ui-settings';
-import { buildPanelModel } from '@link-foundation/ui-components/settings';
+} from '@link-foundation/ui/settings';
+import { buildPanelModel } from '@link-foundation/ui/components/settings';
 import { mountField } from '../../ui-components/src/settings/field-control.js';
 import {
   createSoundSettingsSchema,

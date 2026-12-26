@@ -1,5 +1,5 @@
 import { SOUND_GLOBAL_KEYS } from './settings.js';
-import { readSchema, bindConfig } from '@link-foundation/ui-settings';
+import { readSchema, bindConfig } from '@link-foundation/ui/settings';
 
 /** Register these comfort fields in the application's settings schema. */
 export const SOUND_SETTINGS_LINO = `sound-settings: schema

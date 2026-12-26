@@ -8,7 +8,7 @@ import {
   copyToDoubletsWeb,
   openDoubletsWeb,
   openPersistentStore,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 
 const indexedDB = new IDBFactory();
 const options = {

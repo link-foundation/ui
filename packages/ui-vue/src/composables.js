@@ -14,7 +14,7 @@ import {
   toValue,
   watchEffect,
 } from 'vue';
-import { defaultVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary } from '@link-foundation/ui/core';
 import { UI_ACTIONS_KEY, UI_STORE_KEY, injected, isServer } from './keys.js';
 
 const VOCABULARY = defaultVocabulary();

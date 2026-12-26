@@ -6,7 +6,7 @@
  * 16 points, durations are numbers).
  */
 
-import { values as coreValues } from '@link-foundation/ui-core';
+import { values as coreValues } from '@link-foundation/ui/core';
 import { FONT_WEIGHTS } from '../values.js';
 import { upperCamel } from '../names.js';
 

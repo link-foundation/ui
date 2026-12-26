@@ -7,7 +7,7 @@ import { describe, it, expect } from 'test-anywhere';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { URL, fileURLToPath } from 'node:url';
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 import { bindHandlers } from '../src/events.js';
 import { createDom, sample } from './setup-dom.js';
 

@@ -3,8 +3,8 @@
  * MIT): the icon data comes from the official `lucide` npm package, an
  * optional peer dependency.
  *
- *   import { registerIconSet } from '@link-foundation/ui-components';
- *   import { createLucideSource } from '@link-foundation/ui-components/icons/adapters/lucide';
+ *   import { registerIconSet } from '@link-foundation/ui/components';
+ *   import { createLucideSource } from '@link-foundation/ui/components/icons/adapters/lucide';
  *   registerIconSet('lucide', createLucideSource());
  */
 

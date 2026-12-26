@@ -1,6 +1,6 @@
 // @ts-self-types="./hooks.d.ts"
 /**
- * `@link-foundation/ui-react/hooks`: DOM-free React hooks over a ui-store
+ * `@link-foundation/ui/react/hooks`: DOM-free React hooks over a ui-store
  * store. This entry imports only `react`, ui-store types and the ui-core
  * vocabulary (no `react-dom`, no `ui-dom`), so a non-DOM renderer (React
  * Native) can reuse it.
@@ -24,8 +24,8 @@ export { createActionRegistry } from './actions.js';
 export { propsOf, propOf } from './props.js';
 
 /**
- * @typedef {import('@link-foundation/ui-store').Store} Store
- * @typedef {import('@link-foundation/ui-store').ElementView} ElementView
+ * @typedef {import('@link-foundation/ui/store').Store} Store
+ * @typedef {import('@link-foundation/ui/store').ElementView} ElementView
  */
 
 /** The store argument, else the store of the closest provider. */

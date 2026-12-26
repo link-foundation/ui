@@ -1,5 +1,5 @@
 /**
- * Type declarations of `@link-foundation/ui-core/source`.
+ * Type declarations of `@link-foundation/ui/core/source`.
  */
 
 import type { Link } from 'links-notation';
@@ -13,7 +13,7 @@ import type {
   UiDocument,
   UiNode,
   Vocabulary,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 export type {
   SourceEdit,
@@ -21,7 +21,7 @@ export type {
   SourceOp,
   SourceSpan,
   SpanNode,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 export interface SourceOptions {
   vocabulary?: Vocabulary;

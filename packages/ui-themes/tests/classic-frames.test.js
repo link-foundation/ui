@@ -2,7 +2,7 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { readStyles, compileCss } from '@link-foundation/ui-style';
+import { readStyles, compileCss } from '@link-foundation/ui/style';
 import { frameStyle, corners, lines } from '../src/classic/frames.js';
 
 it('all 35 frames match the reviewed LiNo snapshot and share one opacity layer', async () => {

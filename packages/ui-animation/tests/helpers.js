@@ -6,8 +6,8 @@
 
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
-import { loadAnimations, tokenResolver } from '@link-foundation/ui-animation';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
+import { loadAnimations, tokenResolver } from '@link-foundation/ui/animation';
 
 const read = (url) => readFileSync(new URL(url, import.meta.url), 'utf8');
 

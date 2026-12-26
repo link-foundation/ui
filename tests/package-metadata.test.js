@@ -1,19 +1,22 @@
 import { describe, it, expect } from 'test-anywhere';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
 const lockJson = JSON.parse(readFileSync('package-lock.json', 'utf8'));
-const corePackageJson = JSON.parse(
-  readFileSync('packages/ui-core/package.json', 'utf8')
-);
-
-describe('workspace root metadata', () => {
-  it('is a private npm workspaces root named after the framework', () => {
+describe('framework metadata', () => {
+  it('has one public manifest and no workspace links', () => {
     expect(packageJson.name).toBe('@link-foundation/ui');
-    expect(packageJson.private).toBe(true);
-    expect(packageJson.workspaces).toEqual(['packages/*']);
-    expect(lockJson.name).toBe('@link-foundation/ui');
-    expect(lockJson.packages[''].name).toBe('@link-foundation/ui');
+    expect(packageJson.private).toBeUndefined();
+    expect(packageJson.workspaces).toBeUndefined();
+    expect(packageJson.publishConfig).toEqual({ access: 'public' });
+    expect(packageJson.license).toBe('Unlicense');
+    expect(lockJson.name).toBe(packageJson.name);
+    expect(lockJson.packages[''].name).toBe(packageJson.name);
+    expect(lockJson.packages[''].workspaces).toBeUndefined();
+    expect(lockJson.packages[''].bin).toEqual(packageJson.bin);
+    expect(Object.values(lockJson.packages).some((entry) => entry.link)).toBe(
+      false
+    );
   });
 
   it('points repository, homepage and bugs at link-foundation/ui', () => {
@@ -29,33 +32,37 @@ describe('workspace root metadata', () => {
     });
   });
 
-  it('ships nothing from the root', () => {
-    expect(packageJson.bin).toBeUndefined();
-    expect(packageJson.main).toBeUndefined();
-    expect(packageJson.files).toBeUndefined();
-    expect(lockJson.packages[''].bin).toBeUndefined();
-    expect(existsSync('bin')).toBe(false);
-    expect(existsSync('src/index.js')).toBe(false);
-  });
-});
-
-describe('@link-foundation/ui-core metadata', () => {
-  it('is a public package linked into the workspace', () => {
-    expect(corePackageJson.name).toBe('@link-foundation/ui-core');
-    expect(corePackageJson.private).toBeUndefined();
-    expect(corePackageJson.publishConfig).toEqual({ access: 'public' });
-    expect(corePackageJson.license).toBe('Unlicense');
-    expect(lockJson.packages['packages/ui-core'].name).toBe(
-      '@link-foundation/ui-core'
+  it('keeps all feature entries public and integration peers optional', () => {
+    const entries = Object.keys(packageJson.exports).filter(
+      (key) => key !== '.' && key.split('/').length === 2
     );
-    expect(lockJson.packages['node_modules/@link-foundation/ui-core']).toEqual({
-      resolved: 'packages/ui-core',
-      link: true,
-    });
-  });
-
-  it('publishes only the package runtime surface', () => {
-    expect(corePackageJson.files).toEqual(['src/', 'README.md', 'LICENSE']);
-    expect(corePackageJson.repository.directory).toBe('packages/ui-core');
+    expect(entries).toEqual([
+      './animation',
+      './charts',
+      './components',
+      './config',
+      './controls',
+      './convert',
+      './core',
+      './designer',
+      './devmode',
+      './dom',
+      './editor',
+      './i18n',
+      './import-dom',
+      './links',
+      './react',
+      './react-native',
+      './settings',
+      './sound',
+      './store',
+      './style',
+      './themes',
+      './tokens',
+      './vue',
+    ]);
+    for (const name of Object.keys(packageJson.peerDependencies)) {
+      expect(packageJson.peerDependenciesMeta[name].optional).toBe(true);
+    }
   });
 });

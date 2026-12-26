@@ -13,7 +13,7 @@ import {
   parseDiagram,
   setMermaidImporter,
   toMermaid,
-} from '@link-foundation/ui-components/diagrams';
+} from '@link-foundation/ui/components/diagrams';
 import { fixture } from './fixtures.js';
 
 /** A fresh window with both elements defined. */

@@ -178,7 +178,7 @@ they do not automatically apply every imported scale to every component.
 
 Automated theme conversion is implemented by [#48](../themes/material3.md):
 call `muiThemeToLino(options, { id: 'app-theme' })` from
-`@link-foundation/ui-themes`. Pass plain `createTheme` options, review both
+`@link-foundation/ui/themes`. Pass plain `createTheme` options, review both
 `lino` and `unmapped`, and load the result alongside `material3` and its
 parents. Unknown leaves, functions and arrays are reported, not executed;
 `components.*.styleOverrides`, `sx` and JSX need manual translation. The

@@ -24,7 +24,7 @@
  * nested object (`Tokens.Dark`) with the constants the mode changes.
  */
 
-import { values as coreValues } from '@link-foundation/ui-core';
+import { values as coreValues } from '@link-foundation/ui/core';
 import { upperCamel } from '../names.js';
 import {
   aliasReference,

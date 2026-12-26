@@ -12,7 +12,7 @@ export function vue(input) {
       contents: `<script setup>
 ${wrapperComments(input)}
 import { computed } from 'vue';
-import { UiView } from '@link-foundation/ui-vue';
+import { UiView } from '@link-foundation/ui/vue';
 const props = defineProps({ actions: { type: Object, default: () => ({}) } });
 const source = ${templateString(source)};
 const handlers = computed(() => ({ ${stubs(actions)}, ...props.actions }));

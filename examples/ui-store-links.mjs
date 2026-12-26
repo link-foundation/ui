@@ -1,5 +1,5 @@
-// A UI document of @link-foundation/ui-store kept in the associative links
-// storages of @link-foundation/ui-links: SQLite here, the same way in
+// A UI document of @link-foundation/ui/store kept in the associative links
+// storages of @link-foundation/ui/links: SQLite here, the same way in
 // memory, doublets-web, IndexedDB or behind a links server.
 // Run: node examples/ui-store-links.mjs
 import { DatabaseSync } from 'node:sqlite';
@@ -8,13 +8,13 @@ import {
   createSqlLinks,
   linksToLino,
   runQuery,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import {
   createStore,
   encodeDocument,
   readDocumentLinks,
   writeDocumentLinks,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 
 const store = createStore({
   text: `ok: button

@@ -4,7 +4,7 @@
 import {
   createDeepClient,
   createSyncedTriplets,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 const deep = createDeepClient(createSyncedTriplets());
 try {

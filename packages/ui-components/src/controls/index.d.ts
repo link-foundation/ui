@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 
-import type { Vocabulary } from '@link-foundation/ui-core';
+import type { Vocabulary } from '@link-foundation/ui/core';
 import type { BehaviorHandle, BehaviorOptions } from '../behavior/dom.d.ts';
 
 /* Control kinds */

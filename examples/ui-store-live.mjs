@@ -4,13 +4,13 @@ import {
   createLinksServer,
   createLinksNames,
   createMemoryLinks,
-} from '@link-foundation/ui-links';
-import { listenLinksWebSocket } from '@link-foundation/ui-links/websocket-server';
+} from '@link-foundation/ui/links';
+import { listenLinksWebSocket } from '@link-foundation/ui/links/websocket-server';
 import {
   createStore,
   encodeDocument,
   writeDocumentLinks,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 import { defaultMounts } from '../scripts/serve-static.mjs';
 import { startStaticServer } from '../scripts/lib/static-server.mjs';
 

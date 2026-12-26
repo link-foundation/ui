@@ -8,7 +8,7 @@ import { describe, it, expect } from 'test-anywhere';
 import {
   dockLayout,
   dockLayoutFromLinks,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 import { memoryStorage, mountLayout, press, tabTitles } from './helpers.js';
 
 const DESIGNER = `designer: dock

@@ -3,5 +3,5 @@ export {
   importHtml,
   importDom,
   mapHtmlElement,
-} from '@link-foundation/ui-import-dom';
-export { htmlVocabulary } from '@link-foundation/ui-import-dom';
+} from '@link-foundation/ui/import-dom';
+export { htmlVocabulary } from '@link-foundation/ui/import-dom';

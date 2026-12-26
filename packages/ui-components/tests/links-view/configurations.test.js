@@ -279,7 +279,7 @@ it(
 
 it('exports a DOM-free package subpath and nonthrowing code parser', async () => {
   const api =
-    await import('@link-foundation/ui-components/links-view/configurations');
+    await import('@link-foundation/ui/components/links-view/configurations');
   assert.equal(api.codeAt(2, 80n), '22 22');
   assert.deepEqual(parseCode('01 20'), { links: sample });
   assert.deepEqual(parseCode('01 30'), {

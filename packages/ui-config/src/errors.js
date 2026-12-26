@@ -41,7 +41,7 @@ export function check(condition, code, message) {
  * @param {'error'|'warning'|'info'} severity
  * @param {string} message
  * @param {Record<string, unknown>} [at]
- * @returns {import('@link-foundation/ui-core').Diagnostic}
+ * @returns {import('@link-foundation/ui/core').Diagnostic}
  */
 export const diagnostic = (code, severity, message, at = {}) => ({
   code,

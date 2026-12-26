@@ -4,14 +4,14 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { Parser } from 'links-notation';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   collapseCss,
   htmlVocabulary,
   importHtml,
   parseStyle,
   styleLink,
-} from '@link-foundation/ui-convert';
+} from '@link-foundation/ui/convert';
 import { fixtures } from './helpers.js';
 
 const fixture = (name) => fixtures().find((f) => f.name === name);

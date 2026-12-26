@@ -13,7 +13,7 @@ export const CONFIG_ORIGIN = 'config';
 /**
  * Make the store element hold the resolved value of one target.
  * @param {ReturnType<typeof import('./config.js').createConfig>} config
- * @param {import('@link-foundation/ui-store').Store} store
+ * @param {import('@link-foundation/ui/store').Store} store
  * @param {{ id: string, name: string, key: string|null, mode: string }} t
  */
 function applyTarget(config, store, t) {
@@ -50,7 +50,7 @@ function applyTarget(config, store, t) {
 /**
  * Apply the resolved configuration to a store now and after every change.
  * @param {ReturnType<typeof import('./config.js').createConfig>} config
- * @param {import('@link-foundation/ui-store').Store} store
+ * @param {import('@link-foundation/ui/store').Store} store
  * @param {{ origin?: string, label?: string|null }} [options]
  * @returns {() => void}  stops following the configuration
  */

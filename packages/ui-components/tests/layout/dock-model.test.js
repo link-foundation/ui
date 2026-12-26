@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { Parser } from 'links-notation';
-import { parse, parseNested } from '@link-foundation/ui-core';
+import { parse, parseNested } from '@link-foundation/ui/core';
 import {
   activatePanel,
   closePanel,
@@ -18,7 +18,7 @@ import {
   openPanelIds,
   restorePanel,
   updateRegion,
-} from '@link-foundation/ui-components';
+} from '@link-foundation/ui/components';
 
 const DESIGNER = `designer-shell: dock
   persist 'designer.layout'

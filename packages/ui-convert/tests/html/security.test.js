@@ -8,7 +8,7 @@ import {
   importDom,
   importHtml,
   isEventAttribute,
-} from '@link-foundation/ui-convert';
+} from '@link-foundation/ui/convert';
 import { domFragment, fixtures } from './helpers.js';
 
 const unsafe = fixtures().find((f) => f.name === 'unsafe').html;

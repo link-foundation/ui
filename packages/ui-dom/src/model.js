@@ -6,7 +6,7 @@
  * properties.
  */
 
-import { defaultVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary } from '@link-foundation/ui/core';
 
 const VOCABULARY = defaultVocabulary();
 
@@ -14,8 +14,8 @@ const VOCABULARY = defaultVocabulary();
 export const vocabulary = () => VOCABULARY;
 
 /**
- * @typedef {import('@link-foundation/ui-core').RawValue} RawValue
- * @typedef {import('@link-foundation/ui-core').UiProperty} UiProperty
+ * @typedef {import('@link-foundation/ui/core').RawValue} RawValue
+ * @typedef {import('@link-foundation/ui/core').UiProperty} UiProperty
  *
  * @typedef {object} Element
  * @property {string} id  the store ID (`data-link-id`)

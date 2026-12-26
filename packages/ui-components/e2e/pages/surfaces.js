@@ -1,6 +1,6 @@
 /* global document, window */
-import { format, parse } from '@link-foundation/ui-core';
-import { loadTheme } from '@link-foundation/ui-themes';
+import { format, parse } from '@link-foundation/ui/core';
+import { loadTheme } from '@link-foundation/ui/themes';
 import { mountControls } from '../../src/controls/index.js';
 import '../../src/layout/index.js';
 

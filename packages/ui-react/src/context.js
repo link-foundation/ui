@@ -16,7 +16,7 @@ import {
 import { createActionRegistry } from './actions.js';
 
 /**
- * @typedef {import('@link-foundation/ui-store').Store} Store
+ * @typedef {import('@link-foundation/ui/store').Store} Store
  * @typedef {ReturnType<typeof createActionRegistry>} ActionRegistry
  * @typedef {{store: Store|null, registry: ActionRegistry|null}} UiContextValue
  */

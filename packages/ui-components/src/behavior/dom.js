@@ -1,5 +1,5 @@
 /**
- * `@link-foundation/ui-components/behavior/dom`: behaviour on top of the
+ * `@link-foundation/ui/components/behavior/dom`: behaviour on top of the
  * ui-dom renderer. `mountBehavior(container, text, options)` mounts a
  * document like ui-dom `mountDocument` and
  *
@@ -16,7 +16,7 @@
  * `disclosure-machine`).
  */
 
-import { getKind, mountDocument, defineKind } from '@link-foundation/ui-dom';
+import { getKind, mountDocument, defineKind } from '@link-foundation/ui/dom';
 import { bindMachine } from '../a11y/bind-machine.js';
 import { checkHandler, createActionRegistry } from './actions.js';
 import { diagnostic } from './diagnostics.js';
@@ -163,8 +163,8 @@ function storeHost(state, container) {
  * @property {import('./interpret.js').Clock} [clock]
  *
  * @typedef {object} BehaviorHandle
- * @property {import('@link-foundation/ui-store').Store} store
- * @property {ReturnType<typeof import('@link-foundation/ui-dom').render>} handle
+ * @property {import('@link-foundation/ui/store').Store} store
+ * @property {ReturnType<typeof import('@link-foundation/ui/dom').render>} handle
  * @property {import('./actions.js').ActionRegistry} registry
  * @property {object[]} diagnostics
  * @property {(id: string) => import('./interpret.js').Service | null}

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ui-components basic controls</title>
     <!--
-      No bundler: the workspace packages load as ES modules from their src/
+      No bundler: the framework modules load as ES modules from their src/
       folders. Serve the repository with `node scripts/serve-static.mjs` and
       open http://127.0.0.1:4173/packages/ui-components/e2e/pages/controls.html
     -->
@@ -16,16 +16,16 @@
           "@floating-ui/core": "/node_modules/@floating-ui/core/dist/floating-ui.core.mjs",
           "@floating-ui/utils": "/node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs",
           "@floating-ui/utils/dom": "/node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs",
-          "@link-foundation/ui-core": "/packages/ui-core/src/index.js",
-          "@link-foundation/ui-store": "/packages/ui-store/src/index.js",
-          "@link-foundation/ui-store/memory": "/packages/ui-store/src/memory.js",
-          "@link-foundation/ui-style": "/packages/ui-style/src/index.js",
-          "@link-foundation/ui-tokens": "/packages/ui-tokens/src/index.js",
-          "@link-foundation/ui-tokens/themes": "/packages/ui-tokens/src/themes/index.js",
-          "@link-foundation/ui-dom": "/packages/ui-dom/src/index.js",
-          "@link-foundation/ui-components/controls": "/packages/ui-components/src/controls/index.js",
-          "@link-foundation/ui-components/a11y": "/packages/ui-components/src/a11y/index.js",
-          "@link-foundation/ui-components/icons": "/packages/ui-components/src/icons/index.js",
+          "@link-foundation/ui/core": "/packages/ui-core/src/index.js",
+          "@link-foundation/ui/store": "/packages/ui-store/src/index.js",
+          "@link-foundation/ui/store/memory": "/packages/ui-store/src/memory.js",
+          "@link-foundation/ui/style": "/packages/ui-style/src/index.js",
+          "@link-foundation/ui/tokens": "/packages/ui-tokens/src/index.js",
+          "@link-foundation/ui/tokens/themes": "/packages/ui-tokens/src/themes/index.js",
+          "@link-foundation/ui/dom": "/packages/ui-dom/src/index.js",
+          "@link-foundation/ui/components/controls": "/packages/ui-components/src/controls/index.js",
+          "@link-foundation/ui/components/a11y": "/packages/ui-components/src/a11y/index.js",
+          "@link-foundation/ui/components/icons": "/packages/ui-components/src/icons/index.js",
           "links-notation": "/node_modules/links-notation/dist/index.js"
         }
       }
@@ -140,14 +140,14 @@
       <div id="stories"></div>
     </main>
     <script type="module">
-      import '@link-foundation/ui-components/icons';
+      import '@link-foundation/ui/components/icons';
       import {
         mountControls,
         parseCatalog,
         parseStories,
         storiesDocument,
-      } from '@link-foundation/ui-components/controls';
-      import { bindKeys } from '@link-foundation/ui-components/a11y';
+      } from '@link-foundation/ui/components/controls';
+      import { bindKeys } from '@link-foundation/ui/components/a11y';
 
       const MESSAGES = {
         en: {

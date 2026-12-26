@@ -43,7 +43,7 @@ import {
   paramLink,
   unsupportedProp,
 } from '../components/import.js';
-import { TEXT } from '@link-foundation/ui-import-dom/tree';
+import { TEXT } from '@link-foundation/ui/import-dom/tree';
 import { EXPRESSION } from '../jsx/parse.js';
 import { parseVue } from './parse.js';
 

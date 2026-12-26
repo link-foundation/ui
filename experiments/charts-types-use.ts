@@ -4,8 +4,8 @@ import {
   chartToLino,
   ChartSpecError,
   type UiChartElement,
-} from '@link-foundation/ui-components';
-import { toEChartsOption } from '@link-foundation/ui-components/charts/echarts';
+} from '@link-foundation/ui/components';
+import { toEChartsOption } from '@link-foundation/ui/components/charts/echarts';
 const spec = parseChart('(a: gauge (value 3))');
 const text: string = chartToLino(spec);
 defineChartElements(window);

@@ -1,5 +1,5 @@
 /**
- * @link-foundation/ui-animation: animations written in Links Notation — a
+ * @link-foundation/ui/animation: animations written in Links Notation — a
  * declarative model of keyframe tracks, easings, springs, effects,
  * timelines and state triggers; a pure, seeded sampler; safety validators
  * (persistent fill, WCAG 2.3.1 flashes, reduced motion); a Web Animations

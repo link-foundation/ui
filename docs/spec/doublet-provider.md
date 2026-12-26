@@ -10,7 +10,7 @@ import {
   createNetworkPresentation,
   createDoubletProvider,
   doubletToSvg,
-} from '@link-foundation/ui-components/links-view';
+} from '@link-foundation/ui/components/links-view';
 
 const presentation = createNetworkPresentation(createDoubletProvider());
 await presentation.update({

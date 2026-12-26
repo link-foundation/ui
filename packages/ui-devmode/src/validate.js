@@ -2,7 +2,7 @@ import {
   defaultVocabulary,
   parseLinks,
   valueMatches,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 const TYPES = ['color', 'dimension', 'duration', 'number', 'boolean'];
 

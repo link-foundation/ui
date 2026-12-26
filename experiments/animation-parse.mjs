@@ -1,5 +1,5 @@
 // How ui-core `parse` projects the animation samples.
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 const text = `(panel-enter: animation
   (duration 300ms)
   (easing (cubic-bezier 0.2 0 0 1))

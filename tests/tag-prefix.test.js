@@ -14,11 +14,8 @@ describe('tag prefix logic', () => {
     );
   });
 
-  it('defaults to "<package>@" in the npm workspaces root', () => {
-    const env = { RELEASE_PACKAGE: '@link-foundation/ui-core' };
-    expect(buildReleaseTag('1.0.0', { jsRoot: '.', env })).toBe(
-      '@link-foundation/ui-core@1.0.0'
-    );
+  it('uses the root version tag without an explicit override', () => {
+    expect(buildReleaseTag('1.0.0', { jsRoot: '.' })).toBe('v1.0.0');
   });
 
   it('auto-detects "js_v" prefix for multi-language repos', () => {

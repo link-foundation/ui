@@ -1,6 +1,6 @@
 import { URL } from 'node:url';
 import { writeFile } from 'node:fs/promises';
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 const rows = [
   [
     'Button',

@@ -10,7 +10,7 @@ import { readAsset } from './read-asset.js';
  * reacts to its commands.
  */
 
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 import { INSPECTOR_CSS } from './inspector-css.js';
 
 /** The width of the panel, in CSS pixels. */

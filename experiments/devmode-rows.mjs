@@ -1,7 +1,7 @@
 // Dev mode experiment: the property rows of the sample elements.
 import { readFileSync } from 'node:fs';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 import { propertyRows } from '../packages/ui-devmode/src/model.js';
 
 const text = readFileSync(

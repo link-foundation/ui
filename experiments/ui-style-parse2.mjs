@@ -1,4 +1,4 @@
-import { parse, values } from '@link-foundation/ui-core';
+import { parse, values } from '@link-foundation/ui/core';
 const t = `(card-style: style
   (selector (type card) (within (type dialog)))
   (padding (token space.medium))

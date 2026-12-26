@@ -1,8 +1,8 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { transform } from 'esbuild';
-import { buildCss } from '@link-foundation/ui-dom';
-import { loadTheme } from '@link-foundation/ui-themes';
+import { buildCss } from '@link-foundation/ui/dom';
+import { loadTheme } from '@link-foundation/ui/themes';
 
 it('HIG material selectors and theme-root alternatives minify without CSS syntax warnings', async () => {
   const css = buildCss({

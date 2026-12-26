@@ -2,8 +2,8 @@ import { URL } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { createStore } from '@link-foundation/ui-store';
-import { parse } from '@link-foundation/ui-core';
+import { createStore } from '@link-foundation/ui/store';
+import { parse } from '@link-foundation/ui/core';
 import {
   canvasToSource,
   sourceToStore,

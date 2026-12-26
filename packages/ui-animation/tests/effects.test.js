@@ -14,7 +14,7 @@ import {
   registerEffect,
   sample,
   seededRandom,
-} from '@link-foundation/ui-animation';
+} from '@link-foundation/ui/animation';
 
 const SOURCE = fileURLToPath(new URL('../src/', import.meta.url));
 

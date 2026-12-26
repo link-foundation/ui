@@ -13,7 +13,7 @@ import { atom, elementOf } from './model.js';
 import { applyThemes, themeRegistry } from './themes.js';
 
 /**
- * @typedef {import('@link-foundation/ui-store').Store} Store
+ * @typedef {import('@link-foundation/ui/store').Store} Store
  *
  * @typedef {object} RenderOptions
  * @property {Map<string, import('./kinds.js').KindSpec>|

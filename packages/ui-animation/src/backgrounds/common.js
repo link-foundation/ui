@@ -1,4 +1,4 @@
-import { createEffectGovernor } from '@link-foundation/ui-themes/classic/materials';
+import { createEffectGovernor } from '@link-foundation/ui/themes/classic/materials';
 
 let nextLayerId = 0;
 

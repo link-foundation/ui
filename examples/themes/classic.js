@@ -1,8 +1,8 @@
 /* global document, window */
-import { formatLinks, loadVocabulary } from '@link-foundation/ui-core';
-import { mountDocument, defineKind } from '@link-foundation/ui-dom';
-import { loadTheme, listThemes } from '@link-foundation/ui-themes';
-import { readStyles, compileCss } from '@link-foundation/ui-style';
+import { formatLinks, loadVocabulary } from '@link-foundation/ui/core';
+import { mountDocument, defineKind } from '@link-foundation/ui/dom';
+import { loadTheme, listThemes } from '@link-foundation/ui/themes';
+import { readStyles, compileCss } from '@link-foundation/ui/style';
 import { classicThemes } from '../../packages/ui-themes/src/classic/catalog.js';
 import {
   frameStyle,

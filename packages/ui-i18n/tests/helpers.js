@@ -5,14 +5,14 @@
 
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 import {
   createLocalizer,
   i18nVocabulary,
   mergeCatalogs,
   readCatalogs,
-} from '@link-foundation/ui-i18n';
+} from '@link-foundation/ui/i18n';
 
 /** The text of `locales/ui.lino`. */
 export const uiCatalogText = () =>

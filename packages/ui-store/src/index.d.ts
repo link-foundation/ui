@@ -1,5 +1,5 @@
 /**
- * Type declarations of `@link-foundation/ui-store` (see README.md).
+ * Type declarations of `@link-foundation/ui/store` (see README.md).
  */
 
 import type {
@@ -9,7 +9,7 @@ import type {
   UiDocument,
   UiNode,
   UiProperty,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 /** A node to insert: every field but `kind` (or `unknown`) may be left out. */
 export interface NodeInput {
@@ -260,7 +260,7 @@ export function openDoubletsWeb(
 
 /**
  * A storage with the doublets interface (the storages of
- * `@link-foundation/ui-links`, doublets-web's `UnitedLinks` through its
+ * `@link-foundation/ui/links`, doublets-web's `UnitedLinks` through its
  * ui-links adapter, a synced client).
  */
 export interface DoubletsStorageLike extends UnitedLinksLike {

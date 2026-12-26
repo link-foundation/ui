@@ -5,7 +5,7 @@
  * optional dependency, loaded only when asked for, and is not required.
  * A bare import the map does not name fails in the browser before anything
  * is drawn (#133: the chart and diagram readers import
- * `@link-foundation/ui-core`).
+ * `@link-foundation/ui/core`).
  */
 
 import { describe, it, expect } from 'test-anywhere';

@@ -1,10 +1,10 @@
 /**
- * Type declarations of `@link-foundation/ui-devmode/model`: the pure model
+ * Type declarations of `@link-foundation/ui/devmode/model`: the pure model
  * of the inspector (outline, property rows, edits).
  */
 
 // Resolve declarations through package exports in TypeScript and Deno alike.
-import type { DevModePolicy, WritableLayer } from '@link-foundation/ui-devmode';
+import type { DevModePolicy, WritableLayer } from '@link-foundation/ui/devmode';
 
 export const READ_ONLY_LAYERS: readonly ['defaults', 'theme', 'site'];
 

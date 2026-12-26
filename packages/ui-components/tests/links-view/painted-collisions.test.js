@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   doubletGeometry,
   scorePaintedCollisions as score,
-} from '@link-foundation/ui-components/links-view';
+} from '@link-foundation/ui/components/links-view';
 
 const point = (x, y) => ({ x, y });
 const line = (x, y, xx, yy) => {

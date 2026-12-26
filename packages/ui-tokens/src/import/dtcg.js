@@ -18,7 +18,7 @@
  * `$extends`.
  */
 
-import { formatLinks, values as coreValues } from '@link-foundation/ui-core';
+import { formatLinks, values as coreValues } from '@link-foundation/ui/core';
 import { DTCG_EXTENSION } from '../export/dtcg.js';
 import {
   COMPOSITE_FIELDS,

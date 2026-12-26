@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { readSchema, toShareHash } from '@link-foundation/ui-settings';
+import { readSchema, toShareHash } from '@link-foundation/ui/settings';
 import { createSettingsPanel } from '../../src/settings/index.js';
 
 const { schema } = readSchema(`s: schema

@@ -1,4 +1,4 @@
-# @link-foundation/ui-core
+# @link-foundation/ui/core
 
 Core of the associative UI framework [`link-foundation/ui`](https://github.com/link-foundation/ui).
 
@@ -9,7 +9,7 @@ an element tree, following the specification in
 It does not use regular expressions; the parsing is done by `links-notation`.
 
 ```sh
-npm install @link-foundation/ui-core
+npm install @link-foundation/ui
 ```
 
 ## Three forms, one tree
@@ -44,7 +44,7 @@ lines inside parentheses; the parser accepts both:
 All three give the same tree:
 
 ```js
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 
 const doc = parse(text);
 console.log(JSON.stringify(doc.roots[0], null, 2));
@@ -95,13 +95,13 @@ alone do not make it throw.
 
 `format` writes a document from its tree, so `#` comments and layout are not
 kept. To change a document a person wrote, edit its text in place with
-`@link-foundation/ui-core/source`. Each edit changes only the bytes it must,
+`@link-foundation/ui/core/source`. Each edit changes only the bytes it must,
 and is checked: the new text must parse to the tree the same change gives on
 `parse(text)`, otherwise nothing is changed and `{ ok: false, error }` is
 returned.
 
 ```js
-import { setProp, applyOpsToSource } from '@link-foundation/ui-core/source';
+import { setProp, applyOpsToSource } from '@link-foundation/ui/core/source';
 
 const text = `# primary action
 (ok: button
@@ -167,7 +167,7 @@ ok: button
 `parse` keeps it in `properties` and `format` writes it back in all three
 forms. The links store of
 [link-foundation/ui#16](https://github.com/link-foundation/ui/issues/16)
-(`@link-foundation/ui-store`) keeps it too: text → store → text, its
+(`@link-foundation/ui/store`) keeps it too: text → store → text, its
 operation log written as Links Notation and replayed, and undo/redo
 (`packages/ui-store/tests/note.test.js`).
 
@@ -178,7 +178,7 @@ namespace types them with the property types of the vocabulary
 ([`values.md`](https://github.com/link-foundation/ui/blob/main/docs/spec/values.md)):
 
 ```js
-import { parse, values } from '@link-foundation/ui-core';
+import { parse, values } from '@link-foundation/ui/core';
 
 values.typeValue('16px', { type: 'dimension' }).value;
 // { type: 'dimension', value: 16, unit: 'px' }
@@ -253,7 +253,7 @@ there and back changes no channel by more than 0.001.
 | `UI_DIALECT_VERSION`, `SPEC_VERSION`      | `'ui-dialect/0'`.                                                                                                                                                          |
 
 Type declarations are in [`src/index.d.ts`](src/index.d.ts) and, for
-`@link-foundation/ui-core/source`, [`src/source.d.ts`](src/source.d.ts).
+`@link-foundation/ui/core/source`, [`src/source.d.ts`](src/source.d.ts).
 
 The wider design is described in
 [`docs/ARCHITECTURE.md`](https://github.com/link-foundation/ui/blob/main/docs/ARCHITECTURE.md).

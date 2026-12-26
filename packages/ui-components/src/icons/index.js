@@ -2,7 +2,7 @@
  * Icons: the own CC0-1.0 set, the icon registry, the `ui-icon` element and
  * the `icon` kind of the ui-dom renderer. The adapters for Lucide, Tabler
  * and Material Symbols are separate entry points
- * (`@link-foundation/ui-components/icons/adapters/<set>`), so their
+ * (`@link-foundation/ui/components/icons/adapters/<set>`), so their
  * optional peer packages load only when used.
  */
 

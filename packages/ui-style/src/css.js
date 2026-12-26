@@ -10,7 +10,7 @@
  * written by ui-core `values.toCss`: no free text, and never `url(`.
  */
 
-import { cssVariable } from '@link-foundation/ui-tokens';
+import { cssVariable } from '@link-foundation/ui/tokens';
 import { STATE_CSS, conditionsCss } from './conditions.js';
 import { flatten } from './match.js';
 import { materialCss } from './materials.js';

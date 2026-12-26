@@ -1,6 +1,6 @@
 // Probe: how ui-core parses `(icon close)` and `(icon (set lucide) (name check))`
 // (the `icon` kind is not in docs/spec/vocabulary.lino yet).
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 const text = `(app: document
   (icon close)
   (ok: icon (set lucide) (name check) (label 'Done')))`;

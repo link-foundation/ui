@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { readSchema } from '@link-foundation/ui-settings';
+import { readSchema } from '@link-foundation/ui/settings';
 import * as settings from '../../src/settings/index.js';
 
 const { schema } = readSchema(`left: section

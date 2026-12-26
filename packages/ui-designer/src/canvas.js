@@ -1,5 +1,5 @@
 /** Pointer capture commits a whole drag, resize or marquee as one transaction. */
-import { isLocked } from '@link-foundation/ui-devmode/model';
+import { isLocked } from '@link-foundation/ui/devmode/model';
 import { insertElement, moveElements, selectedRoots } from './commands.js';
 import { nudgeElements, resizeElement } from './geometry.js';
 import { marquee, normalizedRect } from './selection.js';

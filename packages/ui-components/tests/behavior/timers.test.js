@@ -9,7 +9,7 @@ import {
   createMachine,
   createManualClock,
   interpret,
-} from '@link-foundation/ui-components/behavior';
+} from '@link-foundation/ui/components/behavior';
 
 const disclosure = (clock) =>
   interpret(createMachine(DISCLOSURE_MACHINE), {

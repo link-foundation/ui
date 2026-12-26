@@ -1,7 +1,7 @@
 /* global document, window, localStorage, structuredClone */
-import { formatLinks, parse, format } from '@link-foundation/ui-core';
-import { loadTheme } from '@link-foundation/ui-themes';
-import { mountDocument } from '@link-foundation/ui-dom';
+import { formatLinks, parse, format } from '@link-foundation/ui/core';
+import { loadTheme } from '@link-foundation/ui/themes';
+import { mountDocument } from '@link-foundation/ui/dom';
 import { CONTROL_KIND_SPECS } from '../../packages/ui-components/src/controls/index.js';
 
 const base = await loadTheme('base');

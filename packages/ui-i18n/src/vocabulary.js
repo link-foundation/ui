@@ -12,7 +12,7 @@
  * `unknown-sublink` warning); everything in this package reads both forms.
  */
 
-import { defaultVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary } from '@link-foundation/ui/core';
 import { MESSAGE_HEAD } from './message.js';
 
 /** Props added to the `document` kind. */
@@ -24,7 +24,7 @@ export const ROOT_PROPS = Object.freeze({
 
 /**
  * A copy of `base` with the i18n props. `base` is not changed.
- * @param {import('@link-foundation/ui-core').Vocabulary} [base]
+ * @param {import('@link-foundation/ui/core').Vocabulary} [base]
  */
 export function i18nVocabulary(base = defaultVocabulary()) {
   const kinds = new Map();

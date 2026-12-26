@@ -6,7 +6,7 @@ import {
   createMemoryLinks,
   createSyncedLinks,
   allLinks,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 const server = createLinksServer({ links: createMemoryLinks() });
 const a = createSyncedLinks({ transport: connectInProcess(server) });

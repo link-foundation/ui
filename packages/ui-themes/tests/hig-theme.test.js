@@ -8,7 +8,7 @@ import {
   compileThemeCss,
   contrastRatio,
   resolveThemeTokens,
-} from '@link-foundation/ui-tokens/themes';
+} from '@link-foundation/ui/tokens/themes';
 
 for (const id of ['hig', 'hig-ios', 'hig-macos']) {
   it(`${id} loads without diagnostics and passes every pair in combined modes`, async () => {
