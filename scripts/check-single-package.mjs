@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Keep the npm release boundary at the repository root (issue #356). */
+/** Keep the npm release boundary at the repository root. */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

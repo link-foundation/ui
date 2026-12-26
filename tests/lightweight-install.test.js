@@ -24,7 +24,7 @@ const components = createRequire(import.meta.url);
 const jsdom = pathToFileURL(components.resolve('jsdom')).href;
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
-// Pack each production dependency once, even if used by multiple features.
+// Share each production dependency archive across features.
 const archives = mkdtempSync(join(tmpdir(), 'ui-archives-'));
 const tarballs = new Map();
 function recordArchive(id, filename) {
