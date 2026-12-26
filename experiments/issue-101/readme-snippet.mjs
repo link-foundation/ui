@@ -4,7 +4,7 @@ import {
   createMemoryLinks,
   createSyncedLinks,
   linksToLino,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 const server = createLinksServer({
   links: createMemoryLinks(),
   autoCreate: true,

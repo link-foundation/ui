@@ -89,7 +89,7 @@ jobs:
           path: examples/universal-app/dist
           if-no-files-found: error
 
-  # examples/react: the Vite + React app of @link-foundation/ui-react.
+  # examples/react: the Vite + React app of @link-foundation/ui/react.
   react-example:
     name: Build ui-react example
     runs-on: ubuntu-24.04

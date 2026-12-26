@@ -8,7 +8,7 @@ import {
   announce,
   clearAnnouncements,
   liveRegion,
-} from '@link-foundation/ui-components/a11y';
+} from '@link-foundation/ui/components/a11y';
 import { createDom } from '../support/dom.js';
 
 describe('announce', () => {

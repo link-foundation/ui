@@ -1,4 +1,4 @@
-import { merge } from '@link-foundation/ui-settings';
+import { merge } from '@link-foundation/ui/settings';
 import { fieldVisible } from './conditions.js';
 import { buildPanelModel, availableTabs, selectedTab } from './panel-model.js';
 

@@ -4,14 +4,14 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 import {
   createLocalizer,
   i18nVocabulary,
   message,
   resolveText,
-} from '@link-foundation/ui-i18n';
+} from '@link-foundation/ui/i18n';
 import { catalogs, setup } from './helpers.js';
 
 const close = { type: 'message', key: 'ui.dialog.close' };

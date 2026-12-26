@@ -2,7 +2,7 @@ import { URL, fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 // The same helper as `import { isUiCustomElement } from
-// '@link-foundation/ui-vue'`, read from the workspace source.
+// '@link-foundation/ui/vue'`, read from the workspace source.
 import { isUiCustomElement } from '../../packages/ui-vue/src/custom-elements.js';
 
 const packages = fileURLToPath(new URL('../../packages/', import.meta.url));
@@ -22,16 +22,16 @@ export default defineConfig({
     // published packages would be from node_modules.
     alias: [
       {
-        find: '@link-foundation/ui-tokens/themes',
+        find: '@link-foundation/ui/tokens/themes',
         replacement: `${packages}ui-tokens/src/themes/index.js`,
       },
       {
-        find: /^@link-foundation\/(ui-[a-z]+)$/,
-        replacement: `${packages}$1/src/index.js`,
+        find: /^@link-foundation\/ui\/([a-z-]+)$/,
+        replacement: `${packages}ui-$1/src/index.js`,
       },
       {
-        find: /^@link-foundation\/(ui-[a-z]+)\/([a-z-]+)$/,
-        replacement: `${packages}$1/src/$2.js`,
+        find: /^@link-foundation\/ui\/([a-z-]+)\/([a-z-]+)$/,
+        replacement: `${packages}ui-$1/src/$2.js`,
       },
     ],
     // Their dependencies are installed here: one Vue, one parser.

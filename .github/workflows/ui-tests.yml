@@ -73,7 +73,7 @@ jobs:
         run: npm run example:web:build
 
       - name: Build documentation site
-        run: npm run build --workspace @link-foundation/ui-site
+        run: npm run site:build
 
       # The icon gallery loads the generated sets from the gitignored dist/.
       - name: Build icon sets
@@ -82,7 +82,7 @@ jobs:
           node scripts/build-icons.mjs --names packages/ui-components/examples/inline-icons.lino --out packages/ui-components/dist/icons/inline
 
       - name: Build foreign dev mode and unpacked extension
-        run: npm run build --workspace @link-foundation/ui-devmode-extension
+        run: npm run build:extension
 
       - name: Install Expo example dependencies
         run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/react-native --no-audit --no-fund

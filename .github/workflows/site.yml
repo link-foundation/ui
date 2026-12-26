@@ -49,11 +49,11 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Build site
-        run: npm run build --workspace @link-foundation/ui-site
+        run: npm run site:build
         env:
           GITHUB_PAGES: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       - name: Test content, links and HTML output
-        run: npm test --workspace @link-foundation/ui-site
+        run: npm run site:test
       - name: Upload GitHub Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: ./.github/actions/artifact-transport

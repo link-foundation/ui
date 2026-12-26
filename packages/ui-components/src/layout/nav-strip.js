@@ -1,6 +1,6 @@
 /** Logical edge detection uses geometry, independent of RTL scrollLeft models. */
 import { attachScrollNavigation } from './scroll-navigation.js';
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import {
   atomOf,
   controllerOf,

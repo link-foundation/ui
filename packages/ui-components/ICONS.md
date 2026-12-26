@@ -11,9 +11,9 @@ dependencies. The included slugs are `discord`, `github`, `habr`,
 import {
   createStaticSource,
   registerIconSet,
-} from '@link-foundation/ui-components/icons';
-import telegram from '@link-foundation/ui-components/icons/brand/telegram';
-import youtube from '@link-foundation/ui-components/icons/brand/youtube';
+} from '@link-foundation/ui/components/icons';
+import telegram from '@link-foundation/ui/components/icons/brand/telegram';
+import youtube from '@link-foundation/ui/components/icons/brand/youtube';
 
 registerIconSet(
   'brand',
@@ -39,8 +39,8 @@ withdrawn icons such as LinkedIn.
 Register the optional `simple-icons` peer package as the `brand` set:
 
 ```js
-import { registerIconSet } from '@link-foundation/ui-components/icons';
-import { createSimpleIconsSource } from '@link-foundation/ui-components/icons/adapters/simple-icons';
+import { registerIconSet } from '@link-foundation/ui/components/icons';
+import { createSimpleIconsSource } from '@link-foundation/ui/components/icons/adapters/simple-icons';
 registerIconSet('brand', createSimpleIconsSource());
 ```
 

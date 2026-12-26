@@ -17,7 +17,7 @@
  * parser); this module never parses Links Notation itself.
  */
 
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 
 /** The kind of the policy link. */
 export const POLICY_KIND = 'dev-mode';

@@ -3,7 +3,7 @@ import {
   format,
   parseLinks,
   formatLinks,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { readFileSync } from 'node:fs';
 const t = readFileSync(
   'docs/case-studies/issue-1/samples/overrides.lino',

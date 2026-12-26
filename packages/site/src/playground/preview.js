@@ -1,10 +1,10 @@
 /** Validated inspector changes update the preview store and preserve source text. */
-import { format } from '@link-foundation/ui-core';
-import { applyOpsToSource } from '@link-foundation/ui-core/source';
-import { createStore } from '@link-foundation/ui-store';
-import { createConfig } from '@link-foundation/ui-config';
-import { render } from '@link-foundation/ui-dom';
-import { mountDevMode } from '@link-foundation/ui-devmode';
+import { format } from '@link-foundation/ui/core';
+import { applyOpsToSource } from '@link-foundation/ui/core/source';
+import { createStore } from '@link-foundation/ui/store';
+import { createConfig } from '@link-foundation/ui/config';
+import { render } from '@link-foundation/ui/dom';
+import { mountDevMode } from '@link-foundation/ui/devmode';
 import { siteVocabulary } from '../kinds.js';
 import { validateDocument } from './validate.js';
 export function createPreview({

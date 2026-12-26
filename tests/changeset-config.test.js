@@ -73,27 +73,6 @@ function cleanupLinkedFixture(cwd, links, failure) {
   });
 }
 
-/**
- * Copy the ui-core manifest and a ui-core changeset into the fixture. The npm
- * workspaces root is private; releases version the publishable workspace
- * package only.
- */
-function writeWorkspaceFixture(cwd) {
-  const packageDir = join(cwd, 'packages/ui-core');
-  mkdirSync(packageDir, { recursive: true });
-  const packageManifest = readFileSync(
-    'packages/ui-core/package.json',
-    'utf8'
-  ).replaceAll('\r\n', '\n');
-  writeFileSync(join(packageDir, 'package.json'), packageManifest);
-  const pkg = JSON.parse(packageManifest);
-  writeFileSync(
-    join(cwd, '.changeset/release-check.md'),
-    `---\n"${pkg.name}": patch\n---\n\nCheck release versioning.\n`
-  );
-  return { packageDir, pkg };
-}
-
 function prepareReleaseFixture() {
   // npx resolves the working directory, including macOS's /var alias.
   const cwd = mkdtempSync(join(realpathSync(tmpdir()), 'changeset-version-'));
@@ -104,7 +83,6 @@ function prepareReleaseFixture() {
   ];
   for (const file of [
     'package.json',
-    // Changesets detects npm workspaces through the npm lock file.
     'package-lock.json',
     'deno.json',
     'deno.lock',
@@ -120,8 +98,11 @@ function prepareReleaseFixture() {
     '\n'
   );
   writeFileSync(join(cwd, 'package.json'), manifest);
-  const rootVersion = JSON.parse(manifest).version;
-  const { packageDir, pkg } = writeWorkspaceFixture(cwd);
+  const pkg = JSON.parse(manifest);
+  writeFileSync(
+    join(cwd, '.changeset/release-check.md'),
+    `---\n"${pkg.name}": patch\n---\n\nCheck release versioning.\n`
+  );
   // Deno's automatic installation does not promise npm-style bin links.
   // Give npm a minimal local tree with the actual installed CLI/formatter.
   mkdirSync(join(dependencies, '@changesets'), { recursive: true });
@@ -150,9 +131,6 @@ function prepareReleaseFixture() {
     cwd,
     links,
     env,
-    manifest,
-    rootVersion,
-    packageDir,
     pkg,
     fixtureTmp,
   };
@@ -189,9 +167,6 @@ describe('Changesets release formatter', () => {
         cwd,
         links,
         env,
-        manifest,
-        rootVersion,
-        packageDir,
         pkg,
         fixtureTmp,
       } = prepareReleaseFixture();
@@ -259,27 +234,22 @@ describe('Changesets release formatter', () => {
         const versionParts = pkg.version.split('.').map(Number);
         versionParts[2] += 1;
         expect(
-          JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'))
+          JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'))
             .version
         ).toBe(versionParts.join('.'));
-        expect(
-          JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')).version
-        ).toBe(rootVersion);
-        expect(readFileSync(join(cwd, 'package.json'), 'utf8')).toBe(manifest);
         expect(existsSync(join(cwd, '.changeset/release-check.md'))).toBe(
           false
         );
-        expect(existsSync(join(cwd, 'CHANGELOG.md'))).toBe(false);
         expect(
-          readFileSync(join(packageDir, 'CHANGELOG.md'), 'utf8')
+          readFileSync(join(cwd, 'CHANGELOG.md'), 'utf8')
         ).toContain('Check release versioning.');
         // npm enables Node's compile cache in os.tmpdir(); a cold run writes
         // hundreds of files there while the formatter's npx process exits.
         expect(readdirSync(fixtureTmp)).toEqual([]);
         await run('node_modules/prettier/bin/prettier.cjs', [
           '--check',
-          'packages/ui-core/package.json',
-          'packages/ui-core/CHANGELOG.md',
+          'package.json',
+          'CHANGELOG.md',
         ]);
       } catch (error) {
         failure = error;

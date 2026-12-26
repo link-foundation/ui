@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { readSchema, toShareHash } from '@link-foundation/ui-settings';
+import { readSchema, toShareHash } from '@link-foundation/ui/settings';
 import {
   createSettingsPanel,
   buildPanelModel,

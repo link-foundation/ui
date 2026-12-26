@@ -11,7 +11,7 @@ import {
   createNetworkEditor,
   createNetworkEditorProvider,
   createNetworkPresentation,
-} from '@link-foundation/ui-components/links-view';
+} from '@link-foundation/ui/components/links-view';
 
 const presentation = createNetworkPresentation(createNetworkEditorProvider());
 await presentation.update({
@@ -29,7 +29,7 @@ const editor = createNetworkEditor(document.getElementById('editor'), {
 ```
 
 The adapter uses the pure model, notations and canonical renaming available at
-`@link-foundation/ui-components/links-view/configurations`. A host may supply
+`@link-foundation/ui/components/links-view/configurations`. A host may supply
 another `configurations` object implementing that module's contract.
 
 ## Host panels and messages
@@ -227,7 +227,7 @@ tile or force layout without shipping that code in the worker.
 
 ## Compact preview in a stacked layout
 
-Import `mountCompactPreview` from `@link-foundation/ui-components/links-view`.
+Import `mountCompactPreview` from `@link-foundation/ui/components/links-view`.
 Pass the controls element below the drawing. Its parent should span all the
 stacked rows so the sticky preview can follow scrolling. Give the original
 drawing `tabindex="-1"` for focus return if the toggle disappears while focused.

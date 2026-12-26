@@ -6,7 +6,7 @@
  *
  * ```js
  * import ELK from 'elkjs/lib/elk.bundled.js'; // EPL-2.0: the app's choice
- * import { registerLayout, estimateNodeSize } from '@link-foundation/ui-components/diagrams';
+ * import { registerLayout, estimateNodeSize } from '@link-foundation/ui/components/diagrams';
  *
  * const elk = new ELK();
  * registerLayout('elk', async (model) => {

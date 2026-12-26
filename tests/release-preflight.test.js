@@ -42,7 +42,7 @@ function makeFixtures({
   const dir = mkdtempSync(join(tmpdir(), 'preflight-fixtures-'));
   writeFileSync(
     join(dir, 'package.json'),
-    JSON.stringify({ name: '@link-foundation/ui-core', version: '1.0.0' })
+    JSON.stringify({ name: '@link-foundation/ui', version: '1.0.0' })
   );
   writeFileSync(join(dir, 'whoami_status'), String(whoamiStatus));
   writeFileSync(join(dir, 'whoami.json'), '{"username":"stub-user"}');
@@ -187,7 +187,7 @@ describe('release-preflight fixture package selection', () => {
       .split('\n')
       .filter((url) => url.includes('/exchange/package/'));
     assert.deepEqual(exchanges, [
-      'https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/%40link-foundation%2Fui-core',
+      'https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/%40link-foundation%2Fui',
     ]);
   });
 
@@ -503,16 +503,16 @@ describe('npm OIDC package exchange regression', () => {
     [
       404,
       [
-        'npm has no package @link-foundation/ui-core yet',
+        'npm has no package @link-foundation/ui yet',
         'Add an NPM_TOKEN repository secret',
         'https://github.com/acme/widget/settings/secrets/actions',
-        'add a trusted publisher for acme/widget, workflow release.yml, at https://www.npmjs.com/package/@link-foundation/ui-core/access',
+        'add a trusted publisher for acme/widget, workflow release.yml, at https://www.npmjs.com/package/@link-foundation/ui/access',
       ],
     ],
     [
       200,
       [
-        'npm rejected the OIDC exchange for @link-foundation/ui-core (404): add a trusted publisher for acme/widget',
+        'npm rejected the OIDC exchange for @link-foundation/ui (404): add a trusted publisher for acme/widget',
       ],
     ],
     ['000', ['the package lookup answered 000']],

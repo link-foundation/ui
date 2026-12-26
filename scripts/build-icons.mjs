@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build the icon sets of @link-foundation/ui-components.
+// Build the icon sets of @link-foundation/ui/components.
 //
 //   node scripts/build-icons.mjs                 # every set
 //   node scripts/build-icons.mjs --sets own      # some sets (comma-separated)

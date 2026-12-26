@@ -1,4 +1,4 @@
-import { readSchema } from '@link-foundation/ui-settings';
+import { readSchema } from '@link-foundation/ui/settings';
 import { createSettingsPanel, mountField } from '../src/settings/index.js';
 
 const { schema } = readSchema(

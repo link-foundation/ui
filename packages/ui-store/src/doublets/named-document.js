@@ -1,5 +1,5 @@
 /** The document's projected tree as named links and ordered sequence doublets. */
-import { documentConstraint, SPEC_VERSION } from '@link-foundation/ui-core';
+import { documentConstraint, SPEC_VERSION } from '@link-foundation/ui/core';
 import { check } from '../errors.js';
 import { linkAt } from './live-graph.js';
 

@@ -9,9 +9,9 @@
  * indented form as `H`, `(H a)`, `(H b)`; all of them give the same record.
  */
 
-import { parseLinks, UiParseError } from '@link-foundation/ui-core';
+import { parseLinks, UiParseError } from '@link-foundation/ui/core';
 
-/** @typedef {import('@link-foundation/ui-core').RawValue} RawValue */
+/** @typedef {import('@link-foundation/ui/core').RawValue} RawValue */
 
 /**
  * One top-level link: `(id: values…)` or `(values…)` without an id.

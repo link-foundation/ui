@@ -11,9 +11,9 @@ test('grid children refresh without areas and stop refreshing after teardown', a
   await page.goto('packages/ui-components/examples/layout.html');
   await page.locator('#app[data-ready=true]').waitFor();
   await page.evaluate(async () => {
-    const { mountDocument } = await import('@link-foundation/ui-dom');
+    const { mountDocument } = await import('@link-foundation/ui/dom');
     const { layoutVocabulary } =
-      await import('@link-foundation/ui-components/layout');
+      await import('@link-foundation/ui/components/layout');
     const app = document.createElement('main');
     document.body.replaceChildren(app);
     window.gridTest = mountDocument(

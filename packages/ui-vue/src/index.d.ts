@@ -8,19 +8,19 @@ import type {
   MaybeRefOrGetter,
   ShallowRef,
 } from 'vue';
-import type { ParseOptions, RawValue } from '@link-foundation/ui-core';
+import type { ParseOptions, RawValue } from '@link-foundation/ui/core';
 import type {
   ActionDetail,
   Diagnostic,
   KindSpec,
   Kinds,
   RenderOptions,
-} from '@link-foundation/ui-dom';
+} from '@link-foundation/ui/dom';
 import type {
   ElementView,
   Store,
   StoreOptions,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 
 /** A handler of an action: the `ui-action` detail and the DOM event. */
 export type ActionHandler = (detail: ActionDetail, event: Event) => void;

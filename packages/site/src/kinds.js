@@ -1,8 +1,8 @@
 /** Documentation semantics shared by static rendering and the live renderer. */
-import { defineKind } from '@link-foundation/ui-dom';
-import { layoutVocabulary } from '@link-foundation/ui-components/layout';
-import { i18nVocabulary } from '@link-foundation/ui-i18n';
-import { registerControls } from '@link-foundation/ui-components/controls';
+import { defineKind } from '@link-foundation/ui/dom';
+import { layoutVocabulary } from '@link-foundation/ui/components/layout';
+import { i18nVocabulary } from '@link-foundation/ui/i18n';
+import { registerControls } from '@link-foundation/ui/components/controls';
 
 const DOCUMENT_KINDS = {
   heading: ['text', 'level'],

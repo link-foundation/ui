@@ -1,8 +1,8 @@
 # Chat kit
 
-Import `@link-foundation/ui-components/chat` to register `chat-list`,
+Import `@link-foundation/ui/components/chat` to register `chat-list`,
 `message-stream`, `message-bubble`, `composer`, `day-separator` and
-`reasoning-trace`. Load `@link-foundation/ui-components/chat.css` and the
+`reasoning-trace`. Load `@link-foundation/ui/components/chat.css` and the
 existing `controls.css` and `data.css`. The complete runnable example is
 [`chat.html`](../../examples/chat.html) (serve the repository with
 `node scripts/serve-static.mjs --port 4173`).

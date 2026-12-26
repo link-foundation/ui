@@ -1,4 +1,4 @@
-import { parseNested, formatLinks } from '@link-foundation/ui-core';
+import { parseNested, formatLinks } from '@link-foundation/ui/core';
 import { validFrameScale } from '../doublet-options.js';
 import { networkOptionSchema } from './schema.js';
 import {

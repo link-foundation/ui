@@ -1,5 +1,5 @@
 /**
- * Type declarations of `@link-foundation/ui-core` (see src/types.js for the
+ * Type declarations of `@link-foundation/ui/core` (see src/types.js for the
  * same types as JSDoc).
  */
 
@@ -195,7 +195,7 @@ export function valueMatches(
 ): boolean;
 
 /*
- * Source-preserving edits: the types of the `@link-foundation/ui-core/source`
+ * Source-preserving edits: the types of the `@link-foundation/ui/core/source`
  * subpath (declared in src/source.d.ts).
  */
 

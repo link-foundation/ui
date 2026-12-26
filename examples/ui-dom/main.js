@@ -1,9 +1,9 @@
-// Usage of @link-foundation/ui-dom in a browser: mount the issue-1 sample
+// Usage of @link-foundation/ui/dom in a browser: mount the issue-1 sample
 // document with its styles and tokens, show the `ui-action` of the OK button
 // and change the greeting through the store (one incremental patch).
 // Serve the repository with `node scripts/serve-static.mjs` and open
 // http://127.0.0.1:4173/examples/ui-dom/
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 
 const SAMPLES = new URL(
   '../../docs/case-studies/issue-1/samples/',

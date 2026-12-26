@@ -4,7 +4,7 @@ import {
   formatLinks,
   parse,
   parseLinks,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { samples, shape } from '../packages/ui-core/tests/helpers.js';
 import { isDeepStrictEqual } from 'node:util';
 for (const { name, text } of samples()) {

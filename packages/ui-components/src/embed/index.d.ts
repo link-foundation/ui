@@ -1,4 +1,4 @@
-import type { Vocabulary } from '@link-foundation/ui-core';
+import type { Vocabulary } from '@link-foundation/ui/core';
 
 export interface EmbedPost {
   id: string;

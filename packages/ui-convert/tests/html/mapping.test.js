@@ -4,14 +4,14 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { defaultVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary } from '@link-foundation/ui/core';
 import {
   HTML_MAPPING,
   extendVocabulary,
   findRule,
   htmlVocabulary,
   importHtml,
-} from '@link-foundation/ui-convert';
+} from '@link-foundation/ui/convert';
 
 const first = (html, options) => importHtml(html, options).tree.roots[0];
 const props = (node) =>

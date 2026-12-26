@@ -1,6 +1,6 @@
 # Sound themes
 
-`@link-foundation/ui-sound` reads one `sound-theme NAME` using the official
+`@link-foundation/ui/sound` reads one `sound-theme NAME` using the official
 Links Notation reader through ui-core. It returns `{theme, diagnostics}`;
 invalid input returns `theme: null`. Unknown keys, missing provenance,
 unknown voice references, duplicate event/voice names, invalid choices and

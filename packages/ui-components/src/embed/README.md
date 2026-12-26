@@ -1,6 +1,6 @@
 # Deferred provider posts
 
-Import `@link-foundation/ui-components/embed` to register the `embed` DOM kind
+Import `@link-foundation/ui/components/embed` to register the `embed` DOM kind
 and define `<ui-embed>` in the current browser. Provider adapters are separate
 opt-in modules; importing the main package does not allow a provider or load
 its script. No code or archived content from the unlicensed consumer site is
@@ -10,11 +10,11 @@ included.
 import {
   defineEmbedElement,
   embedVocabulary,
-} from '@link-foundation/ui-components/embed';
-import '@link-foundation/ui-components/embed/providers/x';
-import '@link-foundation/ui-components/embed/providers/telegram';
-import '@link-foundation/ui-components/embed/providers/vk';
-import { mountDocument } from '@link-foundation/ui-dom';
+} from '@link-foundation/ui/components/embed';
+import '@link-foundation/ui/components/embed/providers/x';
+import '@link-foundation/ui/components/embed/providers/telegram';
+import '@link-foundation/ui/components/embed/providers/vk';
+import { mountDocument } from '@link-foundation/ui/dom';
 
 // Also call this before rendering in an explicit window, e.g. jsdom.
 defineEmbedElement(window);
@@ -126,7 +126,7 @@ the widget.
 ## Trusted provider adapters
 
 ```js
-import { registerEmbedProvider } from '@link-foundation/ui-components/embed';
+import { registerEmbedProvider } from '@link-foundation/ui/components/embed';
 
 const unregister = registerEmbedProvider('example', {
   script: 'https://provider.example/widget.js', // null for a standalone frame

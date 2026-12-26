@@ -1,6 +1,6 @@
 /** Theme packages are data. Token inheritance and aliases use the token resolver. */
-import { parseNested, formatLinks } from '@link-foundation/ui-core';
-import { readStyles } from '@link-foundation/ui-style';
+import { parseNested, formatLinks } from '@link-foundation/ui/core';
+import { readStyles } from '@link-foundation/ui/style';
 import { readTokens, isTokenPath } from '../model.js';
 import { resolveTokens, chainOf } from '../resolve.js';
 import { readTemplate } from './templates.js';

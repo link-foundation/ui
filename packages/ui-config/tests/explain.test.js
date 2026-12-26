@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createConfig, describeChanges } from '@link-foundation/ui-config';
+import { createConfig, describeChanges } from '@link-foundation/ui/config';
 import { appDocument, fixture } from './helpers.js';
 
 const USER_LINES = [

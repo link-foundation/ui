@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { stripComments } from 'links-notation';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   applyEdits,
   applyOpToTree,
@@ -17,7 +17,7 @@ import {
   renameId,
   setPositional,
   setProp,
-} from '@link-foundation/ui-core/source';
+} from '@link-foundation/ui/core/source';
 import { commentsOf, shape, sourceFixtures } from './helpers.js';
 
 const comments = (text) => commentsOf(text, stripComments);

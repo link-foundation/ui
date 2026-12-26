@@ -1,6 +1,6 @@
 // Probe: what checkHardcodedText sees in nested elements and broken input.
-import { parse, defaultVocabulary } from '@link-foundation/ui-core';
-import { checkHardcodedText } from '@link-foundation/ui-i18n';
+import { parse, defaultVocabulary } from '@link-foundation/ui/core';
+import { checkHardcodedText } from '@link-foundation/ui/i18n';
 console.log(
   Object.keys(defaultVocabulary().kinds ?? defaultVocabulary()).join(' ')
 );

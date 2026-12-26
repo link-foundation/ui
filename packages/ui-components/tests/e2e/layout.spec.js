@@ -1,5 +1,5 @@
 /**
- * The layout kinds of @link-foundation/ui-components in a real browser,
+ * The layout kinds of @link-foundation/ui/components in a real browser,
  * on the gallery page examples/layout.html:
  *
  * - a split remembers its sizes across a reload;

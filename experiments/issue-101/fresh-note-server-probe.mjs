@@ -12,7 +12,7 @@ import {
   permissionMarkers,
   typeMarkers,
   typeSystem,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 const mode = process.argv[2] ?? 'auth';
 const links = createMemoryLinks();
 const names = createNames();

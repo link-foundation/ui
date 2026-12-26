@@ -8,7 +8,7 @@ import {
   luminanceChanges,
   validateAnimation,
   validateAnimations,
-} from '@link-foundation/ui-animation';
+} from '@link-foundation/ui/animation';
 import { SAMPLE_TEXT, STEP_2_TEXT, resolveToken } from './helpers.js';
 
 const validate = (text, id) =>

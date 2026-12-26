@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'test-anywhere';
 import { createDom, press } from '../../support/dom.js';
-import { mountDocument } from '@link-foundation/ui-dom';
-import { createStore } from '@link-foundation/ui-store';
+import { mountDocument } from '@link-foundation/ui/dom';
+import { createStore } from '@link-foundation/ui/store';
 import {
   defineLinksNetwork,
   registerLinksNetworkKind,

@@ -1,5 +1,5 @@
 /* global URL */
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import { createAnimator } from './animator.js';
 import { createZoomPan } from './zoom-pan.js';
 import { buildNetwork, networkIds, networkInput } from './network-model.js';

@@ -1,4 +1,4 @@
-import type { LinksServer } from '@link-foundation/ui-links';
+import type { LinksServer } from '@link-foundation/ui/links';
 
 /** Node.js server. Replies and pushes follow the last request's frame type. */
 export function listenLinksWebSocket(

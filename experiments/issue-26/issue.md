@@ -17,7 +17,7 @@ The hooks must not depend on the DOM, because the React Native renderer
 
 ## Goal
 
-Publish `@link-foundation/ui-react` with a `<UiView>` component, a
+Publish `@link-foundation/ui/react` with a `<UiView>` component, a
 provider, DOM-free store hooks and a way to render React components for
 custom dialect kinds.
 
@@ -28,7 +28,7 @@ custom dialect kinds.
 - `<UiView source | store, actions, onAction, components, className />`
   that mounts `ui-dom` into a container `<div>` and cleans up on unmount.
 - `<UiProvider store actions>` and `useUiContext()`.
-- Hooks (entry `@link-foundation/ui-react/hooks`, no `react-dom`, no
+- Hooks (entry `@link-foundation/ui/react/hooks`, no `react-dom`, no
   `ui-dom` import): `useUiStore(store, selector)`, `useUiElement(id)`,
   `useUiProp(id, name)`, `useUiAction(name, handler)`.
 - `components` prop: `{ chart: MyChart }` registers a `ui-dom` kind whose
@@ -60,11 +60,11 @@ custom dialect kinds.
 
 ## Step-by-step plan
 
-1. Create `packages/ui-react/package.json`: name `@link-foundation/ui-react`,
+1. Create `packages/ui-react/package.json`: name `@link-foundation/ui/react`,
    `"type": "module"`, `exports` `.` (component and hooks) and `./hooks`
    (hooks only). `peerDependencies`: `react` and `react-dom` `>=18` (test
-   against 19). Dependencies: `@link-foundation/ui-dom`,
-   `@link-foundation/ui-store`, `@link-foundation/ui-core`.
+   against 19). Dependencies: `@link-foundation/ui/dom`,
+   `@link-foundation/ui/store`, `@link-foundation/ui/core`.
 2. `src/hooks.js` (imports only `react` and `ui-store`):
    ```js
    /**
@@ -121,7 +121,7 @@ custom dialect kinds.
 Example usage:
 
 ```jsx
-import { UiView } from '@link-foundation/ui-react';
+import { UiView } from '@link-foundation/ui/react';
 
 <UiView
   source={
@@ -147,7 +147,7 @@ import { UiView } from '@link-foundation/ui-react';
       rendered tree and no store listener leaks after unmount.
 - [ ] `ssr.test.js`: `renderToString` works without `window`; with `ssr` the
       string contains `data-link-id="ok"`.
-- [ ] `no-dom-hooks.test.js`: importing `@link-foundation/ui-react/hooks`
+- [ ] `no-dom-hooks.test.js`: importing `@link-foundation/ui/react/hooks`
       loads no module from `react-dom` or `ui-dom` (checked with a module
       graph walk or by running the import with no DOM globals).
 - [ ] The example app builds (`npm --prefix examples/react run build`) and a

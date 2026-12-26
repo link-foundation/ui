@@ -4,7 +4,7 @@ import {
   formatLinks,
   parse,
   parseLinks,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 export const COMMENT_LIMITS = Object.freeze({
   size: 1048576,

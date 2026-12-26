@@ -83,9 +83,9 @@ for (const name of files) {
 const { mkdtempSync, rmSync } = await import('node:fs');
 const { tmpdir } = await import('node:os');
 const { readTokens, resolveTokens } =
-  await import('@link-foundation/ui-tokens');
+  await import('@link-foundation/ui/tokens');
 const { buildWithStyleDictionary } =
-  await import('@link-foundation/ui-tokens/style-dictionary');
+  await import('@link-foundation/ui/tokens/style-dictionary');
 const full = new URL(
   '../packages/ui-tokens/tests/fixtures/full.lino',
   import.meta.url

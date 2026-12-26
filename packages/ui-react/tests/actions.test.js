@@ -4,8 +4,8 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createStore } from '@link-foundation/ui-store';
-import { UiProvider, UiView, useUiAction } from '@link-foundation/ui-react';
+import { createStore } from '@link-foundation/ui/store';
+import { UiProvider, UiView, useUiAction } from '@link-foundation/ui/react';
 import { URL, fileURLToPath } from 'node:url';
 import {
   runBounded,

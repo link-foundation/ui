@@ -2,8 +2,8 @@ import { describe, it } from 'test-anywhere';
 import assert from 'node:assert/strict';
 import { act, createElement } from 'react';
 import { createRoot } from 'test-renderer';
-import { UiProvider, useUiAction } from '@link-foundation/ui-react/hooks';
-import { createStore } from '@link-foundation/ui-store';
+import { UiProvider, useUiAction } from '@link-foundation/ui/react/hooks';
+import { createStore } from '@link-foundation/ui/store';
 import { UiNativeView } from './fake-primitives.js';
 
 describe('native actions', () => {

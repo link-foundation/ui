@@ -4,7 +4,7 @@ import {
   format,
   defaultVocabulary,
   loadVocabulary,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 const layout =
   loadVocabulary(`(dock: kind (property persist string) (property float any multi) (property closed any multi) (children any))
 (region: kind (property size dimension) (property collapsed (enum true false)) (property panels any) (children none))`);

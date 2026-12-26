@@ -1,5 +1,5 @@
-import { formatLinks, parseLinks } from '@link-foundation/ui-core';
-import { readPatch } from '@link-foundation/ui-config';
+import { formatLinks, parseLinks } from '@link-foundation/ui/core';
+import { readPatch } from '@link-foundation/ui/config';
 
 /** Export only writable-layer changes relative to site, in stable ID/property order. */
 export function exportOverrides(

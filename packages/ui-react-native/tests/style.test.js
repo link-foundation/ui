@@ -1,8 +1,8 @@
 import { describe, it } from 'test-anywhere';
 import assert from 'node:assert/strict';
 import { toNativeStyle } from '../src/style.js';
-import { readStyles, resolveStyle } from '@link-foundation/ui-style';
-import { parse } from '@link-foundation/ui-core';
+import { readStyles, resolveStyle } from '@link-foundation/ui/style';
+import { parse } from '@link-foundation/ui/core';
 
 describe('native styles', () => {
   it('converts dimensions, tokens, aliases and colors; reports unsupported properties', () => {

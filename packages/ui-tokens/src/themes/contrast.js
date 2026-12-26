@@ -1,4 +1,4 @@
-import { values } from '@link-foundation/ui-core';
+import { values } from '@link-foundation/ui/core';
 const { parseColor, toHex, oklchToSrgb, srgbToOklch } = values;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const colorOf = (raw) => {

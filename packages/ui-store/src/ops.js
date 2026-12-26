@@ -13,8 +13,8 @@
  * An operation that throws has changed nothing: everything is checked before
  * the model is touched.
  *
- * @typedef {import('@link-foundation/ui-core').RawValue} RawValue
- * @typedef {import('@link-foundation/ui-core').UiNode} UiNode
+ * @typedef {import('@link-foundation/ui/core').RawValue} RawValue
+ * @typedef {import('@link-foundation/ui/core').UiNode} UiNode
  *
  * @typedef {{ op: 'insert', parentId: string|null, index: number, node: UiNode, ids: string[] }
  *   | { op: 'remove', id: string }
@@ -40,7 +40,7 @@
 import {
   closesDocumentCycle,
   documentConstraint,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { check } from './errors.js';
 import {
   addSubtree,

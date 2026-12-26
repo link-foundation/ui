@@ -1,31 +1,16 @@
 /**
  * Only permissive licences are shipped: no EPL-licensed package (ELK.js,
  * Graphviz builds such as `@hpcc-js/wasm-graphviz`) is in the `dependencies`
- * of any workspace package. Such layout engines may only be registered as
+ * of the framework. Such layout engines may only be registered as
  * plugins by an app (see src/diagrams/layout-plugins.js).
  */
 
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { URL } from 'node:url';
 import { describe, it, expect } from 'test-anywhere';
 
 const ROOT = new URL('../../../../', import.meta.url);
 const read = (url) => JSON.parse(readFileSync(url, 'utf8'));
-
-/** Every package.json of the repository: the root and each workspace. */
-function manifests() {
-  const packages = new URL('packages/', ROOT);
-  return [
-    { name: 'package.json', json: read(new URL('package.json', ROOT)) },
-    ...readdirSync(packages)
-      .filter((dir) => existsSync(new URL(`${dir}/package.json`, packages)))
-      .sort()
-      .map((dir) => ({
-        name: `packages/${dir}/package.json`,
-        json: read(new URL(`${dir}/package.json`, packages)),
-      })),
-  ];
-}
 
 /** Packages known to be EPL licensed. */
 const EPL_PACKAGES = [/^elkjs$/, /^@hpcc-js\//, /^graphviz/, /^viz\.js$/];
@@ -45,16 +30,9 @@ function installedLicence(name) {
 }
 
 describe('licences', () => {
-  const all = manifests();
+  const json = read(new URL('package.json', ROOT));
 
-  it('finds the workspace packages', () => {
-    const names = all.map((entry) => entry.name);
-    expect(names).toContain('packages/ui-components/package.json');
-    expect(names.length > 2).toBe(true);
-  });
-
-  for (const { name, json } of all) {
-    it(`ships no EPL package in the dependencies of ${name}`, () => {
+  it('ships no EPL package in the framework dependencies', () => {
       for (const dependency of Object.keys(json.dependencies ?? {})) {
         expect(EPL_PACKAGES.some((re) => re.test(dependency))).toBe(false);
         const licence = installedLicence(dependency);
@@ -63,7 +41,6 @@ describe('licences', () => {
         }
       }
     });
-  }
 
   it('recognises EPL licences', () => {
     expect(isEpl('EPL-2.0')).toBe(true);
@@ -73,9 +50,6 @@ describe('licences', () => {
   });
 
   it('uses Dagre (MIT) for layout and keeps Mermaid (MIT) an optional peer', () => {
-    const { json } = all.find(
-      (entry) => entry.name === 'packages/ui-components/package.json'
-    );
     expect(Object.keys(json.dependencies)).toContain('@dagrejs/dagre');
     expect(installedLicence('@dagrejs/dagre')).toBe('MIT');
     expect(installedLicence('mermaid')).toBe('MIT');

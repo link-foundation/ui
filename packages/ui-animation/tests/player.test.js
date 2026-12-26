@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 import {
   createManualClock,
   createPlayer,
@@ -13,7 +13,7 @@ import {
   defaultMotion,
   loadAnimations,
   triggersFor,
-} from '@link-foundation/ui-animation';
+} from '@link-foundation/ui/animation';
 import { SAMPLE_TEXT, STEP_2_TEXT, resolveToken } from './helpers.js';
 
 /** A minimal element: text, attributes and a `[data-motion]` boundary. */

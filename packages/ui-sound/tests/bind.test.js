@@ -2,9 +2,9 @@ import { describe, it, expect } from 'test-anywhere';
 import {
   createMachine,
   interpret,
-} from '@link-foundation/ui-components/behavior';
+} from '@link-foundation/ui/components/behavior';
 import { JSDOM } from 'jsdom';
-import { mountBehavior } from '@link-foundation/ui-components/behavior/dom';
+import { mountBehavior } from '@link-foundation/ui/components/behavior/dom';
 import { bindSound } from '../src/bind.js';
 
 describe('framework sound binding', () => {

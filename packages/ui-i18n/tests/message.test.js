@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { format, parse } from '@link-foundation/ui-core';
+import { format, parse } from '@link-foundation/ui/core';
 import {
   i18nVocabulary,
   isMessage,
@@ -11,7 +11,7 @@ import {
   messageRaw,
   parseMessage,
   typeValue,
-} from '@link-foundation/ui-i18n';
+} from '@link-foundation/ui/i18n';
 
 describe('parseMessage', () => {
   it('reads keys and params, numbers typed', () => {

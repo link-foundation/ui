@@ -3,7 +3,7 @@ import {
   parse,
   loadVocabulary,
   defaultVocabulary,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { escapeReference } from 'links-notation';
 const layout = loadVocabulary(`(dock: kind
   (property persist string)

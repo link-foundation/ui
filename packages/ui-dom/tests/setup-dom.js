@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 
 const SAMPLES = new URL(
   '../../../docs/case-studies/issue-1/samples/',

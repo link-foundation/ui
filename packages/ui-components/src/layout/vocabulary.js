@@ -5,7 +5,7 @@
  * their properties are checked, and none is reported as unknown.
  */
 
-import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary, loadVocabulary } from '@link-foundation/ui/core';
 
 /** The layout kinds as Links Notation. */
 export const LAYOUT_VOCABULARY_TEXT = `stack: kind
@@ -211,7 +211,7 @@ let cached = null;
  * The ui-dialect vocabulary with the layout kinds (cached). `stack` of the
  * layout vocabulary replaces the basic one: it accepts every value the
  * basic one does, and more.
- * @returns {import('@link-foundation/ui-core').Vocabulary}
+ * @returns {import('@link-foundation/ui/core').Vocabulary}
  */
 export function layoutVocabulary() {
   if (cached === null) {

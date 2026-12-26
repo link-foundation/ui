@@ -208,7 +208,7 @@ test('translated drawer choices reflow at 320px and 200% zoom', async ({
 }) => {
   await page.evaluate(async () => {
     window.panel.destroy();
-    const { readSchema } = await import('@link-foundation/ui-settings');
+    const { readSchema } = await import('@link-foundation/ui/settings');
     const { createSettingsPanel } = await import('../src/settings/index.js');
     const { schema } = readSchema(`settings: schema
   version 1

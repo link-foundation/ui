@@ -2,8 +2,8 @@
 import {
   createLinksServer,
   createMemoryLinks,
-} from '@link-foundation/ui-links';
-import { listenLinksWebSocket } from '@link-foundation/ui-links/websocket-server';
+} from '@link-foundation/ui/links';
+import { listenLinksWebSocket } from '@link-foundation/ui/links/websocket-server';
 
 const listener = await listenLinksWebSocket(
   createLinksServer({ links: createMemoryLinks() })

@@ -8,7 +8,7 @@
  *   (you: avatar 'Grace Hopper')
  */
 
-import { isUnsafeUrl } from '@link-foundation/ui-dom';
+import { isUnsafeUrl } from '@link-foundation/ui/dom';
 import { atomOf, changesOf, isLive, partOf, setAttr, setText } from './dom.js';
 
 /** The initials of a name: the first letters of its first and last words. */

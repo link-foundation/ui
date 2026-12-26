@@ -1,11 +1,11 @@
 /**
- * JSDoc types of `@link-foundation/ui-style` (the same types as
+ * JSDoc types of `@link-foundation/ui/style` (the same types as
  * src/index.d.ts).
  *
- * @typedef {import('@link-foundation/ui-core').Diagnostic} Diagnostic
- * @typedef {import('@link-foundation/ui-core').RawValue} RawValue
- * @typedef {import('@link-foundation/ui-core').UiNode} UiNode
- * @typedef {import('@link-foundation/ui-core').values.TypedValue} TypedValue
+ * @typedef {import('@link-foundation/ui/core').Diagnostic} Diagnostic
+ * @typedef {import('@link-foundation/ui/core').RawValue} RawValue
+ * @typedef {import('@link-foundation/ui/core').UiNode} UiNode
+ * @typedef {import('@link-foundation/ui/core').values.TypedValue} TypedValue
  *
  * @typedef {'hover'|'focus'|'pressed'|'active'|'disabled'|'selected'|'checked'} StateName
  *

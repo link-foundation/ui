@@ -1,4 +1,4 @@
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import { atomOf, controllerOf, dropController, isLive } from '../layout/dom.js';
 export { atomOf, make, emit, uid } from '../layout/dom.js';
 

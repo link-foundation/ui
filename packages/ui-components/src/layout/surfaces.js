@@ -11,7 +11,7 @@
  * at page level and a plain group inside `main` or a `section`.
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import {
   atomOf,
   flagOf,

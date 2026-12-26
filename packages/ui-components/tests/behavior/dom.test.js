@@ -5,11 +5,11 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createManualClock } from '@link-foundation/ui-components/behavior';
+import { createManualClock } from '@link-foundation/ui/components/behavior';
 import {
   BEHAVIOR_CSS,
   mountBehavior,
-} from '@link-foundation/ui-components/behavior/dom';
+} from '@link-foundation/ui/components/behavior/dom';
 import { createDom, microtasks, press } from '../support/dom.js';
 
 const PAGE = `(page: document

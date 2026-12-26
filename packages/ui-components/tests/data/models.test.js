@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { selectItem } from '../../src/data/selection-model.js';
 import { nextSort, sortItems } from '../../src/data/sort-model.js';
-import { defaultVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary } from '@link-foundation/ui/core';
 import { dataVocabulary } from '../../src/data/vocabulary.js';
 
 test('data kinds preserve the common dialect properties', () => {

@@ -4,8 +4,8 @@ import {
   parseStories,
   storiesDocument,
   controlKindNames,
-} from '@link-foundation/ui-components/controls';
-import { parse, format } from '@link-foundation/ui-core';
+} from '@link-foundation/ui/components/controls';
+import { parse, format } from '@link-foundation/ui/core';
 for (const kind of controlKindNames()) {
   const set = parseStories(
     await readFile(`packages/ui-components/stories/${kind}.lino`, 'utf8')

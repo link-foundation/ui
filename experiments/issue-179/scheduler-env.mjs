@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { URL } from 'node:url';
 
 const require = createRequire(
-  new URL('../../packages/ui-react/package.json', import.meta.url)
+  new URL('../../package.json', import.meta.url)
 );
 const fromReactDom = createRequire(require.resolve('react-dom/client'));
 const { JSDOM } = require('jsdom');

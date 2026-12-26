@@ -7,9 +7,9 @@
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
-import { mountDocument } from '@link-foundation/ui-dom';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
+import { mountDocument } from '@link-foundation/ui/dom';
 
 const SAMPLES = new URL(
   '../../../docs/case-studies/issue-1/samples/',

@@ -11,7 +11,7 @@ import {
   parse,
   parseOrThrow,
   UiParseError,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 import { seededRandom } from './helpers.js';
 
 const codes = (doc) => doc.diagnostics.map((d) => d.code);

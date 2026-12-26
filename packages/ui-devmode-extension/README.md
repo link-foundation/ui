@@ -3,7 +3,7 @@
 Private workspace: not published to npm or a browser store. Run:
 
 ```bash
-npm run build --workspace @link-foundation/ui-devmode-extension
+npm run build:extension
 ```
 
 The script builds the shared dev mode bundle, writes

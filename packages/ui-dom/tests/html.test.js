@@ -4,13 +4,13 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
-import { renderToHTML as fromRoot } from '@link-foundation/ui-dom';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
+import { renderToHTML as fromRoot } from '@link-foundation/ui/dom';
 import {
   renderToHTML,
   createStaticDocument,
-} from '@link-foundation/ui-dom/html';
+} from '@link-foundation/ui/dom/html';
 import { createDom, sample, snapshot } from './setup-dom.js';
 
 describe('renderToHTML', () => {

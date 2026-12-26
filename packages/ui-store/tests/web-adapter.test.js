@@ -7,7 +7,7 @@ import {
   createStore,
   encodeDocument,
   openDoubletsWeb,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 import { TEXT } from './persistence-helpers.js';
 
 /** A `UnitedLinks` stand-in: links are `[source, target]`, from index 1. */

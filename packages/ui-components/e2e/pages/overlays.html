@@ -7,19 +7,19 @@
     <script type="importmap">
       {
         "imports": {
-          "@link-foundation/ui-core": "/packages/ui-core/src/index.js",
-          "@link-foundation/ui-store": "/packages/ui-store/src/index.js",
-          "@link-foundation/ui-store/memory": "/packages/ui-store/src/memory.js",
-          "@link-foundation/ui-style": "/packages/ui-style/src/index.js",
-          "@link-foundation/ui-tokens": "/packages/ui-tokens/src/index.js",
-          "@link-foundation/ui-tokens/themes": "/packages/ui-tokens/src/themes/index.js",
-          "@link-foundation/ui-dom": "/packages/ui-dom/src/index.js",
-          "@link-foundation/ui-components": "/packages/ui-components/src/index.js",
-          "@link-foundation/ui-components/behavior": "/packages/ui-components/src/behavior/index.js",
-          "@link-foundation/ui-components/behavior/dom": "/packages/ui-components/src/behavior/dom.js",
-          "@link-foundation/ui-components/a11y": "/packages/ui-components/src/a11y/index.js",
+          "@link-foundation/ui/core": "/packages/ui-core/src/index.js",
+          "@link-foundation/ui/store": "/packages/ui-store/src/index.js",
+          "@link-foundation/ui/store/memory": "/packages/ui-store/src/memory.js",
+          "@link-foundation/ui/style": "/packages/ui-style/src/index.js",
+          "@link-foundation/ui/tokens": "/packages/ui-tokens/src/index.js",
+          "@link-foundation/ui/tokens/themes": "/packages/ui-tokens/src/themes/index.js",
+          "@link-foundation/ui/dom": "/packages/ui-dom/src/index.js",
+          "@link-foundation/ui/components": "/packages/ui-components/src/index.js",
+          "@link-foundation/ui/components/behavior": "/packages/ui-components/src/behavior/index.js",
+          "@link-foundation/ui/components/behavior/dom": "/packages/ui-components/src/behavior/dom.js",
+          "@link-foundation/ui/components/a11y": "/packages/ui-components/src/a11y/index.js",
           "links-notation": "/node_modules/links-notation/dist/index.js",
-          "@link-foundation/ui-components/overlays": "/packages/ui-components/src/overlays/index.js",
+          "@link-foundation/ui/components/overlays": "/packages/ui-components/src/overlays/index.js",
           "@floating-ui/dom": "/node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs",
           "@floating-ui/core": "/node_modules/@floating-ui/core/dist/floating-ui.core.mjs",
           "@floating-ui/utils": "/node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs",
@@ -105,16 +105,16 @@
       <output id="events" aria-label="Last action"></output>
     </main>
     <script type="module">
-      import { mountDocument } from '@link-foundation/ui-dom';
+      import { mountDocument } from '@link-foundation/ui/dom';
       import {
         overlayController,
         overlayVocabulary,
-      } from '@link-foundation/ui-components/overlays';
+      } from '@link-foundation/ui/components/overlays';
       import {
         layoutVocabulary,
         windowController,
       } from '../../src/layout/index.js';
-      import { formatLinks } from '@link-foundation/ui-core';
+      import { formatLinks } from '@link-foundation/ui/core';
       const stories = [
         'dialog',
         'alert-dialog',

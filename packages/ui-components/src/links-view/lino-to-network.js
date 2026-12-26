@@ -1,6 +1,6 @@
-import { linkKey } from '@link-foundation/ui-core';
+import { linkKey } from '@link-foundation/ui/core';
 import { Link, Parser } from 'links-notation';
-import { normalizeLink } from '@link-foundation/ui-core/source';
+import { normalizeLink } from '@link-foundation/ui/core/source';
 import { annotateLinks, formatNetworkRoots } from './lino-network-source.js';
 
 // Indented groups hold values of their parent, before path normalisation.

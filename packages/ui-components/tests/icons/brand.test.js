@@ -2,7 +2,7 @@ import { describe, it, expect } from 'test-anywhere';
 import { createSimpleIconsSource } from '../../src/icons/adapters/simple-icons.js';
 import { registerIconSet, resolveIcon } from '../../src/icons/index.js';
 import { defineIconElement, iconVocabulary } from '../../src/icons/icon.js';
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 import { createDom } from './helpers.js';
 
 describe('Simple Icons brand set', () => {

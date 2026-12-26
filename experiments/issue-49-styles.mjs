@@ -1,7 +1,7 @@
 import { URL } from 'node:url';
 /** Author the Fluent style data through the canonical nested formatter. */
 import { writeFile } from 'node:fs/promises';
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 const ref = (path) => ['token', path];
 const fluent = (suffix) => ref(`fluent.${suffix}`);
 const rule = (kind, part, props, body) => [

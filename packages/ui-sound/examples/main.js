@@ -1,13 +1,13 @@
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
-import { createSettingsPanel } from '@link-foundation/ui-components/settings';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
+import { createSettingsPanel } from '@link-foundation/ui/components/settings';
 import {
   readSoundTheme,
   createSoundSettingsSchema,
   bindSoundConfig,
   createSoundPlayer,
   bindSoundToDocument,
-} from '@link-foundation/ui-sound';
+} from '@link-foundation/ui/sound';
 
 const { theme } = readSoundTheme(
   await (await fetch('../themes/immortality.lino')).text()

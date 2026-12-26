@@ -2,7 +2,7 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { loadThemes } from '@link-foundation/ui-tokens/themes';
+import { loadThemes } from '@link-foundation/ui/tokens/themes';
 import { loadTheme } from '../src/index.js';
 import { classicThemes } from '../src/classic/catalog.js';
 

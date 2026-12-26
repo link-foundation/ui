@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   controlKindNames,
   CONTROL_KIND_SPECS,
-} from '@link-foundation/ui-components/controls';
+} from '@link-foundation/ui/components/controls';
 import { loadCatalog } from '../src/gallery/catalog.js';
 import { validateDocument } from '../src/playground/validate.js';
 
@@ -33,7 +33,7 @@ test('missing example directories produce an error', async () => {
 });
 
 test('every gallery example renders statically without unknown controls', async () => {
-  const { renderToHTML } = await import('@link-foundation/ui-dom');
+  const { renderToHTML } = await import('@link-foundation/ui/dom');
   for (const { examples } of await loadCatalog()) {
     for (const example of examples) {
       const diagnostics = [];

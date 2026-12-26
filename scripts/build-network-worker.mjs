@@ -36,7 +36,7 @@ export async function buildNetworkWorker(
   // Follow the worker's dependency tree. Deno keeps the force layout's
   // transitive dependencies beside d3-force, outside the workspace root.
   const components = createRequire(
-    resolve(root, 'packages/ui-components/package.json')
+    resolve(root, 'package.json')
   );
   const force = createRequire(components.resolve('d3-force'));
   for (const [name, entry] of [

@@ -1,5 +1,5 @@
-import { formatLinks } from '@link-foundation/ui-core';
-import { readSchema } from '@link-foundation/ui-settings';
+import { formatLinks } from '@link-foundation/ui/core';
+import { readSchema } from '@link-foundation/ui/settings';
 
 const GLOBAL_FIELDS = [
   ['mode', 'choice', 'random', ['options', 'random', 'cycle', 'layer']],

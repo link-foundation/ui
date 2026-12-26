@@ -7,12 +7,12 @@
  * written by hand.
  */
 
-import { format, parse } from '@link-foundation/ui-core';
+import { format, parse } from '@link-foundation/ui/core';
 import { interopVocabulary } from './vocabulary.js';
 
 /**
- * @typedef {import('@link-foundation/ui-core').UiNode} UiNode
- * @typedef {import('@link-foundation/ui-core').RawValue} RawValue
+ * @typedef {import('@link-foundation/ui/core').UiNode} UiNode
+ * @typedef {import('@link-foundation/ui/core').RawValue} RawValue
  * @typedef {{ name: string, values: RawValue[] }} UiProperty
  */
 

@@ -1,5 +1,5 @@
-import type { Store } from '@link-foundation/ui-store';
-import type { mountDocument, render } from '@link-foundation/ui-dom';
+import type { Store } from '@link-foundation/ui/store';
+import type { mountDocument, render } from '@link-foundation/ui/dom';
 import type {
   ActionFn,
   ActionRegistry,

@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import {
   screenshotSvg,
   differentPixels,
-} from '@link-foundation/ui-convert/screenshot';
+} from '@link-foundation/ui/convert/screenshot';
 
 // Decode in a separate blank page, away from the captured document.
 export async function decode(page, png) {

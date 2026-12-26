@@ -1,6 +1,6 @@
 /** Chat list delegates measured virtualization and keyboard behavior to #37. */
-import { mountDocument } from '@link-foundation/ui-dom';
-import { formatLinks } from '@link-foundation/ui-core';
+import { mountDocument } from '@link-foundation/ui/dom';
+import { formatLinks } from '@link-foundation/ui/core';
 import { createDataSource, dataVocabulary } from '../data/index.js';
 import { summarizeChats } from './chat-model.js';
 import { atomOf, chatOptions, chatRecords, registerChatKind } from './dom.js';

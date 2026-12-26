@@ -1,4 +1,4 @@
-import type { createEffectGovernor } from '@link-foundation/ui-themes/classic/materials';
+import type { createEffectGovernor } from '@link-foundation/ui/themes/classic/materials';
 
 export interface LayerHandle<Options = CommonOptions> {
   update(partial: Partial<Options>): void;

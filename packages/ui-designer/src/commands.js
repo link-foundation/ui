@@ -1,5 +1,5 @@
 /** Visual editing commands. Nested commands join the caller's transaction. */
-import { format, parseOrThrow, valueMatches } from '@link-foundation/ui-core';
+import { format, parseOrThrow, valueMatches } from '@link-foundation/ui/core';
 import { canContain, createCatalog, designerVocabulary } from './catalog.js';
 export { canContain };
 

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { useUiProp } from '@link-foundation/ui-vue';
+import { useUiProp } from '@link-foundation/ui/vue';
 
 // UiView passes the ID of the `chart` element; its sub-links are read from
 // the store, so the chart follows every change of the element.

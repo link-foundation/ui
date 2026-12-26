@@ -1,5 +1,5 @@
 // ui-core value helpers the dev mode editors use (#54).
-import { values, formatLinks } from '@link-foundation/ui-core';
+import { values, formatLinks } from '@link-foundation/ui/core';
 console.log(values.DIMENSION_UNITS, values.DURATION_UNITS);
 console.log(
   values.splitQuantity('16px', values.DIMENSION_UNITS),

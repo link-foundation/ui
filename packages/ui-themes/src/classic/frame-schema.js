@@ -1,4 +1,4 @@
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 export { frameGeometry } from './frame-geometry.js';
 import { corners, lines } from './frame-vocabulary.js';
 

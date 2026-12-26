@@ -8,7 +8,7 @@ import {
   createIdGenerator,
   createStore,
   GENERATED_ID_PREFIX,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 import {
   allIds,
   isInside,

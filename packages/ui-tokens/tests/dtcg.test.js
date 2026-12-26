@@ -11,7 +11,7 @@ import {
   readTokens,
   resolveTokens,
   toDtcg,
-} from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/tokens';
 import { comparable, full, golden, resolveText, sample } from './helpers.js';
 
 const json = (dtcg) => `${JSON.stringify(dtcg, null, 2)}\n`;

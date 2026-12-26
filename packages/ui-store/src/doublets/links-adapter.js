@@ -1,12 +1,12 @@
 /**
  * The doublets of a document in any storage with the doublets interface:
- * the storages of `@link-foundation/ui-links` (memory, SQLite, doublets-web,
+ * the storages of `@link-foundation/ui/links` (memory, SQLite, doublets-web,
  * IndexedDB, localStorage and Links Notation text through its persistence
  * adapters, a synced client of a links server) or anything else with
  * `create()`, `update(id, source, target)` and `each(handler, query)`.
  *
  * Nothing is imported from ui-links: the storage is duck-typed, so ui-store
- * keeps `@link-foundation/ui-core` as its only dependency.
+ * keeps `@link-foundation/ui/core` as its only dependency.
  */
 
 import { decodeDocument } from './encode.js';

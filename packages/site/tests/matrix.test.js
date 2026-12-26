@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, walk } from '@link-foundation/ui-core';
-import { listThemes } from '@link-foundation/ui-themes';
+import { parse, walk } from '@link-foundation/ui/core';
+import { listThemes } from '@link-foundation/ui/themes';
 import { loadCatalog } from '../src/gallery/catalog.js';
 import { validateDocument } from '../src/playground/validate.js';
 import { buildMatrix } from '../src/gallery/matrix.js';

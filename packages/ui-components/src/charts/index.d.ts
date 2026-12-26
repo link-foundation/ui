@@ -281,7 +281,7 @@ export declare function tokenColor(
   path: string,
   tokens?: ChartTokenValues
 ): string;
-/** The chart tokens as a `@link-foundation/ui-tokens` theme in LiNo. */
+/** The chart tokens as a `@link-foundation/ui/tokens` theme in LiNo. */
 export declare function chartTokensLino(name?: string): string;
 
 /** `type="text/lino"`: the script that holds a chart inside an element. */

@@ -1,5 +1,4 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import {
   mkdir,
   mkdtemp,
@@ -16,7 +15,7 @@ import { createRequire } from 'node:module';
 
 const repo = fileURLToPath(new globalThis.URL('../../', import.meta.url));
 const require = createRequire(
-  path.join(repo, 'packages/ui-devmode/package.json')
+  path.join(repo, 'package.json')
 );
 const { build, preview } = await import(require.resolve('vite'));
 
@@ -28,55 +27,19 @@ export async function buildConsumer({
   const root = await mkdtemp(path.join(tmpdir(), 'ui-vite-consumer-'));
   const modules = path.join(root, 'node_modules');
   await mkdir(path.join(modules, '@link-foundation'), { recursive: true });
-  const packed = new Set();
-  async function pack(name) {
-    if (packed.has(name)) {
-      return;
-    }
-    packed.add(name);
-    const dir = path.join(
-      repo,
-      'packages',
-      name.replace('@link-foundation/', '')
-    );
-    const manifest = JSON.parse(
-      await readFile(path.join(dir, 'package.json'), 'utf8')
-    );
-    const result = JSON.parse(
-      execFileSync(
-        'npm',
-        ['pack', dir, '--ignore-scripts', '--json', '--pack-destination', root],
-        { encoding: 'utf8' }
-      )
-    );
-    const target = path.join(modules, name);
-    await mkdir(target, { recursive: true });
-    execFileSync('tar', [
-      '-xzf',
-      path.join(root, result[0].filename),
-      '--strip-components=1',
-      '-C',
-      target,
-    ]);
-    for (const dependency of Object.keys(manifest.dependencies ?? {})) {
-      if (dependency.startsWith('@link-foundation/ui-')) {
-        await pack(dependency);
-      } else {
-        const installed = path.join(dir, 'node_modules', dependency);
-        if (existsSync(installed)) {
-          const nested = path.join(target, 'node_modules', dependency);
-          await mkdir(path.dirname(nested), { recursive: true });
-          await symlink(installed, nested, 'junction');
-        }
-      }
-    }
-  }
-  // The consumer imports ui-convert/browser directly for compatibility.
-  await pack('@link-foundation/ui-convert');
-  await pack('@link-foundation/ui-devmode');
-  await pack('@link-foundation/ui-i18n');
-  await pack('@link-foundation/ui-themes');
-  // Reuse installed third-party dependencies; every UI package is unpacked, never linked.
+  const result = JSON.parse(
+    execFileSync('npm', ['pack', repo, '--ignore-scripts', '--json', '--pack-destination', root], { encoding: 'utf8' })
+  );
+  const target = path.join(modules, '@link-foundation/ui');
+  await mkdir(target, { recursive: true });
+  execFileSync('tar', [
+    '-xzf',
+    path.join(root, result[0].filename),
+    '--strip-components=1',
+    '-C',
+    target,
+  ]);
+  // Reuse third-party dependencies while resolving UI only from the archive.
   for (const name of await readdir(path.join(repo, 'node_modules'))) {
     if (
       name === '@link-foundation' ||
@@ -106,13 +69,13 @@ export async function buildConsumer({
   await writeFile(
     path.join(root, 'main.js'),
     `
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 const mounted = mountDocument(document.querySelector('#rendered'), "greeting: text 'Mounted document'");
 globalThis.mountedStore = mounted.store;
-import { createLocalizer as rootLocalizer } from '@link-foundation/ui-i18n';
-import { importDom } from '@link-foundation/ui-convert/browser';
-import { createLocalizer, message, loadUiCatalogs } from '@link-foundation/ui-i18n/browser';
-import { getMuiMapping, getSwiftuiMapping, loadTheme } from '@link-foundation/ui-themes';
+import { createLocalizer as rootLocalizer } from '@link-foundation/ui/i18n';
+import { importDom } from '@link-foundation/ui/convert/browser';
+import { createLocalizer, message, loadUiCatalogs } from '@link-foundation/ui/i18n/browser';
+import { getMuiMapping, getSwiftuiMapping, loadTheme } from '@link-foundation/ui/themes';
 globalThis.loadConsumerThemes = async () => {
   const [glass, material] = await Promise.all([loadTheme('glass'), loadTheme('material3')]);
   const [mui, swiftui] = await Promise.all([getMuiMapping(), getSwiftuiMapping()]);
@@ -129,8 +92,8 @@ globalThis.openInspector = async () => {
     const catalogs = await loadUiCatalogs();
     const localizer = createLocalizer({ catalogs, locale: 'en' });
     globalThis.consumerResult = { text: localizer.text(message('ui.dialog.close')), ids: [...importDom(document.querySelector('main')).tree.byId.keys()] };
-    const { mountForeignDevMode } = await import('@link-foundation/ui-devmode/foreign');
-    const { renderAgentInstruction } = await import('@link-foundation/ui-devmode/agent-instruction');
+    const { mountForeignDevMode } = await import('@link-foundation/ui/devmode/foreign');
+    const { renderAgentInstruction } = await import('@link-foundation/ui/devmode/agent-instruction');
     globalThis.consumerResult.instruction = renderAgentInstruction({ repository: 'consumer' });
     globalThis.controller = await mountForeignDevMode();
     document.querySelector('#status').textContent = 'Inspector open';

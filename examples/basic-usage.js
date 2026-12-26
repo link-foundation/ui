@@ -1,5 +1,5 @@
 /**
- * Basic usage example for @link-foundation/ui-core.
+ * Basic usage example for @link-foundation/ui/core.
  *
  * Run with any runtime after `npm install` (links the workspace package):
  * - Bun: bun examples/basic-usage.js

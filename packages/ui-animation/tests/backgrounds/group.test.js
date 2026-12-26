@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mountGroup } from '@link-foundation/ui-animation/backgrounds/starfield';
+import { mountGroup } from '@link-foundation/ui/animation/backgrounds/starfield';
 import { environment } from './helpers.js';
 
 function layer(image) {

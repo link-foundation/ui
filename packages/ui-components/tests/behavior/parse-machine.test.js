@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   DISCLOSURE_MACHINE,
   MachineError,
@@ -16,7 +16,7 @@ import {
   parseDelay,
   parseMachine,
   parseMachines,
-} from '@link-foundation/ui-components/behavior';
+} from '@link-foundation/ui/components/behavior';
 
 const MACHINES = new URL('../../src/behavior/machines/', import.meta.url);
 const lino = (name) => readFileSync(new URL(`${name}.lino`, MACHINES), 'utf8');

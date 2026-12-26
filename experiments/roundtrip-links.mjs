@@ -1,5 +1,5 @@
 import { Parser } from 'links-notation';
-import { importHtml } from '@link-foundation/ui-convert';
+import { importHtml } from '@link-foundation/ui/convert';
 const { text, links } = importHtml('<button class="a">OK</button>');
 console.log(text);
 const parsed = new Parser().parse(text);

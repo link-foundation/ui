@@ -12,7 +12,7 @@ import {
   createMemoryLinks,
   createSyncedLinks,
   decorate,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { emptyClientState } from '../src/client-state.js';
 import { YIELD_EVERY } from '../src/client-wire.js';
 

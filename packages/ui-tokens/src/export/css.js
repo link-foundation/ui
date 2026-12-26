@@ -5,7 +5,7 @@
  * (`--type-body-font-size`), because CSS has no typography value.
  */
 
-import { values as coreValues } from '@link-foundation/ui-core';
+import { values as coreValues } from '@link-foundation/ui/core';
 import { rgba } from './native.js';
 import { cssVariable } from '../names.js';
 import { COMPOSITE_FIELDS, FONT_WEIGHTS } from '../values.js';

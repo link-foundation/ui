@@ -1,6 +1,6 @@
 # Links UI documentation site
 
-Private workspace `@link-foundation/ui-site`. Every page and the shared layout
+Private workspace `@link-foundation/ui/site`. Every page and the shared layout
 are Links Notation documents rendered by ui-dom. The Vite plugin emits an HTML
 entry per route with a pre-rendered body; navigation and documentation work
 without JavaScript. JavaScript mounts the same document for interactive controls
@@ -8,10 +8,10 @@ and dev mode (`?ui-dev` or Alt+Shift+D).
 
 ```sh
 npm ci
-npm run dev --workspace @link-foundation/ui-site
-npm run build --workspace @link-foundation/ui-site
-npm test --workspace @link-foundation/ui-site
-npm run preview --workspace @link-foundation/ui-site
+npm run site:dev
+npm run site:build
+npm run site:test
+npm run site:preview
 ```
 
 Open `/en/` or `/ru/`. The root redirects using `navigator.language`, defaulting

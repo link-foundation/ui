@@ -14,7 +14,7 @@
  * nested form, the default for written charts).
  */
 
-import { formatLinks, parseNested } from '@link-foundation/ui-core';
+import { formatLinks, parseNested } from '@link-foundation/ui/core';
 import { Link, escapeReference } from 'links-notation';
 
 /**

@@ -1,4 +1,4 @@
-import { UiView } from '@link-foundation/ui-react';
+import { UiView } from '@link-foundation/ui/react';
 const source = `login: html
   tag form
   attr method post

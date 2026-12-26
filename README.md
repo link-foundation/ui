@@ -52,11 +52,11 @@ console.log(version);
 
 ### Importing HTML
 
-[`@link-foundation/ui-convert`](packages/ui-convert/README.md) turns an HTML
+[`@link-foundation/ui/convert`](packages/ui-convert/README.md) turns an HTML
 string or a live DOM subtree into a UI dialect document:
 
 ```js
-import { importHtml } from '@link-foundation/ui-convert';
+import { importHtml } from '@link-foundation/ui/convert';
 
 console.log(importHtml('<button id="ok" class="primary">OK</button>').text);
 // (ok: button
@@ -85,12 +85,12 @@ what each format supports.
 
 ### Design tokens
 
-[`@link-foundation/ui-themes`](packages/ui-themes/README.md) ships the base
+[`@link-foundation/ui/themes`](packages/ui-themes/README.md) ships the base
 LiNo theme. The [theme engine](docs/spec/themes.md) resolves inheritance,
 contrast-safe colors and system preferences, and applies nested boundaries
 without replacing controls. Try the [four-panel example](examples/themes/README.md).
 
-[`@link-foundation/ui-tokens`](packages/ui-tokens/README.md) reads design
+[`@link-foundation/ui/tokens`](packages/ui-tokens/README.md) reads design
 tokens written in Links Notation, with inheritance, aliases and modes, and
 writes them as CSS custom properties, DTCG 2025.10 JSON, Swift and Kotlin:
 
@@ -101,7 +101,7 @@ npx link-ui-tokens build tokens.lino --set material3 \
 
 ### Charts
 
-[`@link-foundation/ui-components`](packages/ui-components/README.md)
+[`@link-foundation/ui/components`](packages/ui-components/README.md)
 renders charts written in Links Notation with `data`, `mark` and
 `encoding` as deterministic, accessible SVG: `<ui-chart>` has a data table
 twin and arrow-key navigation between points. ECharts is loaded only for
@@ -121,14 +121,14 @@ twin and arrow-key navigation between points. ECharts is loaded only for
 
 ### DOM renderer
 
-[`@link-foundation/ui-dom`](packages/ui-dom/README.md) renders a document as
+[`@link-foundation/ui/dom`](packages/ui-dom/README.md) renders a document as
 plain custom elements in the light DOM (`ui-stack`, `ui-button`, …) with
 stable `data-link-id` attributes, patches only what each store transaction
 changed, and dispatches `(on press ...)` handlers as `ui-action` events
 without running code:
 
 ```js
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 
 const { store } = mountDocument(app, text, { tokens, styles, onAction });
 store.setProp('greeting', 'value', ['Hello again']); // one patch
@@ -136,13 +136,13 @@ store.setProp('greeting', 'value', ['Hello again']); // one patch
 
 ### React
 
-[`@link-foundation/ui-react`](packages/ui-react/README.md) mounts the ui-dom
+[`@link-foundation/ui/react`](packages/ui-react/README.md) mounts the ui-dom
 renderer in a React tree. Store changes patch the DOM without re-rendering
 `<UiView>`; hooks such as `useUiProp` read the store, actions call host
 functions, and custom kinds can be React components:
 
 ```jsx
-import { UiView } from '@link-foundation/ui-react';
+import { UiView } from '@link-foundation/ui/react';
 
 <UiView
   source="(ok: button (label 'OK') (on press (emit save)))"
@@ -153,13 +153,13 @@ import { UiView } from '@link-foundation/ui-react';
 
 ### Vue
 
-[`@link-foundation/ui-vue`](packages/ui-vue/README.md) mounts ui-dom in a Vue 3
+[`@link-foundation/ui/vue`](packages/ui-vue/README.md) mounts ui-dom in a Vue 3
 `UiView` component, gives the store to Vue through composables
 (`useUiProp`, `useUiElement`, `useUiStore`, `useUiAction`) and draws custom
 kinds with Vue components ([example app](examples/vue/)):
 
 ```js
-import { UiView, createUiPlugin } from '@link-foundation/ui-vue';
+import { UiView, createUiPlugin } from '@link-foundation/ui/vue';
 
 app.use(createUiPlugin({ store, actions: { save } })); // (on press (emit save))
 // <UiView :components="{ chart: SalesChart }" @action="log" />
@@ -167,7 +167,7 @@ app.use(createUiPlugin({ store, actions: { save } })); // (on press (emit save))
 
 ### Animations
 
-[`@link-foundation/ui-animation`](packages/ui-animation/README.md) reads
+[`@link-foundation/ui/animation`](packages/ui-animation/README.md) reads
 animations written in Links Notation (keyframe tracks, easings, springs,
 timelines with stagger, `(on pressed ...)` triggers and seeded procedural
 effects), samples them as pure functions of time, validates fills, WCAG
@@ -175,7 +175,7 @@ effects), samples them as pure functions of time, validates fills, WCAG
 GSAP is never used:
 
 ```js
-import { createPlayer } from '@link-foundation/ui-animation';
+import { createPlayer } from '@link-foundation/ui/animation';
 
 const player = createPlayer(handle, { animations: text, resolveToken });
 player.bindTriggers(store); // (on pressed (play press-feedback))
@@ -184,12 +184,12 @@ await player.play('intro').finished;
 
 ### Behaviour and accessibility
 
-[`@link-foundation/ui-components`](packages/ui-components/README.md) adds
+[`@link-foundation/ui/components`](packages/ui-components/README.md) adds
 behaviour written as LiNo state machines (`toggle`, `disclosure`), an actions
 registry that never evaluates code, and keyboard and focus helpers:
 
 ```js
-import { mountBehavior } from '@link-foundation/ui-components/behavior/dom';
+import { mountBehavior } from '@link-foundation/ui/components/behavior/dom';
 
 mountBehavior(
   app,
@@ -201,7 +201,7 @@ mountBehavior(
 
 ### Link view
 
-[`@link-foundation/ui-components`](packages/ui-components/README.md) draws one
+[`@link-foundation/ui/components`](packages/ui-components/README.md) draws one
 link from Links Notation with `link-view`, using the links-visuals geometry.
 The SVG and Canvas renderers share one set of marker shapes. Each element has
 its own zoom and pan and asks for no animation frame while idle. The gallery
@@ -215,7 +215,7 @@ is `packages/ui-components/examples/link-view.html`:
 
 ### Layout and windowing
 
-[`@link-foundation/ui-components/layout`](packages/ui-components/README.md#layout-and-windowing)
+[`@link-foundation/ui/components/layout`](packages/ui-components/README.md#layout-and-windowing)
 adds the layout kinds `stack`, `grid`, `split`, `tab-group`, `dock`, `window` and
 `app-shell` to ui-dom, with a layer manager and dock layouts saved as Links
 Notation:
@@ -260,14 +260,14 @@ UiView(rememberUiDocumentState(text), onAction = { action ->
 
 ### Style rules
 
-[`@link-foundation/ui-style`](packages/ui-style/README.md) reads style rules
+[`@link-foundation/ui/style`](packages/ui-style/README.md) reads style rules
 written in Links Notation, with states such as `(state hover)` and conditions
 such as `(media (max-width 640px))`. It writes them as a CSS stylesheet, or
 resolves the style of one element against the design tokens for renderers
 without CSS:
 
 ```js
-import { compileCss, readStyles } from '@link-foundation/ui-style';
+import { compileCss, readStyles } from '@link-foundation/ui/style';
 
 const { rules } = readStyles(`(button-style: style
   (selector (type button) (variant filled))
@@ -278,7 +278,7 @@ compileCss(rules); // ui-button[variant='filled'] { ... } and ui-button[variant=
 
 ### Associative links, permissions and sync
 
-[`@link-foundation/ui-links`](packages/ui-links/README.md) keeps links
+[`@link-foundation/ui/links`](packages/ui-links/README.md) keeps links
 (doublets) behind one storage interface: memory, SQLite, `doublets-web`, and
 IndexedDB, `localStorage` or Links Notation text through persistence
 adapters. It runs link-cli's substitution queries on any of them, keeps types
@@ -292,7 +292,7 @@ import {
   createMemoryLinks,
   createSyncedLinks,
   linksToLino,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 const server = createLinksServer({
   links: createMemoryLinks(),
@@ -347,24 +347,24 @@ npm run example:desktop:package
 │   └── vue/              # Vite + Vue 3 app for ui-vue (own package.json)
 ├── scripts/              # Build and release scripts
 ├── packages/             # npm workspaces (see docs/monorepo.md)
-│   ├── ui-animation/     # @link-foundation/ui-animation (LiNo animations: tracks, springs, timelines, triggers, safety rules, WAAPI player)
-│   ├── ui-components/    # @link-foundation/ui-components (LiNo state machines, actions registry, a11y helpers, charts, diagrams with Dagre layout, SVG and Mermaid, layout and windowing, own CC0 icons, ui-icon, link-view)
-│   ├── ui-config/        # @link-foundation/ui-config (layered configuration, overrides patches)
-│   ├── ui-convert/       # @link-foundation/ui-convert (HTML/DOM, A2UI, Adaptive Cards, JSON Forms, Lottie <-> LiNo)
-│   ├── ui-devmode/       # @link-foundation/ui-devmode (dev mode inspector overlay, session and user edits)
-│   ├── ui-core/          # @link-foundation/ui-core
-│   ├── ui-dom/           # @link-foundation/ui-dom (DOM renderer, plain custom elements)
-│   ├── ui-i18n/          # @link-foundation/ui-i18n (localisation with lino-i18n, (t KEY) messages)
+│   ├── ui-animation/     # @link-foundation/ui/animation (LiNo animations: tracks, springs, timelines, triggers, safety rules, WAAPI player)
+│   ├── ui-components/    # @link-foundation/ui/components (LiNo state machines, actions registry, a11y helpers, charts, diagrams with Dagre layout, SVG and Mermaid, layout and windowing, own CC0 icons, ui-icon, link-view)
+│   ├── ui-config/        # @link-foundation/ui/config (layered configuration, overrides patches)
+│   ├── ui-convert/       # @link-foundation/ui/convert (HTML/DOM, A2UI, Adaptive Cards, JSON Forms, Lottie <-> LiNo)
+│   ├── ui-devmode/       # @link-foundation/ui/devmode (dev mode inspector overlay, session and user edits)
+│   ├── ui-core/          # @link-foundation/ui/core
+│   ├── ui-dom/           # @link-foundation/ui/dom (DOM renderer, plain custom elements)
+│   ├── ui-i18n/          # @link-foundation/ui/i18n (localisation with lino-i18n, (t KEY) messages)
 │   ├── ui-kotlin/        # Jetpack Compose renderer (Gradle Kotlin Multiplatform, see build.gradle.kts)
-│   ├── ui-links/         # @link-foundation/ui-links (associative links storages, queries, permissions, links server, synced client)
-│   ├── ui-react/         # @link-foundation/ui-react (React adapter: UiView, hooks, React-rendered kinds)
-│   ├── ui-settings/      # @link-foundation/ui-settings (settings schemas, presets, share links)
-│   ├── ui-store/         # @link-foundation/ui-store
-│   ├── ui-style/         # @link-foundation/ui-style (style rules, states, media and container conditions)
+│   ├── ui-links/         # @link-foundation/ui/links (associative links storages, queries, permissions, links server, synced client)
+│   ├── ui-react/         # @link-foundation/ui/react (React adapter: UiView, hooks, React-rendered kinds)
+│   ├── ui-settings/      # @link-foundation/ui/settings (settings schemas, presets, share links)
+│   ├── ui-store/         # @link-foundation/ui/store
+│   ├── ui-style/         # @link-foundation/ui/style (style rules, states, media and container conditions)
 │   ├── ui-swift/         # SwiftUI renderer (Swift package, see Package.swift)
-│   ├── ui-themes/        # @link-foundation/ui-themes (LiNo theme packages)
-│   ├── ui-tokens/        # @link-foundation/ui-tokens (design tokens)
-│   └── ui-vue/           # @link-foundation/ui-vue (Vue 3 adapter: UiView, composables, plugin)
+│   ├── ui-themes/        # @link-foundation/ui/themes (LiNo theme packages)
+│   ├── ui-tokens/        # @link-foundation/ui/tokens (design tokens)
+│   └── ui-vue/           # @link-foundation/ui/vue (Vue 3 adapter: UiView, composables, plugin)
 ├── tests/                # Repository and release-script tests
 ├── .eslintrc.js          # ESLint configuration
 ├── .prettierrc           # Prettier configuration
@@ -400,7 +400,7 @@ Note: `package-lock.json` is not committed by default to allow any package manag
 ### Universal App Example
 
 The repository includes `examples/universal-app`, a Vite React app that imports
-`UI_DIALECT_VERSION` from `@link-foundation/ui-core` (`packages/ui-core`) and renders it in a visual UI.
+`UI_DIALECT_VERSION` from `@link-foundation/ui/core` (`packages/ui-core`) and renders it in a visual UI.
 The same static build is used by:
 
 - GitHub Pages (`npm run example:web:build`)

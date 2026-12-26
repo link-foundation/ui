@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'test-anywhere';
-import { buildWithStyleDictionary } from '@link-foundation/ui-tokens/style-dictionary';
+import { buildWithStyleDictionary } from '@link-foundation/ui/tokens/style-dictionary';
 import { FULL, PACKAGE, full, load, sample } from './helpers.js';
 
 /** A stand-in of the StyleDictionary class that records what it was given. */
@@ -74,7 +74,7 @@ describe('buildWithStyleDictionary', () => {
   });
 
   it('is an optional peer dependency only', () => {
-    const pkg = JSON.parse(readFileSync(join(PACKAGE, 'package.json'), 'utf8'));
+    const pkg = JSON.parse(readFileSync(join(PACKAGE, '../../package.json'), 'utf8'));
     expect(pkg.peerDependencies['style-dictionary']).toBe('>=4.0.0');
     expect(pkg.peerDependenciesMeta['style-dictionary']).toEqual({
       optional: true,

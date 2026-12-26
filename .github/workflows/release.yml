@@ -32,26 +32,6 @@ on:
         description: 'Manual release description (optional)'
         required: false
         type: string
-      package:
-        description: 'Workspace package to release manually'
-        required: true
-        type: choice
-        default: '@link-foundation/ui-core'
-        options:
-          - '@link-foundation/ui-core'
-          - '@link-foundation/ui-animation'
-          - '@link-foundation/ui-components'
-          - '@link-foundation/ui-config'
-          - '@link-foundation/ui-convert'
-          - '@link-foundation/ui-dom'
-          - '@link-foundation/ui-i18n'
-          - '@link-foundation/ui-links'
-          - '@link-foundation/ui-react'
-          - '@link-foundation/ui-settings'
-          - '@link-foundation/ui-store'
-          - '@link-foundation/ui-style'
-          - '@link-foundation/ui-tokens'
-          - '@link-foundation/ui-vue'
 
 # Least-privilege default for the highest-value token in the repository.
 # Every job starts read-only; the publishing jobs escalate individually.
@@ -273,6 +253,9 @@ jobs:
 
       - name: Install dependencies
         run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
+
+      - name: Enforce the single npm package
+        run: npm run check:package
 
       - name: Check for pending changesets (PR only)
         id: pending_changesets
@@ -857,9 +840,9 @@ jobs:
       !contains(needs.*.result, 'cancelled') &&
       !contains(needs.*.result, 'abandoned')
     runs-on: ubuntu-24.04
-    # A manual release bumps one workspace package.
+    # A manual release bumps one root package.
     env:
-      RELEASE_PACKAGE: ${{ github.event.inputs.package }}
+      RELEASE_PACKAGE: '@link-foundation/ui'
     # Same publish envelope as the automated release path.
     timeout-minutes: 65
     concurrency:
@@ -981,7 +964,7 @@ jobs:
       DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
       RELEASE_VERSION: ${{ needs.release.outputs.published_version || needs.instant-release.outputs.published_version }}
       # The package the Docker image follows (the manual release package).
-      RELEASE_PACKAGE: ${{ github.event.inputs.package || '@link-foundation/ui-core' }}
+      RELEASE_PACKAGE: '@link-foundation/ui'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1138,9 +1121,9 @@ jobs:
       github.event.inputs.release_mode == 'changeset-pr' &&
       needs.lint.result == 'success'
     runs-on: ubuntu-24.04
-    # The changeset names one workspace package.
+    # The changeset names one root package.
     env:
-      RELEASE_PACKAGE: ${{ github.event.inputs.package }}
+      RELEASE_PACKAGE: '@link-foundation/ui'
     # PR creation only: install, create a changeset, format, and open a PR.
     timeout-minutes: 10
     concurrency:

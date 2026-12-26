@@ -10,7 +10,7 @@ import {
   createLinksNames,
   createLinksServer,
   withPermissions,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { errorCode, world } from './helpers.js';
 
 const MISSING = 9999;

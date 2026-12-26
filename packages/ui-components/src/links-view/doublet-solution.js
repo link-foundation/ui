@@ -1,4 +1,4 @@
-import { formatLinks, parseNested } from '@link-foundation/ui-core';
+import { formatLinks, parseNested } from '@link-foundation/ui/core';
 
 const name = (record) => record.id ?? record.values[0]?.id;
 

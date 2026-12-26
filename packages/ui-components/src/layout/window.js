@@ -18,7 +18,7 @@
  * resize sends `window-change` with `detail.rect`.
  */
 
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 import {
   atomOf,
   controllerOf,

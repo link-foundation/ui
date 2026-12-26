@@ -103,7 +103,7 @@ and libraries, References). The sections below follow that template.
   npx changeset
   ```
 
-  Pick the package (for example `@link-foundation/ui-core`) and the bump
+  Pick the package (for example `@link-foundation/ui/core`) and the bump
   type. Commit the generated file in `.changeset/`.
 
 - Documentation-only changes do not need one. See

@@ -1,5 +1,5 @@
 /**
- * `@link-foundation/ui-vue`: the Vue 3 adapter of the ui-dom renderer.
+ * `@link-foundation/ui/vue`: the Vue 3 adapter of the ui-dom renderer.
  * `UiView` mounts a document, `createUiPlugin` provides a store and action
  * handlers to the app, the composables expose the store as shallow refs,
  * and Vue components render custom kinds. See README.md.

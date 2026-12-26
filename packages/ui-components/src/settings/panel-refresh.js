@@ -1,4 +1,4 @@
-import { defaults, toLino, applyToRoot } from '@link-foundation/ui-settings';
+import { defaults, toLino, applyToRoot } from '@link-foundation/ui/settings';
 import { buildPanelModel } from './panel-model.js';
 import { refreshSection } from './section-tabs.js';
 import { revealingFields } from './section-layout.js';

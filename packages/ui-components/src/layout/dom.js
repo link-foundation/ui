@@ -12,8 +12,8 @@ import {
   PROPERTIES,
   declarationCss,
   typeDeclaration,
-} from '@link-foundation/ui-style';
-import { cssVariable } from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/style';
+import { cssVariable } from '@link-foundation/ui/tokens';
 import { createLayerManager } from './layer-manager.js';
 
 /** Every value of a property, nested lists flattened, as strings. */

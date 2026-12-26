@@ -1,6 +1,6 @@
 /** Shared kind lifecycle, native parts, actions and layer registration. */
-import { defineKind, mountDocument } from '@link-foundation/ui-dom';
-import { formatLinks } from '@link-foundation/ui-core';
+import { defineKind, mountDocument } from '@link-foundation/ui/dom';
+import { formatLinks } from '@link-foundation/ui/core';
 import { createActionRegistry, interpret } from '../behavior/index.js';
 import {
   atomOf,

@@ -1,6 +1,6 @@
 /** The #34 catalog is authoritative; examples are shared files, never inline copies. */
 import { readFile, readdir } from 'node:fs/promises';
-import { parseCatalog } from '@link-foundation/ui-components/controls';
+import { parseCatalog } from '@link-foundation/ui/components/controls';
 
 export async function loadCatalog({
   examplesDir = new globalThis.URL('../../content/examples/', import.meta.url),

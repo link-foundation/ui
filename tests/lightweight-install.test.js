@@ -1,5 +1,5 @@
 import { runNpm } from './helpers/npm.js';
-import { after, before, it } from 'node:test';
+import { after, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -18,15 +18,13 @@ import { performance } from 'node:perf_hooks';
 import { basename, dirname, join, resolve } from 'node:path';
 import { buildSync } from 'esbuild';
 
-const components = createRequire(
-  resolve('packages/ui-components/package.json')
-);
+import { checkArchive } from '../experiments/published-consumer/prepare.mjs';
+
+const components = createRequire(import.meta.url);
 const jsdom = pathToFileURL(components.resolve('jsdom')).href;
-const scope = '@link-foundation/';
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
-// Reuse immutable tarballs across consumers. Repacking the shared dependencies
-// for every install exceeded the per-test budget on Windows.
+// Pack each production dependency once, even if used by multiple features.
 const archives = mkdtempSync(join(tmpdir(), 'ui-archives-'));
 const tarballs = new Map();
 function recordArchive(id, filename) {
@@ -43,19 +41,13 @@ const remove = (path) =>
   rmSync(path, { recursive: true, force: true, maxRetries: 3 });
 after(() => remove(archives));
 
-before(() => {
-  for (const name of ['ui-controls', 'ui-editor', 'ui-charts']) {
-    execFileSync('node', ['scripts/build-component-packages.mjs', name]);
-  }
-});
-
 function collectModules(roots) {
   const modules = new Map();
   function collect(name, parent, parentLocation) {
     const search = createRequire(
       join(parent ?? resolve('.'), 'package.json')
     ).resolve.paths(name);
-    const path = realpathSync(
+    const path = name === '@link-foundation/ui' ? resolve('.') : realpathSync(
       search
         .map((dir) => join(dir, name))
         .find((dir) => existsSync(join(dir, 'package.json')))
@@ -80,12 +72,12 @@ function collectModules(roots) {
   return modules;
 }
 
-function consumer(names, verify) {
+function consumer(verify) {
   let start = performance.now();
   function trace(phase) {
     const now = performance.now();
     if (process.env.UI_INSTALL_TRACE === '1') {
-      console.error(names.join(','), phase, Math.round(now - start), 'ms');
+      console.error('@link-foundation/ui', phase, Math.round(now - start), 'ms');
     }
     start = now;
   }
@@ -97,17 +89,16 @@ function consumer(names, verify) {
       maxBuffer: 8 * 1024 * 1024,
     });
   try {
-    const roots = names.map((name) => scope + name);
+    const roots = ['@link-foundation/ui'];
     const modules = collectModules(roots);
     trace('collect');
-    const missing = [];
+
     for (const { path, name, version } of modules.values()) {
       const id = `${name}@${version}`;
       if (tarballs.has(id)) {
         continue;
       }
-      if (name.startsWith(scope)) {
-        missing.push(path);
+      if (roots.includes(name)) {
         continue;
       }
       // Some npm versions run prepare even with --ignore-scripts. Third-party
@@ -128,14 +119,19 @@ function consumer(names, verify) {
       recordArchive(id, filename);
     }
     trace('third-party archives');
-    if (missing.length) {
-      for (const { name, version, filename } of JSON.parse(
-        npm('pack', '--json', '--pack-destination', '..', ...missing)
-      )) {
-        recordArchive(`${name}@${version}`, filename);
-      }
+    const output = runNpm(['pack', '--json', '--offline', '--pack-destination', archives], {
+      encoding: 'utf8',
+      env: { ...process.env, HUSKY: '0' },
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    const [archive] = JSON.parse(output.slice(output.indexOf('[\n')));
+    const paths = archive.files.map((file) => file.path);
+    checkArchive(read('package.json'), paths);
+    for (const path of paths) {
+      assert.doesNotMatch(path, /^(?:tests|scripts|examples|packages\/site)\/|\/(?:tests|node_modules)\//u);
     }
-    trace('workspace archives');
+    recordArchive(`${archive.name}@${archive.version}`, archive.filename);
+    trace('framework archive');
     // npm otherwise unpacks every file: archive into its cache just to read
     // package.json, then extracts it again for the actual install.
     const manifest = { private: true, dependencies: {} };
@@ -156,6 +152,7 @@ function consumer(names, verify) {
     npm('ci', '--omit=dev', '--no-audit', '--no-fund');
     trace('install');
     const tree = npm('ls', '--omit=dev', '--all', '--json');
+    assert.doesNotMatch(tree, /"(@link-foundation\/ui-|lino-i18n"|simple-icons"|mermaid"|monaco-editor"|react"|vue")/u);
     trace('ls');
     const run = (source) =>
       execFileSync(
@@ -183,7 +180,7 @@ function consumer(names, verify) {
         location
       );
     }
-    verify(tree, run, cwd);
+    verify(run, cwd);
     trace('exports');
   } finally {
     remove(cwd);
@@ -199,10 +196,10 @@ function checkSiteBundle(cwd, run) {
     stdin: {
       resolveDir: cwd,
       contents: `
-        export { getEmbedProvider } from '@link-foundation/ui-controls/embed';
-        import '@link-foundation/ui-controls/embed/providers/telegram';
-        import github from '@link-foundation/ui-controls/icons/brand/github';
-        import discord from '@link-foundation/ui-controls/icons/brand/discord';
+        export { getEmbedProvider } from '@link-foundation/ui/controls/embed';
+        import '@link-foundation/ui/controls/embed/providers/telegram';
+        import github from '@link-foundation/ui/controls/icons/brand/github';
+        import discord from '@link-foundation/ui/controls/icons/brand/discord';
         export { github };
       `,
     },
@@ -213,6 +210,9 @@ function checkSiteBundle(cwd, run) {
     outfile: 'site.mjs',
   });
   const [{ inputs }] = Object.values(metafile.outputs);
+  for (const path of Object.keys(inputs)) {
+    assert.doesNotMatch(path, /node_modules\/(?:@codemirror|@lezer|d3-scale|d3-shape|@vue|estree-walker)\//u);
+  }
   const marks = Object.keys(inputs).filter(
     (path) => path.includes('/icons/brand') && inputs[path].bytesInOutput > 0
   );
@@ -227,44 +227,58 @@ function checkSiteBundle(cwd, run) {
   `);
 }
 
-it('installs controls, settings, links-view and the foreign inspector without integration tooling', () => {
-  consumer(['ui-controls', 'ui-devmode'], (tree, run, cwd) => {
-    assert.doesNotMatch(
-      tree,
-      /"(@codemirror\/|@lezer\/|w3c-keyname"|d3-(scale|shape|interpolate|color|time|path)"|internmap"|@vue\/|estree-walker"|@link-foundation\/ui-(components|convert)"|simple-icons")/u
-    );
+it('installs one archive offline and runs the public entries without optional peers', () => {
+  consumer((run, cwd) => {
+    checkEditor(run);
+    checkChart(run);
+    run(`
+      import { fileURLToPath } from 'node:url';
+      import { loadCatalogDir, UI_LOCALES_URL } from '@link-foundation/ui/i18n';
+      const catalogs = await loadCatalogDir(fileURLToPath(UI_LOCALES_URL));
+      for (const entry of ['@link-foundation/ui/i18n', '@link-foundation/ui/i18n/browser']) {
+        const { createLocalizer, message } = await import(entry);
+        const localizer = createLocalizer({ catalogs, locale: 'en' });
+        assert.equal(localizer.text(message('ui.dialog.close')), 'Close');
+      }
+    `);
+    run(`
+      import { importVue, importDom } from '@link-foundation/ui/convert';
+      import * as browser from '@link-foundation/ui/convert/browser';
+      assert.equal(browser.importDom,importDom);
+      assert.match(importVue('<template><button>Apply</button></template>').text,/Apply/);
+    `);
     checkSiteBundle(cwd, run);
     run(`
-      import {parseChart,chartTable} from '@link-foundation/ui-controls/charts';
-      import {validateLino} from '@link-foundation/ui-controls/editor';
+      import {parseChart,chartTable} from '@link-foundation/ui/controls/charts';
+      import {validateLino} from '@link-foundation/ui/controls/editor';
       assert.equal(validateLino('ok: button').ok,true);
       assert.equal(chartTable(parseChart(${JSON.stringify(chart)})).rows.length,4);
-      import {mountControls} from '@link-foundation/ui-controls/controls';
-      import {canonical} from '@link-foundation/ui-controls/links-view/configurations';
+      import {mountControls} from '@link-foundation/ui/controls/controls';
+      import {canonical} from '@link-foundation/ui/controls/links-view/configurations';
       assert.equal(typeof canonical,'function');
-      import {mountControls as rootMount} from '@link-foundation/ui-controls';
+      import {mountControls as rootMount} from '@link-foundation/ui/controls';
       assert.equal(rootMount,mountControls);
-      import {createSettingsPanel} from '@link-foundation/ui-controls/settings';
-      import {buildNetwork,force} from '@link-foundation/ui-controls/links-view';
-      import {mountForeignDevMode} from '@link-foundation/ui-devmode/foreign';
-      import {importDom} from '@link-foundation/ui-import-dom';
+      import {createSettingsPanel} from '@link-foundation/ui/controls/settings';
+      import {buildNetwork,force} from '@link-foundation/ui/controls/links-view';
+      import {mountForeignDevMode} from '@link-foundation/ui/devmode/foreign';
+      import {importDom} from '@link-foundation/ui/import-dom';
       assert.equal(typeof mountControls,'function');
       assert.equal(typeof createSettingsPanel,'function');
       import { JSDOM } from '${jsdom}';
       const {window}=new JSDOM('<main></main>',{url:'https://example.test/',pretendToBeVisual:true});
       const main=window.document.querySelector('main');
-      import {attachScrollNavigation} from '@link-foundation/ui-controls/layout';
-      import {positionFloating} from '@link-foundation/ui-controls/overlays';
-      import {createEmbed,getEmbedProvider} from '@link-foundation/ui-controls/embed';
+      import {attachScrollNavigation} from '@link-foundation/ui/controls/layout';
+      import {positionFloating} from '@link-foundation/ui/controls/overlays';
+      import {createEmbed,getEmbedProvider} from '@link-foundation/ui/controls/embed';
       assert.equal(typeof positionFloating,'function');
       assert.equal(typeof createEmbed,'function');
       for(const name of ['telegram','vk','x']) {
         assert.equal(getEmbedProvider(name),undefined);
-        const adapter=await import('@link-foundation/ui-controls/embed/providers/'+name);
+        const adapter=await import('@link-foundation/ui/controls/embed/providers/'+name);
         assert.equal(getEmbedProvider(name).render,adapter[name+'Provider'].render);
       }
       for(const name of ['discord','github','habr','stackoverflow','telegram','vk','x','youtube']) {
-        const {default:mark}=await import('@link-foundation/ui-controls/icons/brand/'+name);
+        const {default:mark}=await import('@link-foundation/ui/controls/icons/brand/'+name);
         assert.deepEqual(Object.keys(mark.icons),[name]);
         assert.match(mark.icons[name].body,/currentColor/);
         assert.equal(mark.records[0].id,'brand-'+name);
@@ -285,11 +299,11 @@ it('installs controls, settings, links-view and the foreign inspector without in
       window.close();
       assert.equal(force(buildNetwork([{id:1,source:2,target:3}])).size,3);
       import {accessSync} from 'node:fs';
-      const links=import.meta.resolve('@link-foundation/ui-controls/links-view');
+      const links=import.meta.resolve('@link-foundation/ui/controls/links-view');
       for(const type of ['layout','collision']) accessSync(new URL('../../dist/network-'+type+'.worker.mjs',links));
       const node={nodeType:1,localName:'button',attributes:[],childNodes:[]};
       assert.ok([...importDom(node).nodeMap.values()].includes(node));
-      for(const style of ['controls','settings']) accessSync(new URL(import.meta.resolve('@link-foundation/ui-controls/'+style+'.css')));
+      for(const style of ['controls','settings']) accessSync(new URL(import.meta.resolve('@link-foundation/ui/controls/'+style+'.css')));
     `);
   });
 });
@@ -299,10 +313,10 @@ const chart = readFileSync(
   'utf8'
 );
 
-function checkEditor(run, entry) {
+function checkEditor(run) {
   run(`
     import { JSDOM } from '${jsdom}';
-    import { createEditorEngine } from '@link-foundation/${entry}';
+    import { createEditorEngine } from '@link-foundation/ui/editor';
     const {window}=new JSDOM('',{pretendToBeVisual:true});
     Object.assign(globalThis,{window,document:window.document,MutationObserver:window.MutationObserver});
     const editor=await createEditorEngine('codemirror',document.body);
@@ -313,43 +327,10 @@ function checkEditor(run, entry) {
   `);
 }
 
-function checkChart(run, entry) {
+function checkChart(run) {
   run(`
-    import {parseChart, renderChartSvg} from '@link-foundation/${entry}';
+    import {parseChart, renderChartSvg} from '@link-foundation/ui/charts';
     assert.match(renderChartSvg(parseChart(${JSON.stringify(chart)})), /<svg/);
   `);
 }
 
-it('opts into CodeMirror without the SVG chart renderer', () => {
-  consumer(['ui-editor'], (tree, run) => {
-    assert.doesNotMatch(tree, /"d3-scale"/u);
-    checkEditor(run, 'ui-editor');
-  });
-});
-
-it('opts into SVG charts without CodeMirror', () => {
-  consumer(['ui-charts'], (tree, run) => {
-    assert.doesNotMatch(tree, /"@codemirror\//u);
-    checkChart(run, 'ui-charts');
-  });
-});
-
-it('retains the original editor and chart entries', () => {
-  consumer(['ui-components'], (tree, run) => {
-    assert.doesNotMatch(tree, /"@vue\//u);
-    checkEditor(run, 'ui-components/editor');
-    checkChart(run, 'ui-components/charts');
-  });
-});
-
-it('opts into Vue conversion and retains the browser entry', () => {
-  consumer(['ui-convert'], (tree, run) => {
-    assert.match(tree, /"estree-walker"/u);
-    run(`
-      import { importVue, importDom } from '@link-foundation/ui-convert';
-      import * as browser from '@link-foundation/ui-convert/browser';
-      assert.equal(browser.importDom,importDom);
-      assert.match(importVue('<template><button>Apply</button></template>').text,/Apply/);
-    `);
-  });
-});

@@ -1,13 +1,13 @@
 import { describe, it } from 'test-anywhere';
 import { strictEqual } from 'node:assert';
-import * as memory from '@link-foundation/ui-store/memory';
+import * as memory from '@link-foundation/ui/store/memory';
 import {
   createStore,
   DEFAULT_ORIGIN,
   GENERATED_ID_PREFIX,
   openDoubletsWeb,
   copyToDoubletsWeb,
-} from '@link-foundation/ui-store';
+} from '@link-foundation/ui/store';
 
 describe('in-memory entry', () => {
   it('shares the store implementation and ID prefix with the public root', () => {

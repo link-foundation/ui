@@ -1,4 +1,4 @@
-import { applyToRoot } from '@link-foundation/ui-settings';
+import { applyToRoot } from '@link-foundation/ui/settings';
 
 /** Hosts may render site-specific content; the default uses the same projection as the live preview. */
 export function miniature(context, parent, values, detail = {}) {

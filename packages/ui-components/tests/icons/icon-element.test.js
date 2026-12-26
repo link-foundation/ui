@@ -5,8 +5,8 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { mountDocument } from '@link-foundation/ui-dom';
-import { parse } from '@link-foundation/ui-core';
+import { mountDocument } from '@link-foundation/ui/dom';
+import { parse } from '@link-foundation/ui/core';
 import {
   ICON_TAG,
   defineIconElement,

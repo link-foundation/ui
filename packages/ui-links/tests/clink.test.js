@@ -11,8 +11,8 @@ import {
   createSyncedTriplets,
   getLink,
   parseLino,
-} from '@link-foundation/ui-links';
-import { connectLinks } from '@link-foundation/ui-links/tcp';
+} from '@link-foundation/ui/links';
+import { connectLinks } from '@link-foundation/ui/links/tcp';
 import {
   startClink,
   startClinkTriplets,

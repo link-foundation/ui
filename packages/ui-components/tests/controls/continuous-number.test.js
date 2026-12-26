@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { readSchema } from '@link-foundation/ui-settings';
+import { readSchema } from '@link-foundation/ui/settings';
 import { readNumber } from '../../src/controls/index.js';
 import { createSettingsPanel } from '../../src/settings/index.js';
 import { mountDoc, typeInto, commit, microtasks } from '../support/controls.js';

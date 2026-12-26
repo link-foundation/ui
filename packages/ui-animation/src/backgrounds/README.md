@@ -4,7 +4,7 @@ Each entry point exports `mount(target, options)` and returns
 `{ update(partial), animate(on), dispose() }`. Import only the effects you use:
 
 ```js
-import { mount } from '@link-foundation/ui-animation/backgrounds/starfield';
+import { mount } from '@link-foundation/ui/animation/backgrounds/starfield';
 const stars = mount(canvas, { count: 500, motion: 'drift', seed: 'sky' });
 stars.update({ color: '#b0ccff' });
 stars.animate(false);
@@ -84,7 +84,7 @@ sprites overlap. Canvas styling, DPR, motion preferences and scheduling are
 shared. Each layer owns its layout, sprite cache and motion settings.
 
 ```js
-import { mountGroup } from '@link-foundation/ui-animation/backgrounds/starfield';
+import { mountGroup } from '@link-foundation/ui/animation/backgrounds/starfield';
 
 const sky = mountGroup(
   canvas,
@@ -148,8 +148,8 @@ resume internal integration from that position. Register the uniform in
 `times` first.
 
 ```js
-import { mount } from '@link-foundation/ui-animation/backgrounds/shader';
-import { nebula } from '@link-foundation/ui-animation/backgrounds/nebula';
+import { mount } from '@link-foundation/ui/animation/backgrounds/shader';
+import { nebula } from '@link-foundation/ui/animation/backgrounds/nebula';
 const options = nebula({ driftSpeed: 1, twinkleSpeed: 1 });
 const sky = mount(canvas, options);
 sky.update({ times: { time: 2, twinkleTime: 0.5 } });

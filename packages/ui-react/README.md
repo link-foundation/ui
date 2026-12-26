@@ -1,7 +1,7 @@
-# @link-foundation/ui-react
+# @link-foundation/ui/react
 
 The React adapter of the associative UI framework. `<UiView>` mounts the
-[`@link-foundation/ui-dom`](../ui-dom/README.md) renderer into one
+[`@link-foundation/ui/dom`](../ui-dom/README.md) renderer into one
 `<div data-ui-root>` and leaves the document to it: a change in the
 [`ui-store`](../ui-store/README.md) store patches the DOM directly, and
 `<UiView>` itself does not re-render. React components can read the store
@@ -12,7 +12,7 @@ Runtime dependencies: the workspace packages `ui-core`, `ui-store` and
 `ui-dom`. `react` and `react-dom` (18 or later) are peer dependencies.
 
 ```jsx
-import { UiView } from '@link-foundation/ui-react';
+import { UiView } from '@link-foundation/ui/react';
 
 <UiView
   source={
@@ -107,7 +107,7 @@ import {
   UiProvider,
   useUiAction,
   useUiProp,
-} from '@link-foundation/ui-react/hooks';
+} from '@link-foundation/ui/react/hooks';
 
 function Greeting() {
   // Re-renders only when this property of `greeting` changes.
@@ -147,7 +147,7 @@ getter) and in StrictMode.
 
 ### The DOM-free entry
 
-`@link-foundation/ui-react/hooks` exports the provider, the hooks,
+`@link-foundation/ui/react/hooks` exports the provider, the hooks,
 `createActionRegistry`, `propsOf` and `propOf`. It imports `react` and
 the DOM-free `ui-core` (for the positional property names) only; no
 module of `react-dom` or `ui-dom` is loaded, so it also runs in React

@@ -1,5 +1,5 @@
 /** Theme boundaries inherit choices, while only their attributes change on a switch. */
-import { loadThemes, resolveTheme } from '@link-foundation/ui-tokens/themes';
+import { loadThemes, resolveTheme } from '@link-foundation/ui/tokens/themes';
 import { atom, elementOf } from './model.js';
 
 const BOUNDARY = ['theme', 'scheme', 'contrast', 'motion'];

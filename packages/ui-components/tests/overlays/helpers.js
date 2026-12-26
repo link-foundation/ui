@@ -1,4 +1,4 @@
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 import '../../src/overlays/index.js';
 import { createDom, microtasks, press } from '../support/dom.js';
 export { microtasks, press };

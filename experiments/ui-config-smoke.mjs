@@ -1,10 +1,10 @@
-import { parse } from '@link-foundation/ui-core';
-import { createStore } from '@link-foundation/ui-store';
+import { parse } from '@link-foundation/ui/core';
+import { createStore } from '@link-foundation/ui/store';
 import {
   createConfig,
   describeChanges,
   readPatch,
-} from '@link-foundation/ui-config';
+} from '@link-foundation/ui/config';
 import { readFileSync } from 'node:fs';
 const S = 'docs/case-studies/issue-1/samples/';
 const doc = parse(

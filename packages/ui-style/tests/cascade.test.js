@@ -4,8 +4,8 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { values } from '@link-foundation/ui-core';
-import { readStyles, resolveStyle } from '@link-foundation/ui-style';
+import { values } from '@link-foundation/ui/core';
+import { readStyles, resolveStyle } from '@link-foundation/ui/style';
 import { fixtureStyles, node } from './helpers.js';
 
 const { rules } = fixtureStyles('cascade.lino');

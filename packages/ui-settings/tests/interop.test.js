@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { createConfig } from '@link-foundation/ui-config';
-import { parse } from '@link-foundation/ui-core';
+import { createConfig } from '@link-foundation/ui/config';
+import { parse } from '@link-foundation/ui/core';
 import {
   readSchema,
   merge,

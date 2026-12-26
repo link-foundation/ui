@@ -1,4 +1,4 @@
-import { values } from '@link-foundation/ui-core';
+import { values } from '@link-foundation/ui/core';
 
 export const opticalRanges = Object.freeze({
   opacity: [0, 1, 1],

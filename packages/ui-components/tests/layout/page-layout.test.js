@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'test-anywhere';
-import { parse } from '@link-foundation/ui-core';
-import { createLocalizer } from '@link-foundation/ui-i18n';
-import { createConfig } from '@link-foundation/ui-config';
-import { bindConfig, readSchema } from '@link-foundation/ui-settings';
+import { parse } from '@link-foundation/ui/core';
+import { createLocalizer } from '@link-foundation/ui/i18n';
+import { createConfig } from '@link-foundation/ui/config';
+import { bindConfig, readSchema } from '@link-foundation/ui/settings';
 import { mountLayout, flush } from './helpers.js';
 import {
   PREF_SWITCHES_SCHEMA,
@@ -141,7 +141,7 @@ describe('page layout', () => {
 });
 
 it('renders sections, navigation and cards as static HTML', async () => {
-  const { renderToHTML } = await import('@link-foundation/ui-dom');
+  const { renderToHTML } = await import('@link-foundation/ui/dom');
   const { layoutVocabulary } = await import('../../src/layout/index.js');
   const html = renderToHTML(
     parse(

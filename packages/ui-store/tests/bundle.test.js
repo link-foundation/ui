@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'test-anywhere';
 import { deepStrictEqual } from 'node:assert';
-import { BUNDLE_HEAD } from '@link-foundation/ui-store';
+import { BUNDLE_HEAD } from '@link-foundation/ui/store';
 import {
   freshIndexedDB,
   open,

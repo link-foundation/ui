@@ -17,7 +17,7 @@
  * States are flat: nested, parallel and history states are future work.
  */
 
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import { diagnostic } from './diagnostics.js';
 
 /**

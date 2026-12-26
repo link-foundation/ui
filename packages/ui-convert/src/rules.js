@@ -35,7 +35,7 @@
  * Rules are tried in order and the first match wins.
  */
 
-import { parseNested } from '@link-foundation/ui-core';
+import { parseNested } from '@link-foundation/ui/core';
 
 /**
  * @typedef {string | Term[]} Term

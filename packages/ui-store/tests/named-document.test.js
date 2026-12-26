@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parse } from '@link-foundation/ui-core';
+import { parse } from '@link-foundation/ui/core';
 import {
   connectInProcess,
   createLinksServer,
   createMemoryLinks,
   createSyncedLinks,
   getLink,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import {
   bindStoreLinks,
   createStore,

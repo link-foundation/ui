@@ -1,18 +1,18 @@
 /**
- * Types of `@link-foundation/ui-react`: `<UiView>`, the provider, the
+ * Types of `@link-foundation/ui/react`: `<UiView>`, the provider, the
  * hooks and the React components of custom kinds.
  */
 
 import type { ComponentType, CSSProperties, ReactNode, RefObject } from 'react';
-import type { Store } from '@link-foundation/ui-store';
-import type { ParseOptions } from '@link-foundation/ui-core';
+import type { Store } from '@link-foundation/ui/store';
+import type { ParseOptions } from '@link-foundation/ui/core';
 import type {
   Diagnostic,
   KindSpec,
   Kinds,
   RenderHandle,
   StyleOptions,
-} from '@link-foundation/ui-dom';
+} from '@link-foundation/ui/dom';
 import type { ActionDetail, Actions, UiProps } from './hooks.js';
 
 export * from './hooks.js';

@@ -1,5 +1,5 @@
 /**
- * @link-foundation/ui-config: every property of a UI document resolved
+ * @link-foundation/ui/config: every property of a UI document resolved
  * through the configuration layers defaults < theme < site < user < session,
  * with overrides read and written as Links Notation `overrides` patches.
  */

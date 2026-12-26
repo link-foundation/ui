@@ -3,11 +3,11 @@ import {
   createPlayer,
   replay,
   parseRecording,
-} from '@link-foundation/ui-animation';
-import { render } from '@link-foundation/ui-dom';
-import { CONTROL_KIND_SPECS } from '@link-foundation/ui-components/controls';
-import { logToLino } from '@link-foundation/ui-store';
-import { formatLinks, parseLinks } from '@link-foundation/ui-core';
+} from '@link-foundation/ui/animation';
+import { render } from '@link-foundation/ui/dom';
+import { CONTROL_KIND_SPECS } from '@link-foundation/ui/components/controls';
+import { logToLino } from '@link-foundation/ui/store';
+import { formatLinks, parseLinks } from '@link-foundation/ui/core';
 import { cloneStore } from '../sync.js';
 
 export function createPreview(context) {

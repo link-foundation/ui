@@ -1,21 +1,21 @@
 /* global document, URL */
-import { mount as mountStars } from '@link-foundation/ui-animation/backgrounds/starfield.js';
-import { mount as mountShader } from '@link-foundation/ui-animation/backgrounds/shader.js';
+import { mount as mountStars } from '@link-foundation/ui/animation/backgrounds/starfield.js';
+import { mount as mountShader } from '@link-foundation/ui/animation/backgrounds/shader.js';
 import {
   gridOffset,
   mount as mountGrid,
-} from '@link-foundation/ui-animation/backgrounds/grid.js';
-import { mount as mountBeams } from '@link-foundation/ui-animation/backgrounds/beams.js';
-import { mount as mountRain } from '@link-foundation/ui-animation/backgrounds/rain.js';
+} from '@link-foundation/ui/animation/backgrounds/grid.js';
+import { mount as mountBeams } from '@link-foundation/ui/animation/backgrounds/beams.js';
+import { mount as mountRain } from '@link-foundation/ui/animation/backgrounds/rain.js';
 import {
   framesCss,
   readFrames,
-} from '@link-foundation/ui-themes/classic/frames';
+} from '@link-foundation/ui/themes/classic/frames';
 import {
   materialStyle,
   observeMaterialVisibility,
   readMaterial,
-} from '@link-foundation/ui-themes/classic/materials';
+} from '@link-foundation/ui/themes/classic/materials';
 
 const select = (id) => document.getElementById(id);
 

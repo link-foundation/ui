@@ -18,7 +18,7 @@ const plugins = [
     // The inspector needs the in-memory store, never the optional WASM backend.
     enforce: 'pre',
     resolveId(id) {
-      if (id === '@link-foundation/ui-store') {
+      if (id === '@link-foundation/ui/store') {
         return '\0foreign-browser-store';
       }
     },

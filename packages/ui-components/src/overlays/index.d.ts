@@ -17,11 +17,11 @@ export interface OverlayController {
     context?: { target?: string; selection?: string[] }
   ): void;
   close(restore?: boolean): void;
-  service?: import('@link-foundation/ui-components/behavior').Service;
+  service?: import('@link-foundation/ui/components/behavior').Service;
   queue?: ReturnType<typeof createToastQueue>;
 }
 export function overlayController(node: Element): OverlayController | undefined;
-export function overlayVocabulary(): import('@link-foundation/ui-core').Vocabulary;
+export function overlayVocabulary(): import('@link-foundation/ui/core').Vocabulary;
 export function createToastQueue(options: {
   max?: number;
   duration?: number;
@@ -40,10 +40,10 @@ export const TOOLTIP_MACHINE: string;
 export const TABS_MACHINE: string;
 export const TOAST_MACHINE: string;
 
-declare module '@link-foundation/ui-dom' {
+declare module '@link-foundation/ui/dom' {
   interface RenderOptions {
     overlays?: {
-      clock?: import('@link-foundation/ui-components/behavior').Clock;
+      clock?: import('@link-foundation/ui/components/behavior').Clock;
       selection?: () => readonly string[];
     };
   }

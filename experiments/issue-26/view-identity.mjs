@@ -3,7 +3,7 @@
 // a cached snapshot), so they must be stable for unchanged elements.
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 
 const text = readFileSync(
   new URL(

@@ -12,7 +12,7 @@ import {
 
 const MULTI = { jsRoot: 'js' };
 const SINGLE = { jsRoot: '.', workspace: false };
-const WORKSPACE = { jsRoot: '.' };
+const WORKSPACE = { jsRoot: '.', workspace: true };
 
 describe('release naming layout detection', () => {
   it('treats js/package.json layouts as multi-language', () => {
@@ -39,24 +39,20 @@ describe('release naming tag prefixes', () => {
 });
 
 describe('release naming in the npm workspaces root', () => {
-  it('detects the repository root as a workspace release', () => {
+  it('detects the single-package repository root', () => {
     expect(isWorkspaceRelease(WORKSPACE)).toBe(true);
-    expect(isWorkspaceRelease(SINGLE)).toBe(false);
+    expect(isWorkspaceRelease({ jsRoot: '.' })).toBe(false);
   });
 
-  it('tags the RELEASE_PACKAGE workspace package as <name>@<version>', () => {
+  it('tags a named workspace package as <name>@<version>', () => {
     const options = {
       ...WORKSPACE,
-      env: { RELEASE_PACKAGE: '@link-foundation/ui-store' },
+      packageName: '@scope/store',
     };
-    expect(getDefaultTagPrefix(options)).toBe('@link-foundation/ui-store@');
+    expect(getDefaultTagPrefix(options)).toBe('@scope/store@');
     expect(buildReleaseTag('1.2.3', options)).toBe(
-      '@link-foundation/ui-store@1.2.3'
+      '@scope/store@1.2.3'
     );
-  });
-
-  it('needs RELEASE_PACKAGE when several workspace packages are publishable', () => {
-    expect(() => getDefaultTagPrefix({ ...WORKSPACE, env: {} })).toThrow();
   });
 
   it('uses an explicitly named package and does not double-prefix', () => {

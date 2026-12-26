@@ -1,16 +1,16 @@
-# @link-foundation/ui-i18n
+# @link-foundation/ui/i18n
 
-Localisation of [`@link-foundation/ui-core`](../ui-core/README.md) documents
+Localisation of [`@link-foundation/ui/core`](../ui-core/README.md) documents
 with [lino-i18n](https://github.com/link-foundation/lino-i18n) (pinned to
 0.5.0). Documents refer to catalog messages with `(t KEY)`; the locale is the
 root prop `locale`, resolved through the
-[`@link-foundation/ui-config`](../ui-config/README.md) layers, so a language
+[`@link-foundation/ui/config`](../ui-config/README.md) layers, so a language
 picker is one user-layer override. Plurals, interpolation, fallbacks and the
 text direction come from lino-i18n.
 
 ## Runtime installation
 
-`npm install @link-foundation/ui-i18n` installs only ui-core and links-notation
+`npm install @link-foundation/ui` installs only ui-core and links-notation
 alongside this package. The default and `/browser` entries share the same
 localizer. Install ui-config separately to use configuration layers.
 
@@ -29,14 +29,14 @@ and run `node --test packages/ui-i18n/tests/*.test.js`. The install test
 compares the copies with upstream and exercises a packed consumer offline.
 
 ```js
-import { format, parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { format, parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 import {
   createLocalizer,
   i18nVocabulary,
   loadUiCatalogs,
   message,
-} from '@link-foundation/ui-i18n';
+} from '@link-foundation/ui/i18n';
 
 const document = parse(
   `(app: document
@@ -69,7 +69,7 @@ Deno. Everything except `loadCatalogDir` and `loadUiCatalogs` on `file:` URLs
 runs in browsers.
 
 Browser bundlers select the browser condition of the root entry. You can also
-import `@link-foundation/ui-i18n/browser` explicitly. Both provide the runtime
+import `@link-foundation/ui/i18n/browser` explicitly. Both provide the runtime
 message, localizer, vocabulary, lint and catalog parsing helpers, plus
 `loadUiCatalogs()` using `fetch`. The shipped catalog is tracked as an asset
 and works with emitted or inlined Vite assets. Filesystem-only
@@ -230,7 +230,7 @@ symlink, `npx lino-i18n` prints nothing and exits 0
 icon descriptors for `{token}` placeholders, without a DOM dependency:
 
 ```js
-import { iconPart, message, messageParts } from '@link-foundation/ui-i18n';
+import { iconPart, message, messageParts } from '@link-foundation/ui/i18n';
 const parts = messageParts(message('sentence'), localizer, {
   love: iconPart('lucide:heart', message('love')),
 });

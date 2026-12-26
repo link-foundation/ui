@@ -2,7 +2,7 @@ import { URL } from 'node:url';
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { defaultVocabulary } from '@link-foundation/ui-core';
+import { defaultVocabulary } from '@link-foundation/ui/core';
 import { loadMapping } from '../src/index.js';
 import { fluentMappingTable } from '../scripts/fluent2-docs.mjs';
 it('covers all requested React v9 components with real kinds and current documentation', async () => {

@@ -9,7 +9,7 @@ import {
   parseLinks,
   parseNested,
   UiParseError,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 
 describe('parseLinks / formatLinks', () => {
   it('reads links as raw values', () => {

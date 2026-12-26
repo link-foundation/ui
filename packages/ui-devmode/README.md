@@ -1,23 +1,23 @@
-# @link-foundation/ui-devmode
+# @link-foundation/ui/devmode
 
 The development/configuration mode of the framework: a runtime inspector over
-any page rendered by [`@link-foundation/ui-dom`](../ui-dom/README.md). You
+any page rendered by [`@link-foundation/ui/dom`](../ui-dom/README.md). You
 hover, select, inspect and edit every element of the page. Edits go only to the
 `session` and `user` layers of
-[`@link-foundation/ui-config`](../ui-config/README.md), never to the site
+[`@link-foundation/ui/config`](../ui-config/README.md), never to the site
 document.
 
 ![The inspector with the ok button selected](../../docs/screenshots/ui-devmode-inspector.png)
 
 ```js
-import { parse } from '@link-foundation/ui-core';
-import { mountDocument } from '@link-foundation/ui-dom';
+import { parse } from '@link-foundation/ui/core';
+import { mountDocument } from '@link-foundation/ui/dom';
 import {
   createConfig,
   persistSessionLayer,
   persistUserLayer,
-} from '@link-foundation/ui-config';
-import { mountDevMode } from '@link-foundation/ui-devmode';
+} from '@link-foundation/ui/config';
+import { mountDevMode } from '@link-foundation/ui/devmode';
 
 const root = document.getElementById('app');
 const { store, handle } = mountDocument(root, text, { styles, tokens });
@@ -50,7 +50,7 @@ points. The overlay, the inspector and the model are loaded with a dynamic
 requested.
 
 External Vite applications can dynamically import
-`@link-foundation/ui-devmode/foreign` and call `mountForeignDevMode()` without
+`@link-foundation/ui/devmode/foreign` and call `mountForeignDevMode()` without
 conversion aliases or source transforms. The inspector layout and agent
 instruction template use static `new URL(..., import.meta.url)` references;
 Vite includes them in production output, including builds hosted at a subpath.
@@ -126,7 +126,7 @@ While dev mode is open, `globalThis.linkUiDevMode` is
 `code`) for a locked element or a bad value. The handle is removed when dev
 mode closes.
 
-The pure model is exported as `@link-foundation/ui-devmode/model`
+The pure model is exported as `@link-foundation/ui/devmode/model`
 (`buildOutline`, `propertyRows`, `applyEdit`, `resetProperty`,
 `saveSession`, `discardSession`). `applyEdit` throws for the `site`, `theme`
 and `defaults` layers and for locked elements.
@@ -178,8 +178,8 @@ import {
   exportOverrides,
   shareUrl,
   parseDevModePolicy,
-} from '@link-foundation/ui-devmode';
-import { renderAgentInstruction } from '@link-foundation/ui-devmode/agent-instruction';
+} from '@link-foundation/ui/devmode';
+import { renderAgentInstruction } from '@link-foundation/ui/devmode/agent-instruction';
 
 const policy = parseDevModePolicy(sitePolicyText);
 const { text, links, count } = exportOverrides(config);
@@ -254,7 +254,7 @@ LiNo exports the selected live subtree for migration. Clipboard denial presents
 a selected textarea for manual copying. `whenSaved()` waits for pending writes;
 `storageError` and `restoreError` expose unavailable storage or invalid data.
 
-Build with `npm run build --workspace @link-foundation/ui-devmode`. It writes
+Build with `npm run build:devmode`. It writes
 `dist/foreign.js` (one ES module), `dist/devmode.js` (the extension bundle) and
 `dist/bookmarklet.txt`. Set `UI_DEVMODE_BUNDLE_URL=https://your-host/foreign.js`
 at build time to configure the bookmarklet loader. Host the ES module with a
@@ -272,7 +272,7 @@ See [extension instructions](../ui-devmode-extension/README.md). Restricted
 browser pages cannot be inspected. No Firefox support is claimed.
 
 For programmatic use, import `mountForeignDevMode` from
-`@link-foundation/ui-devmode/foreign`; pass an optional `window`, inspector
+`@link-foundation/ui/devmode/foreign`; pass an optional `window`, inspector
 `layout` LiNo, or async `{ getItem, setItem }` storage wrapper. The returned
 controller supports select, exportOverrides, exportSubtree, close/toggle and
 async destroy. Repeated mounting toggles the existing controller.
@@ -310,7 +310,7 @@ The same panel works with the foreign-page bookmarklet/extension and the
 WYSIWYG designer. A custom renderer with a stable-ID tree can mount it directly:
 
 ```js
-import { mountComments } from '@link-foundation/ui-devmode/comments';
+import { mountComments } from '@link-foundation/ui/devmode/comments';
 
 const comments = mountComments({
   root,

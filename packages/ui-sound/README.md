@@ -1,4 +1,4 @@
-# @link-foundation/ui-sound
+# @link-foundation/ui/sound
 
 Opt-in UI sound synthesized with Web Audio from Links Notation themes.
 No audio files, network requests or import-time browser effects.
@@ -9,12 +9,12 @@ import {
   createSoundPlayer,
   bindSoundConfig,
   bindSound,
-} from '@link-foundation/ui-sound';
-import { createConfig, persistUserLayer } from '@link-foundation/ui-config';
-import { parse } from '@link-foundation/ui-core';
+} from '@link-foundation/ui/sound';
+import { createConfig, persistUserLayer } from '@link-foundation/ui/config';
+import { parse } from '@link-foundation/ui/core';
 
 // Load this bundled text using your host's file loader or fetch:
-// @link-foundation/ui-sound/themes/quiet.lino
+// @link-foundation/ui/sound/themes/quiet.lino
 const { theme, diagnostics } = readSoundTheme(themeText);
 if (!theme) throw new Error(diagnostics.map((d) => d.message).join('\n'));
 const config = createConfig({ document: parse('settings: box') });

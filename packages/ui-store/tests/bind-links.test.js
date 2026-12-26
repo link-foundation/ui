@@ -6,8 +6,8 @@ import {
   createSyncedLinks,
   createLinksNames,
   decorate,
-} from '@link-foundation/ui-links';
-import * as api from '@link-foundation/ui-store';
+} from '@link-foundation/ui/links';
+import * as api from '@link-foundation/ui/store';
 
 const TEXT = 'app: column\n  a: text A\n  b: text B';
 /** A memory cache counting the links its `each` hands out. */

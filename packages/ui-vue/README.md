@@ -1,7 +1,7 @@
-# @link-foundation/ui-vue
+# @link-foundation/ui/vue
 
 The Vue 3 adapter of the associative UI framework. It stays thin:
-[`@link-foundation/ui-dom`](../ui-dom/README.md) renders the document as
+[`@link-foundation/ui/dom`](../ui-dom/README.md) renders the document as
 plain custom elements, and this package mounts that renderer in a Vue
 component, gives the [`ui-store`](../ui-store/README.md) store to Vue as
 reactive refs, sends `(on …)` actions to Vue handlers and draws custom kinds
@@ -26,7 +26,7 @@ workspace packages `ui-core`, `ui-store` and `ui-dom`.
 
 ```js
 import { createApp, h } from 'vue';
-import { UiView, createUiPlugin } from '@link-foundation/ui-vue';
+import { UiView, createUiPlugin } from '@link-foundation/ui/vue';
 
 createApp({
   render: () =>
@@ -54,7 +54,7 @@ plugin:
 
 ```vue
 <script setup>
-import { UiView, useUiProp } from '@link-foundation/ui-vue';
+import { UiView, useUiProp } from '@link-foundation/ui/vue';
 import SalesChart from './SalesChart.vue';
 
 const props = defineProps({ store: Object });
@@ -77,7 +77,7 @@ Vue templates compiled ahead of time must leave the ui-dom tags
 // vite.config.js
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import { isUiCustomElement } from '@link-foundation/ui-vue';
+import { isUiCustomElement } from '@link-foundation/ui/vue';
 
 export default defineConfig({
   plugins: [

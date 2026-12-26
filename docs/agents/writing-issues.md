@@ -40,7 +40,7 @@ verify.
 
 Name everything an agent would otherwise have to guess:
 
-- the package and its directory: `@link-foundation/ui-core` in
+- the package and its directory: `@link-foundation/ui/core` in
   `packages/ui-core/`;
 - every file to create or change, with its full path;
 - public functions with their JSDoc signatures, for example:

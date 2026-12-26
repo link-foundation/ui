@@ -8,7 +8,7 @@ change) before you start.
 
 ## Repository map
 
-- `packages/*`: publishable workspace packages named `@link-foundation/ui-*`
+- `packages/*`: publishable workspace packages named `@link-foundation/ui/*`
   (see [`docs/monorepo.md`](docs/monorepo.md)).
 - `docs/spec/`: the UI dialect specification and its conformance fixtures.
 - `docs/ARCHITECTURE.md`: the target design.

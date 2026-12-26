@@ -4,7 +4,7 @@ import { URL, pathToFileURL } from 'node:url';
 import {
   screenshotSvg,
   differentPixels,
-} from '@link-foundation/ui-convert/screenshot';
+} from '@link-foundation/ui/convert/screenshot';
 import {
   capture,
   decode,

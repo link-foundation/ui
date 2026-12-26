@@ -6,7 +6,7 @@ import {
   compileThemeCss,
   contrastRatio,
   resolveThemeTokens,
-} from '@link-foundation/ui-tokens/themes';
+} from '@link-foundation/ui/tokens/themes';
 
 it('loads Material 3 without errors and every pair passes in every scheme', async () => {
   const theme = await loadTheme('material3');
@@ -81,8 +81,7 @@ it('does not install Material Web, MUI, Roboto or Material Symbols font packages
     runNpm(
       [
         'ls',
-        '--workspace',
-        '@link-foundation/ui-themes',
+        '--omit=dev',
         '--all',
         '--json',
         '--package-lock-only',

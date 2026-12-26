@@ -1,7 +1,7 @@
-# @link-foundation/ui-dom
+# @link-foundation/ui/dom
 
 The reference DOM renderer of the associative UI framework. A
-[`@link-foundation/ui-store`](../ui-store/README.md) document renders as
+[`@link-foundation/ui/store`](../ui-store/README.md) document renders as
 plain custom elements in the light DOM (`ui-document`, `ui-stack`,
 `ui-text`, `ui-button`, `ui-image`), each carrying the stable store ID of
 its element in `data-link-id`. The renderer then follows the store: every
@@ -19,7 +19,7 @@ There is no runtime dependency but the workspace packages (`ui-core`,
 `links-notation`.
 
 ```js
-import { mountDocument } from '@link-foundation/ui-dom';
+import { mountDocument } from '@link-foundation/ui/dom';
 
 const { store, handle } = mountDocument(
   document.getElementById('app'),
@@ -191,7 +191,7 @@ Static HTML of a document with the same tags and `data-link-id` attributes
 or a list of nodes; `options` takes `kinds`, `onDiagnostic` and `prefix`.
 Text and attribute values are escaped (`& < > " '`), and no `on*`
 attribute or `<script>` element is ever written, even by a custom kind.
-Also available as `@link-foundation/ui-dom/html`.
+Also available as `@link-foundation/ui/dom/html`.
 
 ### Styles
 
@@ -214,7 +214,7 @@ is used instead. `buildCss(options, theme?)` returns the CSS text.
 ## Kind registry
 
 ```js
-import { defineKind } from '@link-foundation/ui-dom';
+import { defineKind } from '@link-foundation/ui/dom';
 
 defineKind('asset', {
   tag: 'ui-asset',

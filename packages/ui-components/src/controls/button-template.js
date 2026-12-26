@@ -1,5 +1,5 @@
 /** Template data replaces the visual part tree; the native button keeps its semantics. */
-import { resolveTemplate } from '@link-foundation/ui-tokens/themes';
+import { resolveTemplate } from '@link-foundation/ui/tokens/themes';
 import { partOf } from './dom.js';
 
 export function buttonParts(button, ctx, kind) {

@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 import {
   UiProvider,
   useUiAction,
@@ -13,7 +13,7 @@ import {
   useUiProp,
   useUiProps,
   useUiStore,
-} from '@link-foundation/ui-react/hooks';
+} from '@link-foundation/ui/react/hooks';
 import { change, h, mount, sample } from './setup-dom.js';
 
 /** A component that records each render's value of `use()`. */

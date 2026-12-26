@@ -11,7 +11,7 @@ test('canonical recording round trips including ordered ties', () => {
 
 test('sample recording and full step-1 fixture parse and round trip canonically', async () => {
   const { readFileSync } = await import('node:fs');
-  const { parseLinks, formatLinks } = await import('@link-foundation/ui-core');
+  const { parseLinks, formatLinks } = await import('@link-foundation/ui/core');
   const sample = readFileSync(
     new URL(
       '../../../docs/case-studies/issue-1/samples/animation.lino',

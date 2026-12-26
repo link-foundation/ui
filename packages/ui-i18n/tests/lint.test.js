@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { checkHardcodedText, HARDCODED_TEXT } from '@link-foundation/ui-i18n';
+import { checkHardcodedText, HARDCODED_TEXT } from '@link-foundation/ui/i18n';
 import { fixture } from './helpers.js';
 
 const required = (body) => `(app: document (i18n required) ${body})`;

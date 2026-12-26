@@ -2,8 +2,8 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { parseNested } from '@link-foundation/ui-core';
-import { loadThemes, compileThemeCss } from '@link-foundation/ui-tokens/themes';
+import { parseNested } from '@link-foundation/ui/core';
+import { loadThemes, compileThemeCss } from '@link-foundation/ui/tokens/themes';
 import { listThemes, loadTheme } from '../src/index.js';
 import { classicThemes } from '../src/classic/catalog.js';
 

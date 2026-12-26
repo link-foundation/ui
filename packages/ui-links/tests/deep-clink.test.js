@@ -2,7 +2,7 @@ import { describe, it, expect } from 'test-anywhere';
 import {
   createDeepClient,
   createSyncedDeepLinks,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 import { startDeepClink } from '../../../examples/lib/deep-clink.mjs';
 import { formatLino, group, named } from '../src/lino.js';
 

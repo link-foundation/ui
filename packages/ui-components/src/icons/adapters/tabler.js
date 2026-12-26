@@ -2,8 +2,8 @@
  * Tabler Icons (https://tabler.io/icons, MIT): the outline icons of the
  * official `@tabler/icons` npm package, an optional peer dependency.
  *
- *   import { registerIconSet } from '@link-foundation/ui-components';
- *   import { createTablerSource } from '@link-foundation/ui-components/icons/adapters/tabler';
+ *   import { registerIconSet } from '@link-foundation/ui/components';
+ *   import { createTablerSource } from '@link-foundation/ui/components/icons/adapters/tabler';
  *   registerIconSet('tabler', createTablerSource());
  */
 

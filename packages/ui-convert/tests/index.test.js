@@ -2,16 +2,16 @@
  * ui-convert entry point tests. Works with Node.js, Bun and Deno.
  *
  * The package is imported by its npm name, so the test also proves that the
- * npm workspace links `@link-foundation/ui-convert` into node_modules.
+ * root package exports `@link-foundation/ui/convert` by name.
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import * as convert from '@link-foundation/ui-convert';
+import * as convert from '@link-foundation/ui/convert';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PACKAGE_DIR } from './helpers.js';
 
-describe('@link-foundation/ui-convert', () => {
+describe('@link-foundation/ui/convert', () => {
   it('exports the public API', () => {
     expect(Object.keys(convert).sort()).toEqual(
       [
@@ -107,7 +107,7 @@ describe('@link-foundation/ui-convert', () => {
 
   it('declares every export directly or through the DOM importer', () => {
     const entry = readFileSync(join(PACKAGE_DIR, 'src', 'index.d.ts'), 'utf8');
-    expect(entry).toContain("export * from '@link-foundation/ui-import-dom';");
+    expect(entry).toContain("export * from '@link-foundation/ui/import-dom';");
     const importer = readFileSync(
       join(PACKAGE_DIR, '..', 'ui-import-dom', 'src', 'index.d.ts'),
       'utf8'

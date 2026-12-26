@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { toKotlin } from '@link-foundation/ui-tokens';
+import { toKotlin } from '@link-foundation/ui/tokens';
 import { full, golden, resolveText, sample } from './helpers.js';
 
 describe('toKotlin', () => {

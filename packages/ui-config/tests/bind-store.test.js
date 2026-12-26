@@ -3,8 +3,8 @@
  */
 
 import { describe, it, expect } from 'test-anywhere';
-import { createStore } from '@link-foundation/ui-store';
-import { CONFIG_ORIGIN, createConfig } from '@link-foundation/ui-config';
+import { createStore } from '@link-foundation/ui/store';
+import { CONFIG_ORIGIN, createConfig } from '@link-foundation/ui/config';
 import { appDocument, fixture } from './helpers.js';
 
 function bound(setup = () => {}) {

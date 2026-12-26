@@ -1,5 +1,5 @@
 /** Parse with ui-core's official links-notation parser and dialect validator. */
-import { parse, walk } from '@link-foundation/ui-core';
+import { parse, walk } from '@link-foundation/ui/core';
 import { siteVocabulary } from '../kinds.js';
 import { MAX_INPUT_SIZE } from './share.js';
 

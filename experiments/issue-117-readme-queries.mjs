@@ -2,7 +2,7 @@
 import {
   createLinksServer,
   createMemoryLinks,
-} from '@link-foundation/ui-links';
+} from '@link-foundation/ui/links';
 
 const session = createLinksServer({
   links: createMemoryLinks(),

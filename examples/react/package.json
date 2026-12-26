@@ -2,7 +2,7 @@
   "name": "ui-react-example",
   "version": "0.1.0",
   "private": true,
-  "description": "Vite + React example of @link-foundation/ui-react: the issue-1 sample document, a greeting counter and a React-rendered custom kind",
+  "description": "Vite + React example of @link-foundation/ui/react: the issue-1 sample document, a greeting counter and a React-rendered custom kind",
   "type": "module",
   "allowScripts": {
     "esbuild": true,

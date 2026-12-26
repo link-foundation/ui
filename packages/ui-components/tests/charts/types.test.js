@@ -1,7 +1,7 @@
 /**
  * The type declarations cover the runtime exports of the chart entries and
  * of the root entry, whose declarations re-export the entries'
- * (`export * from '@link-foundation/ui-components/charts'`).
+ * (`export * from '@link-foundation/ui/components/charts'`).
  */
 
 import { describe, it, expect } from 'test-anywhere';
@@ -13,7 +13,7 @@ import * as echarts from '../../src/charts/echarts-adapter.js';
 import * as root from '../../src/index.js';
 
 const pkg = JSON.parse(
-  readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
+  readFileSync(new URL('../../../../package.json', import.meta.url), 'utf8')
 );
 
 const SELF = `${pkg.name}/`;
@@ -23,7 +23,7 @@ const SELF = `${pkg.name}/`;
  * package's own entries and their relative modules.
  */
 function declared(path) {
-  const text = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+  const text = readFileSync(new URL(`../../../../${path}`, import.meta.url), 'utf8');
   const names = new Set(
     [
       ...text.matchAll(
@@ -52,9 +52,9 @@ function declared(path) {
 
 describe('type declarations', () => {
   for (const [entry, module] of [
-    ['.', root],
-    ['./charts', charts],
-    ['./charts/echarts', echarts],
+    ['./components', root],
+    ['./components/charts', charts],
+    ['./components/charts/echarts', echarts],
   ]) {
     it(`declare every export of ${entry}`, () => {
       const { types, default: file } = pkg.exports[entry];

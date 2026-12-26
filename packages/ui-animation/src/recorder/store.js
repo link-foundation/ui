@@ -1,6 +1,6 @@
 /** Adapt the merged store's committed operation log; never depend on event internals. */
-import { createStore, logFromLino, logToLino } from '@link-foundation/ui-store';
-import { formatLinks, parseLinks } from '@link-foundation/ui-core';
+import { createStore, logFromLino, logToLino } from '@link-foundation/ui/store';
+import { formatLinks, parseLinks } from '@link-foundation/ui/core';
 
 const idsOf = (store, id) => [
   id,

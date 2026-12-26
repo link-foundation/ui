@@ -1,4 +1,4 @@
-import { defineEmbedElement } from '@link-foundation/ui-components/embed';
+import { defineEmbedElement } from '@link-foundation/ui/components/embed';
 import '../src/embed/providers/x.js';
 
 defineEmbedElement();

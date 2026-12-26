@@ -12,13 +12,13 @@
 import { describe, it, expect } from 'test-anywhere';
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
-import { createStore } from '@link-foundation/ui-store';
+import { createStore } from '@link-foundation/ui/store';
 import {
   UiProvider,
   UiView,
   renderViewToHTML,
   useUiProp,
-} from '@link-foundation/ui-react';
+} from '@link-foundation/ui/react';
 
 const DOC =
   "(app: document (body: stack (greeting: text 'Hello <b>') (ok: button (label 'OK') (on press (emit save))) (c: chart (series 1 2))))";

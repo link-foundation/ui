@@ -1,4 +1,4 @@
-# @link-foundation/ui-settings
+# @link-foundation/ui/settings
 
 The settings engine of the associative UI framework. One settings schema,
 written in Links Notation, gives:
@@ -11,11 +11,11 @@ written in Links Notation, gives:
 - application to `<html>` (CSS variables, data attributes) and a before-paint
   script with its CSP hash;
 - a test helper that fails when a setting is read by nothing;
-- binding to the `user` layer of [`@link-foundation/ui-config`](../ui-config/README.md).
+- binding to the `user` layer of [`@link-foundation/ui/config`](../ui-config/README.md).
 
 Settings schemas, values documents and share links are parsed with the
 official [`links-notation`](https://github.com/link-foundation/links-notation)
-parser (through `@link-foundation/ui-core`).
+parser (through `@link-foundation/ui/core`).
 
 ```js
 import {
@@ -29,7 +29,7 @@ import {
   activePreset,
   randomize,
   applyToRoot,
-} from '@link-foundation/ui-settings';
+} from '@link-foundation/ui/settings';
 
 const { schema, diagnostics } =
   readSchema(`(settings-schema: schema (version 2))
@@ -113,7 +113,7 @@ with errors are left out of the schema.
 | `text`   | string                   | strings and numbers                            | never              |
 
 ```js
-import { defineFieldType } from '@link-foundation/ui-settings';
+import { defineFieldType } from '@link-foundation/ui/settings';
 
 defineFieldType('vector3', {
   coerce(field, raw) {
@@ -202,7 +202,7 @@ import {
   beforePaintScriptHash,
   paintSnapshot,
   PAINT_STORAGE_KEY,
-} from '@link-foundation/ui-settings';
+} from '@link-foundation/ui/settings';
 
 const script = beforePaintScript(schema); // <script>${script}</script>
 const csp = `script-src '${await beforePaintScriptHash(script)}'`;
@@ -233,7 +233,7 @@ into the before-paint script must be standalone or use preloaded globals.
 ## Testing: every setting is used
 
 ```js
-import { assertEverySettingUsed } from '@link-foundation/ui-settings';
+import { assertEverySettingUsed } from '@link-foundation/ui/settings';
 
 assertEverySettingUsed(schema, {
   css: [readFileSync('src/app.css', 'utf8')],
@@ -251,9 +251,9 @@ Settings values are overrides of the props of one element (default:
 `settings`) of a ui-config document, in the `user` layer:
 
 ```js
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
-import { bindConfig } from '@link-foundation/ui-settings';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
+import { bindConfig } from '@link-foundation/ui/settings';
 
 const config = createConfig({
   document: parse(`(app: document

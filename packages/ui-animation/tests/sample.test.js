@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { describe, it, expect } from 'test-anywhere';
-import { loadAnimations, sample } from '@link-foundation/ui-animation';
+import { loadAnimations, sample } from '@link-foundation/ui/animation';
 import {
   SAMPLE_TEXT,
   STEP_2_TEXT,

@@ -232,7 +232,7 @@ test('snapshot updates, trusted renderer and composer slots respect capabilities
 }) => {
   await open(page);
   await page.evaluate(async () => {
-    const { mountDocument } = await import('@link-foundation/ui-dom');
+    const { mountDocument } = await import('@link-foundation/ui/dom');
     const { chatVocabulary } =
       await import('/packages/ui-components/src/chat/index.js');
     const { createDataSource } =
@@ -288,7 +288,7 @@ test('delivery slot distinguishes retries and unconfirmed receipts per message',
 }) => {
   await open(page);
   const result = await page.evaluate(async () => {
-    const { mountDocument } = await import('@link-foundation/ui-dom');
+    const { mountDocument } = await import('@link-foundation/ui/dom');
     const { chatVocabulary } = await import('../src/chat/index.js');
     const data = [
       { status: 'stored', text: 'Offline draft' },

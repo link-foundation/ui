@@ -1,4 +1,4 @@
-import type { Transport } from '@link-foundation/ui-links';
+import type { Transport } from '@link-foundation/ui/links';
 
 /** Native WebSocket transport. Binary mode uses links-notation packets. */
 export function connectWebSocket(

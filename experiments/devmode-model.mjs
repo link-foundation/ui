@@ -1,7 +1,7 @@
 // Dev mode experiment: property rows and edits of the sample document.
 import { readFileSync } from 'node:fs';
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 import {
   propertyRows,
   applyEdit,

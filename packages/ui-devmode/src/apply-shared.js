@@ -1,4 +1,4 @@
-import { formatLinks } from '@link-foundation/ui-core';
+import { formatLinks } from '@link-foundation/ui/core';
 import { translator } from './messages.js';
 import { defaultPolicy } from './policy.js';
 import { decodeShareHash, SHARE_PREFIX } from './share.js';

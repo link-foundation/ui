@@ -1,5 +1,5 @@
 import { IDBFactory } from 'fake-indexeddb';
-import { openPersistentStore } from '@link-foundation/ui-store';
+import { openPersistentStore } from '@link-foundation/ui/store';
 const indexedDB = new IDBFactory();
 const { store, persistence } = await openPersistentStore({
   name: 'demo',

@@ -1,9 +1,9 @@
-# @link-foundation/ui-style
+# @link-foundation/ui/style
 
 Style rules of the associative UI framework, written in Links Notation. The
 package reads the rules, matches them to UI elements and resolves token
 references through
-[`@link-foundation/ui-tokens`](../ui-tokens/README.md). It produces one of
+[`@link-foundation/ui/tokens`](../ui-tokens/README.md). It produces one of
 two results from the same rules:
 
 - `compileCss(rules)`: a CSS stylesheet for the DOM renderer.
@@ -11,18 +11,18 @@ two results from the same rules:
   one element in a given state and environment, for renderers without CSS
   (React Native, SwiftUI, Compose).
 
-Its runtime dependencies are `@link-foundation/ui-core` and
-`@link-foundation/ui-tokens`. Rules are parsed only by ui-core `parse`, which
+Its runtime dependencies are `@link-foundation/ui/core` and
+`@link-foundation/ui/tokens`. Rules are parsed only by ui-core `parse`, which
 uses the official `links-notation` parser.
 
 ```js
-import { parse, values } from '@link-foundation/ui-core';
-import { readTokens, resolveTokens } from '@link-foundation/ui-tokens';
+import { parse, values } from '@link-foundation/ui/core';
+import { readTokens, resolveTokens } from '@link-foundation/ui/tokens';
 import {
   compileCss,
   readStyles,
   resolveStyle,
-} from '@link-foundation/ui-style';
+} from '@link-foundation/ui/style';
 
 const { rules, diagnostics } = readStyles(`
 (button-style: style

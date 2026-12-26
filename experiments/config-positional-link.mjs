@@ -1,6 +1,6 @@
 // Can ui-config produce a positional value that is a link (not an atom)?
-import { createStore } from '@link-foundation/ui-store';
-import { createConfig } from '@link-foundation/ui-config';
+import { createStore } from '@link-foundation/ui/store';
+import { createConfig } from '@link-foundation/ui/config';
 import { appDocument } from '../packages/ui-config/tests/helpers.js';
 const config = createConfig({ document: appDocument() });
 const store = createStore({ document: appDocument() });

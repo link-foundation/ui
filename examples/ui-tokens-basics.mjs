@@ -1,4 +1,4 @@
-// Usage of @link-foundation/ui-tokens: read a token set with an alias, a
+// Usage of @link-foundation/ui/tokens: read a token set with an alias, a
 // parent set and a dark mode, then write it as CSS, DTCG, Swift and Kotlin.
 // Run: node examples/ui-tokens-basics.mjs
 import {
@@ -9,7 +9,7 @@ import {
   toDtcg,
   toKotlin,
   toSwift,
-} from '@link-foundation/ui-tokens';
+} from '@link-foundation/ui/tokens';
 
 const text = `
 base: theme

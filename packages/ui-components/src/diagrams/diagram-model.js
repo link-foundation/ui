@@ -15,7 +15,7 @@
  * `(H (H a) (H b))` it returns is folded back into `(H a b)` here.
  */
 
-import { formatLinks, parseNested } from '@link-foundation/ui-core';
+import { formatLinks, parseNested } from '@link-foundation/ui/core';
 import { Link } from 'links-notation';
 
 /** @typedef {'flowchart'|'sequence'|'state'|'class'} DiagramKind */

@@ -5,8 +5,8 @@ import {
   createMemoryLinks,
   createSyncedLinks,
   createLinksNames,
-} from '@link-foundation/ui-links';
-import * as api from '@link-foundation/ui-store';
+} from '@link-foundation/ui/links';
+import * as api from '@link-foundation/ui/store';
 
 const TEXT = 'app: column\n  a: text A\n  b: text B';
 const links = createMemoryLinks();

@@ -11,7 +11,7 @@ import {
   networkOptionsToLino,
   scorePaintedCollisions,
   solveCollisions,
-} from '@link-foundation/ui-components/links-view';
+} from '@link-foundation/ui/components/links-view';
 import { rendererOptions } from '../../src/links-view/network-editor/renderer-options.js';
 import { paintDoublet } from '../../src/links-view/painted-collisions.js';
 

@@ -4,7 +4,7 @@ import {
   valueMatches,
   format,
   parse,
-} from '@link-foundation/ui-core';
+} from '@link-foundation/ui/core';
 const v = defaultVocabulary();
 console.log(
   v.kinds.get('button'),

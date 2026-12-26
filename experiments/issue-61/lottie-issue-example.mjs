@@ -15,7 +15,7 @@ const { json, diagnostics } = exportLottie(doc, 'dot-pulse');
 console.log(JSON.stringify(json, null, 1));
 console.log('export diagnostics', JSON.stringify(diagnostics));
 const require = createRequire(
-  new URL('../../packages/ui-convert/package.json', import.meta.url)
+  new URL('../../package.json', import.meta.url)
 );
 const { Ajv2020 } = require('ajv/dist/2020');
 const {

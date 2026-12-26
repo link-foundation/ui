@@ -22,7 +22,7 @@ Local browser reproduction (reuse an installed Chromium with the optional
 `UI_DEVMODE_CHROMIUM_EXECUTABLE` environment variable):
 
 ```bash
-npm run build --workspace @link-foundation/ui-devmode-extension
+npm run build:extension
 npx playwright test packages/ui-devmode/e2e/foreign.e2e.mjs --config experiments/issue-58/playwright.config.mjs --workers=1
 ```
 

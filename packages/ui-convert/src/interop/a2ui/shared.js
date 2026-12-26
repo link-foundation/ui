@@ -93,7 +93,7 @@ export const isBindLink = (raw) =>
 /**
  * Decode a value written by {@link encodeDynamic}.
  * @param {string} name The LiNo property.
- * @param {import('@link-foundation/ui-core').RawValue} raw
+ * @param {import('@link-foundation/ui/core').RawValue} raw
  */
 export const decodeDynamic = (name, raw) =>
   isBindLink(raw) ? { path: raw[1] } : mapping.decode(name, raw);

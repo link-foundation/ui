@@ -20,7 +20,7 @@
  * ```
  */
 
-import { parse, walk, values as coreValues } from '@link-foundation/ui-core';
+import { parse, walk, values as coreValues } from '@link-foundation/ui/core';
 import { animationDiagnostic } from './diagnostics.js';
 import { isEasingName } from './easing.js';
 import { readValue } from './values.js';

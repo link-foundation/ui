@@ -10,7 +10,7 @@ import {
   isTextField,
   keyOf,
   normalizeKey,
-} from '@link-foundation/ui-components/a11y';
+} from '@link-foundation/ui/components/a11y';
 import { createDom, press } from '../support/dom.js';
 
 describe('key names', () => {

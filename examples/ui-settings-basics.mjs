@@ -1,11 +1,11 @@
-// Usage of @link-foundation/ui-settings: read a settings schema written in
+// Usage of @link-foundation/ui/settings: read a settings schema written in
 // Links Notation, merge untrusted values, write a diff-only values document
 // and a share link, read the share links of the earlier sites, apply a
 // preset, randomise a look, keep the values in the user layer of ui-config
 // and build the before-paint script with its CSP hash.
 // Run: node examples/ui-settings-basics.mjs
-import { parse } from '@link-foundation/ui-core';
-import { createConfig } from '@link-foundation/ui-config';
+import { parse } from '@link-foundation/ui/core';
+import { createConfig } from '@link-foundation/ui/config';
 import {
   activePreset,
   applyPreset,
@@ -19,7 +19,7 @@ import {
   readSchema,
   toLino,
   toShareHash,
-} from '@link-foundation/ui-settings';
+} from '@link-foundation/ui/settings';
 
 const { schema, diagnostics } = readSchema(`settings-schema: schema
   version 2
