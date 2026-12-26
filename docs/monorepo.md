@@ -19,6 +19,10 @@ import { mountForeignDevMode } from '@link-foundation/ui/devmode/foreign';
 
 ## Migrating an application
 
+For Node.js consumers, the unified package requires 22.11 or later to support
+the localization runtime. This also applies when migrating from a module that
+previously supported Node.js 20.
+
 Remove the old individual UI dependencies from your manifest, install the
 root package and refresh your lockfile. Replace the hyphen after `ui` with
 a slash in imports, re-exports, type references, CSS imports, import maps

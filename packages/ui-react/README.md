@@ -206,7 +206,7 @@ node --test packages/ui-react/tests/*.test.js
 The tests run React 19 in [jsdom](https://github.com/jsdom/jsdom) (MIT, a
 dev dependency) with `act`, under Node.js, Bun (`bun test`) and Deno
 (`deno test -A`). jsdom needs Node.js 22.22, 24.15 or 26; the package
-itself runs on Node.js 20.
+itself requires Node.js 22.11 or later.
 
 | File                   | Checks                                                                                                |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- |
