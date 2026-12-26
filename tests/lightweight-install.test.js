@@ -1,5 +1,5 @@
 import { runNpm } from './helpers/npm.js';
-import { after, it } from 'node:test';
+import { after, before, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -39,7 +39,10 @@ function recordArchive(id, filename) {
 
 const remove = (path) =>
   rmSync(path, { recursive: true, force: true, maxRetries: 3 });
-after(() => remove(archives));
+after(() => {
+  remove(archives);
+  trace('cleanup');
+});
 
 function collectModules(roots) {
   const modules = new Map();
@@ -76,139 +79,137 @@ function collectModules(roots) {
   return modules;
 }
 
-function consumer(verify) {
-  let start = performance.now();
-  function trace(phase) {
-    const now = performance.now();
-    if (process.env.UI_INSTALL_TRACE === '1') {
-      console.error(
-        '@link-foundation/ui',
-        phase,
-        Math.round(now - start),
-        'ms'
-      );
-    }
-    start = now;
+// One isolated consumer exercises every entry. Keep archive creation, npm
+// extraction and runtime checks separately timed on cold Windows runners.
+let start = performance.now();
+function trace(phase) {
+  const now = performance.now();
+  if (process.env.UI_INSTALL_TRACE === '1') {
+    console.error('@link-foundation/ui', phase, Math.round(now - start), 'ms');
   }
-  const cwd = mkdtempSync(join(archives, 'consumer-'));
-  const npm = (...args) =>
-    runNpm([...args, '--offline', '--ignore-scripts'], {
-      cwd,
-      encoding: 'utf8',
-      maxBuffer: 8 * 1024 * 1024,
-    });
-  try {
-    const roots = ['@link-foundation/ui'];
-    const modules = collectModules(roots);
-    trace('collect');
-
-    for (const { path, name, version } of modules.values()) {
-      const id = `${name}@${version}`;
-      if (tarballs.has(id)) {
-        continue;
-      }
-      if (roots.includes(name)) {
-        continue;
-      }
-      // Some npm versions run prepare even with --ignore-scripts. Third-party
-      // packages are already built and do not ship their build tools.
-      const filename = `${id.replace('/', '-')}.tgz`;
-      execFileSync(
-        'tar',
-        [
-          '-czf',
-          filename,
-          '--exclude=node_modules',
-          '-C',
-          dirname(path),
-          basename(path),
-        ],
-        { cwd: archives }
-      );
-      recordArchive(id, filename);
-    }
-    trace('third-party archives');
-    const output = runNpm(
-      ['pack', '--json', '--offline', '--pack-destination', archives],
-      {
-        encoding: 'utf8',
-        env: { ...process.env, HUSKY: '0' },
-        maxBuffer: 8 * 1024 * 1024,
-      }
-    );
-    const [archive] = JSON.parse(output.slice(output.indexOf('[\n')));
-    const paths = archive.files.map((file) => file.path);
-    checkArchive(read('package.json'), paths);
-    for (const path of paths) {
-      assert.doesNotMatch(
-        path,
-        /^(?:tests|scripts|examples|packages\/site)\/|\/(?:tests|node_modules)\//u
-      );
-    }
-    recordArchive(`${archive.name}@${archive.version}`, archive.filename);
-    trace('framework archive');
-    // npm otherwise unpacks every file: archive into its cache just to read
-    // package.json, then extracts it again for the actual install.
-    const manifest = { private: true, dependencies: {} };
-    const packages = { '': manifest };
-    for (const [location, { name, version, dependencies, bin }] of modules) {
-      const archive = tarballs.get(`${name}@${version}`);
-      if (roots.includes(name)) {
-        manifest.dependencies[name] = archive.resolved;
-      }
-      packages[location] = { version, dependencies, bin, ...archive };
-    }
-    writeFileSync(join(cwd, 'package.json'), JSON.stringify(manifest));
-    writeFileSync(
-      join(cwd, 'package-lock.json'),
-      JSON.stringify({ lockfileVersion: 3, packages })
-    );
-    trace('lockfile');
-    npm('ci', '--omit=dev', '--no-audit', '--no-fund');
-    trace('install');
-    const tree = npm('ls', '--omit=dev', '--all', '--json');
-    assert.doesNotMatch(
-      tree,
-      /"(@link-foundation\/ui-|lino-i18n"|simple-icons"|mermaid"|monaco-editor"|react"|vue")/u
-    );
-    trace('ls');
-    const run = (source) =>
-      execFileSync(
-        'node',
-        [
-          '--input-type=module',
-          '-e',
-          `import assert from 'node:assert/strict';\n${source}`,
-        ],
-        { cwd }
-      );
-    // Every dependency must be a physical install from a local archive.
-    const installed = read(
-      join(cwd, 'node_modules/.package-lock.json')
-    ).packages;
-    for (const location of modules.keys()) {
-      assert.equal(
-        installed[location].resolved,
-        packages[location].resolved,
-        location
-      );
-      assert.equal(
-        installed[location].integrity,
-        packages[location].integrity,
-        location
-      );
-    }
-    verify(run, cwd);
-    trace('exports');
-  } finally {
-    remove(cwd);
-    trace('cleanup');
-  }
+  start = now;
 }
+const cwd = mkdtempSync(join(archives, 'consumer-'));
+const npm = (...args) =>
+  runNpm([...args, '--offline', '--ignore-scripts'], {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 8 * 1024 * 1024,
+  });
+const roots = ['@link-foundation/ui'];
+const manifest = { private: true, dependencies: {} };
+const packages = { '': manifest };
+
+before(() => {
+  start = performance.now();
+  const modules = collectModules(roots);
+  trace('collect');
+
+  for (const { path, name, version } of modules.values()) {
+    const id = `${name}@${version}`;
+    if (tarballs.has(id)) {
+      continue;
+    }
+    if (roots.includes(name)) {
+      continue;
+    }
+    // Some npm versions run prepare even with --ignore-scripts. Third-party
+    // packages are already built and do not ship their build tools.
+    const filename = `${id.replace('/', '-')}.tgz`;
+    execFileSync(
+      'tar',
+      [
+        '-czf',
+        filename,
+        '--exclude=node_modules',
+        '-C',
+        dirname(path),
+        basename(path),
+      ],
+      { cwd: archives }
+    );
+    recordArchive(id, filename);
+  }
+  trace('third-party archives');
+  const output = runNpm(
+    ['pack', '--json', '--offline', '--pack-destination', archives],
+    {
+      encoding: 'utf8',
+      env: { ...process.env, HUSKY: '0' },
+      maxBuffer: 8 * 1024 * 1024,
+    }
+  );
+  const [archive] = JSON.parse(output.slice(output.indexOf('[\n')));
+  const paths = archive.files.map((file) => file.path);
+  checkArchive(read('package.json'), paths);
+  for (const path of paths) {
+    assert.doesNotMatch(
+      path,
+      /^(?:tests|scripts|examples|packages\/site)\/|\/(?:tests|node_modules)\//u
+    );
+  }
+  recordArchive(`${archive.name}@${archive.version}`, archive.filename);
+  trace('framework archive');
+  // npm otherwise unpacks every file: archive into its cache just to read
+  // package.json, then extracts it again for the actual install.
+  for (const [location, { name, version, dependencies, bin }] of modules) {
+    const archive = tarballs.get(`${name}@${version}`);
+    if (roots.includes(name)) {
+      manifest.dependencies[name] = archive.resolved;
+    }
+    packages[location] = { version, dependencies, bin, ...archive };
+  }
+  writeFileSync(join(cwd, 'package.json'), JSON.stringify(manifest));
+  writeFileSync(
+    join(cwd, 'package-lock.json'),
+    JSON.stringify({ lockfileVersion: 3, packages })
+  );
+  trace('lockfile');
+});
+
+before(() => {
+  npm('ci', '--omit=dev', '--no-audit', '--no-fund');
+  trace('install');
+});
+
+it('installs the packed production graph offline without optional peers', () => {
+  const tree = npm('ls', '--omit=dev', '--all', '--json');
+  assert.doesNotMatch(
+    tree,
+    /"(@link-foundation\/ui-|lino-i18n"|simple-icons"|mermaid"|monaco-editor"|react"|vue")/u
+  );
+  trace('ls');
+  // Every dependency must be a physical install from a local archive.
+  const installed = read(join(cwd, 'node_modules/.package-lock.json')).packages;
+  assert.deepEqual(Object.keys(manifest.dependencies), roots);
+  for (const location of Object.keys(packages).filter(Boolean)) {
+    assert.equal(
+      installed[location].resolved,
+      packages[location].resolved,
+      location
+    );
+    assert.equal(
+      installed[location].integrity,
+      packages[location].integrity,
+      location
+    );
+  }
+});
+
+const run = (source) =>
+  execFileSync(
+    'node',
+    [
+      '--input-type=module',
+      '-e',
+      `import assert from 'node:assert/strict';\n${source}`,
+    ],
+    { cwd }
+  );
 
 // A site can import providers for their side effects while unused static
 // marks should disappear. Exercise both in the same production bundle.
-function checkSiteBundle(cwd, run) {
+function checkSiteBundle() {
   const { metafile } = buildSync({
     absWorkingDir: cwd,
     stdin: {
@@ -248,11 +249,10 @@ function checkSiteBundle(cwd, run) {
   `);
 }
 
-it('installs one archive offline and runs the public entries without optional peers', () => {
-  consumer((run, cwd) => {
-    checkEditor(run);
-    checkChart(run);
-    run(`
+it('runs public entries and tree-shakes unused features from the installed archive', () => {
+  checkEditor();
+  checkChart();
+  run(`
       import { fileURLToPath } from 'node:url';
       import { loadCatalogDir, UI_LOCALES_URL } from '@link-foundation/ui/i18n';
       const catalogs = await loadCatalogDir(fileURLToPath(UI_LOCALES_URL));
@@ -262,14 +262,14 @@ it('installs one archive offline and runs the public entries without optional pe
         assert.equal(localizer.text(message('ui.dialog.close')), 'Close');
       }
     `);
-    run(`
+  run(`
       import { importVue, importDom } from '@link-foundation/ui/convert';
       import * as browser from '@link-foundation/ui/convert/browser';
       assert.equal(browser.importDom,importDom);
       assert.match(importVue('<template><button>Apply</button></template>').text,/Apply/);
     `);
-    checkSiteBundle(cwd, run);
-    run(`
+  checkSiteBundle();
+  run(`
       import {parseChart,chartTable} from '@link-foundation/ui/controls/charts';
       import {validateLino} from '@link-foundation/ui/controls/editor';
       assert.equal(validateLino('ok: button').ok,true);
@@ -326,7 +326,7 @@ it('installs one archive offline and runs the public entries without optional pe
       assert.ok([...importDom(node).nodeMap.values()].includes(node));
       for(const style of ['controls','settings']) accessSync(new URL(import.meta.resolve('@link-foundation/ui/controls/'+style+'.css')));
     `);
-  });
+  trace('exports');
 });
 
 const chart = readFileSync(
@@ -334,7 +334,7 @@ const chart = readFileSync(
   'utf8'
 );
 
-function checkEditor(run) {
+function checkEditor() {
   run(`
     import { JSDOM } from '${jsdom}';
     import { createEditorEngine } from '@link-foundation/ui/editor';
@@ -348,7 +348,7 @@ function checkEditor(run) {
   `);
 }
 
-function checkChart(run) {
+function checkChart() {
   run(`
     import {parseChart, renderChartSvg} from '@link-foundation/ui/charts';
     assert.match(renderChartSvg(parseChart(${JSON.stringify(chart)})), /<svg/);
