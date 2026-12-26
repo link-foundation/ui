@@ -110,3 +110,22 @@ export function createMessages(catalog = {}) {
     },
   };
 }
+
+/** Keep the localized action name on the native button as catalogs change. */
+export function bindAction(button, messages, key, params, compact) {
+  if (compact) {
+    button.classList.add('settings-icon-action');
+    const icon = button.ownerDocument.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = key === 'close' ? '×' : '↺';
+    button.append(icon);
+  }
+  messages.bind(() => {
+    const label = messages.text(key, params);
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    if (!compact) {
+      button.textContent = label;
+    }
+  }, button);
+}

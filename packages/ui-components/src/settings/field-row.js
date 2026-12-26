@@ -2,7 +2,7 @@ import { equalValue, merge } from '@link-foundation/ui/settings';
 import { uid } from '../layout/dom.js';
 import { choiceLabels } from './choice-labels.js';
 import { mountField } from './field-control.js';
-import { createMessages } from './messages.js';
+import { bindAction, createMessages } from './messages.js';
 
 function element(parent, tag, text) {
   const node = parent.ownerDocument.createElement(tag);
@@ -172,12 +172,11 @@ export function createFieldRow(parent, field, context, initial, change) {
   reset.type = 'button';
   reset.addEventListener('click', () => commit(field.default));
   const resetLabel = () => messages.text('reset', params);
-  messages.bind(() => {
-    reset.setAttribute('aria-label', resetLabel());
-    if (!slots.reset) {
-      reset.textContent = resetLabel();
-    }
-  }, reset);
+  if (slots.reset) {
+    messages.attr(reset, 'aria-label', 'reset', params);
+  } else {
+    bindAction(reset, messages, 'reset', params, context.compactActions);
+  }
   const previewContainer =
     field.props.preview && mountPreview ? element(row, 'div') : null;
   const preview =

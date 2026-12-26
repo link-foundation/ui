@@ -1,6 +1,7 @@
 import { choiceLabels } from './choice-labels.js';
 import { formatLinks } from '@link-foundation/ui/core';
 import { formatValue, equalValue } from '@link-foundation/ui/settings';
+import { controlOf } from '../controls/dom.js';
 import { mountControls } from '../controls/index.js';
 import { controlFor } from './control-for.js';
 
@@ -76,6 +77,11 @@ export function mountField(
     },
   ]);
   const mounted = mountControls(container, source);
+  if (element === 'select') {
+    // The listbox can already be in a body portal outside the settings row.
+    const select = controlOf(container.querySelector('ui-select'));
+    select.parts.listbox.classList.add('settings-listbox');
+  }
   let labelsRevision = messages?.revision;
   const change = (event) => onChange(event.detail.value);
   container.addEventListener('ui-change', change);
@@ -96,6 +102,7 @@ export function mountField(
     container.append(number);
   }
   return {
+    element: number,
     displaysValue: element !== 'switch' && !field.unit,
     update(next) {
       if (labelsRevision !== messages?.revision) {
