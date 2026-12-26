@@ -14,7 +14,7 @@ per root. `(on press (navigate home))` handlers are data: they dispatch a
 `ui-action` event and never run code. `renderToHTML` writes the same
 markup as a static HTML string.
 
-There is no runtime dependency but the workspace packages (`ui-core`,
+There is no runtime dependency but the framework modules (`ui-core`,
 `ui-store`, `ui-style`, `ui-tokens`) and, through ui-core,
 `links-notation`.
 
@@ -75,7 +75,7 @@ node scripts/serve-static.mjs   # then open http://127.0.0.1:4173/examples/ui-do
   creates and patches the nodes itself from store events, so a component
   library or a template compiler adds nothing but weight. Lit (BSD-3-Clause)
   was studied and not used, to keep zero runtime dependencies besides the
-  workspace packages (research "Recommendations" A.2 and C of
+  framework modules (research "Recommendations" A.2 and C of
   [existing-solutions.md](../../docs/case-studies/issue-1/research/existing-solutions.md)).
   A tag is defined only when `customElements.get(tag)` is undefined, so a
   second copy of the package, or a page that defined the tag first, is safe.

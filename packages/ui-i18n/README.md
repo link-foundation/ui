@@ -10,9 +10,9 @@ text direction come from lino-i18n.
 
 ## Runtime installation
 
-`npm install @link-foundation/ui` installs only ui-core and links-notation
-alongside this package. The default and `/browser` entries share the same
-localizer. Install ui-config separately to use configuration layers.
+`npm install @link-foundation/ui` includes both the localizer and configuration
+layers. The `/i18n` and `/i18n/browser` entries share the same localizer.
+Import `@link-foundation/ui/config` for configuration layers.
 
 The upstream browser entry avoids loading CLI code, but npm installs the
 dependencies of the entire package. We ship the runtime modules from

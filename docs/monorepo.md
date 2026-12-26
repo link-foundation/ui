@@ -24,26 +24,26 @@ root package and refresh your lockfile. Replace the hyphen after `ui` with
 a slash in imports, re-exports, type references, CSS imports, import maps
 and bundler configuration. Keep the rest of the path unchanged.
 
-| Previous import | New import |
-| --- | --- |
-| `@link-foundation/ui-core` | `@link-foundation/ui/core` or `@link-foundation/ui` |
-| `@link-foundation/ui-dom/html` | `@link-foundation/ui/dom/html` |
-| `@link-foundation/ui-react-native/map` | `@link-foundation/ui/react-native/map` |
-| `@link-foundation/ui-components/behavior/dom` | `@link-foundation/ui/components/behavior/dom` |
-| `@link-foundation/ui-controls/controls.css` | `@link-foundation/ui/controls/controls.css` |
+| Previous import                               | New import                                          |
+| --------------------------------------------- | --------------------------------------------------- |
+| `@link-foundation/ui-core`                    | `@link-foundation/ui/core` or `@link-foundation/ui` |
+| `@link-foundation/ui-dom/html`                | `@link-foundation/ui/dom/html`                      |
+| `@link-foundation/ui-react-native/map`        | `@link-foundation/ui/react-native/map`              |
+| `@link-foundation/ui-components/behavior/dom` | `@link-foundation/ui/components/behavior/dom`       |
+| `@link-foundation/ui-controls/controls.css`   | `@link-foundation/ui/controls/controls.css`         |
 
 Use the public paths listed in [the export map](../package.json). The
 root exposes the core API without loading adapters. The other entry points
 below are relative to `@link-foundation/ui`.
 
-| Area | Entry points |
-| --- | --- |
+| Area                         | Entry points                                                 |
+| ---------------------------- | ------------------------------------------------------------ |
 | Documents, data and settings | `/core`, `/store`, `/links`, `/config`, `/settings`, `/i18n` |
-| Appearance and feedback | `/tokens`, `/themes`, `/style`, `/animation`, `/sound` |
-| Renderers | `/dom`, `/react`, `/react-native`, `/vue` |
-| Components | `/components`, `/controls`, `/charts`, `/editor` |
-| Inspection and editing | `/devmode`, `/designer` |
-| Conversion | `/import-dom`, `/convert` |
+| Appearance and feedback      | `/tokens`, `/themes`, `/style`, `/animation`, `/sound`       |
+| Renderers                    | `/dom`, `/react`, `/react-native`, `/vue`                    |
+| Components                   | `/components`, `/controls`, `/charts`, `/editor`             |
+| Inspection and editing       | `/devmode`, `/designer`                                      |
+| Conversion                   | `/import-dom`, `/convert`                                    |
 
 The package includes the `ui-convert`, `link-ui-tokens` and `lino-network`
 commands. The source directories retain their names so existing links to
@@ -59,16 +59,16 @@ For example, import `PROGRESS_KIND` from
 `@link-foundation/ui/components/controls/progress` to bundle just that renderer.
 Keep explicit CSS imports and provider registration imports for their side effects.
 
-| Need | Import under `@link-foundation/ui` |
-| --- | --- |
-| Memory store without persistence | `/store/memory` |
-| React hooks without React DOM | `/react/hooks` |
-| Chart data and accessible tables | `/controls/charts` |
-| SVG charts | `/charts` or `/components/charts` |
-| Documents, diagnostics and highlighting | `/controls/editor` |
-| CodeMirror | `/editor` or `/components/editor`, plus `/editor/editor.css` |
-| HTML and DOM import | `/import-dom` |
-| Browser localization | `/i18n/browser` or the browser condition of `/i18n` |
+| Need                                    | Import under `@link-foundation/ui`                           |
+| --------------------------------------- | ------------------------------------------------------------ |
+| Memory store without persistence        | `/store/memory`                                              |
+| React hooks without React DOM           | `/react/hooks`                                               |
+| Chart data and accessible tables        | `/controls/charts`                                           |
+| SVG charts                              | `/charts` or `/components/charts`                            |
+| Documents, diagnostics and highlighting | `/controls/editor`                                           |
+| CodeMirror                              | `/editor` or `/components/editor`, plus `/editor/editor.css` |
+| HTML and DOM import                     | `/import-dom`                                                |
+| Browser localization                    | `/i18n/browser` or the browser condition of `/i18n`          |
 
 Install optional peers only for integrations you use. React web needs
 `react` and `react-dom` 18 or later. React Native needs React 19.1.1 or

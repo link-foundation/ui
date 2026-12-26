@@ -92,12 +92,12 @@ npm test
 deno test -A --parallel
 ```
 
-## Monorepo Layout
+## Package layout
 
-The repository root is a private npm workspaces monorepo. Publishable code
-lives in `packages/*`, starting with `@link-foundation/ui/core`. See
-[docs/monorepo.md](monorepo.md) for the layout, how to add a package, naming,
-versioning and changesets.
+The repository publishes one npm package, `@link-foundation/ui`. Add features
+as source folders under `packages/` and expose them through the root export
+map. Run `npm run check:package` to catch new manifests and workspace declarations.
+See the [package guide](monorepo.md) for imports, migration and release checks.
 
 ## Version Management with Changesets
 

@@ -4,8 +4,11 @@
 configuration, styles and animations are written in
 [Links Notation](https://github.com/link-foundation/links-notation).
 
-The framework is at the planning stage: the package currently exports only its
-`version`, and the features arrive through the roadmap issues.
+Install `@link-foundation/ui` once. The root exports the core API. Import
+other features by subpath, for example `@link-foundation/ui/dom` and
+`@link-foundation/ui/controls/settings`. See the
+[package and migration guide](docs/monorepo.md) for the export map,
+optional peers and bundle size guidance.
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the target design.
 - [docs/ROADMAP.md](docs/ROADMAP.md) — the roadmap issues in dependency order.
@@ -36,7 +39,7 @@ history is kept in
 The documentation and demo site is built from LiNo with our own framework and
 published at <https://link-foundation.github.io/ui/>. It includes English and
 Russian pages, theme preferences and development mode. See
-[the site workspace](packages/site/README.md) for local development.
+[the site guide](packages/site/README.md) for local development.
 
 ### Using the Package
 
@@ -45,9 +48,9 @@ npm install @link-foundation/ui
 ```
 
 ```js
-import { version } from '@link-foundation/ui';
+import { UI_DIALECT_VERSION } from '@link-foundation/ui';
 
-console.log(version);
+console.log(UI_DIALECT_VERSION);
 ```
 
 ### Importing HTML
@@ -346,7 +349,7 @@ npm run example:desktop:package
 │   ├── universal-app/    # React + GitHub Pages + Electron + Capacitor app
 │   └── vue/              # Vite + Vue 3 app for ui-vue (own package.json)
 ├── scripts/              # Build and release scripts
-├── packages/             # npm workspaces (see docs/monorepo.md)
+├── packages/             # feature sources (see docs/monorepo.md)
 │   ├── ui-animation/     # @link-foundation/ui/animation (LiNo animations: tracks, springs, timelines, triggers, safety rules, WAAPI player)
 │   ├── ui-components/    # @link-foundation/ui/components (LiNo state machines, actions registry, a11y helpers, charts, diagrams with Dagre layout, SVG and Mermaid, layout and windowing, own CC0 icons, ui-icon, link-view)
 │   ├── ui-config/        # @link-foundation/ui/config (layered configuration, overrides patches)
@@ -370,7 +373,7 @@ npm run example:desktop:package
 ├── .prettierrc           # Prettier configuration
 ├── bunfig.toml           # Bun configuration
 ├── deno.json             # Deno configuration
-└── package.json          # Private npm workspaces root
+└── package.json          # Single public npm package
 ```
 
 ## Design Choices
@@ -395,7 +398,7 @@ While `package.json` is the source of truth for dependencies, the template suppo
 - **pnpm**: Uses `pnpm-lock.yaml`
 - **deno**: Uses `deno.json` for configuration
 
-Note: `package-lock.json` is not committed by default to allow any package manager.
+Commit `package-lock.json` and `deno.lock` with dependency changes.
 
 ### Universal App Example
 
@@ -561,9 +564,9 @@ Add regex patterns to `.lycheeignore` to exclude URLs from checks (e.g., local d
 
 ### Package Name
 
-The root package is published as `@link-foundation/ui`. Release scripts derive
-the package name from `package.json` at runtime, so no script-level
-package-name constants need to be edited when it changes.
+The repository publishes `@link-foundation/ui`. The
+[package check](scripts/check-single-package.mjs) enforces this name and
+rejects additional npm packages.
 
 ### Protected-Branch Release Pull Requests
 

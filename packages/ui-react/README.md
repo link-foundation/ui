@@ -8,7 +8,7 @@ The React adapter of the associative UI framework. `<UiView>` mounts the
 through hooks built on `useSyncExternalStore`, handle the document's
 `(on press ...)` actions, and draw custom kinds through portals.
 
-Runtime dependencies: the workspace packages `ui-core`, `ui-store` and
+Runtime dependencies: the framework modules `ui-core`, `ui-store` and
 `ui-dom`. `react` and `react-dom` (18 or later) are peer dependencies.
 
 ```jsx

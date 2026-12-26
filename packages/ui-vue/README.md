@@ -20,7 +20,7 @@ with Vue components.
   ui-dom `renderToHTML` markup.
 
 Vue (`^3.4`) is a peer dependency. The other runtime dependencies are the
-workspace packages `ui-core`, `ui-store` and `ui-dom`.
+framework modules `ui-core`, `ui-store` and `ui-dom`.
 
 ## Quick start
 

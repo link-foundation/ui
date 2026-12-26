@@ -64,7 +64,7 @@ flowchart TB
   Dev --> Export["export overrides as LiNo<br/>(agent hand-off, share URL)"]
 ```
 
-| Layer                 | Package (working name)                         | Responsibility                                                                                                                                  |
+| Layer                 | Entry point or source                          | Responsibility                                                                                                                                  |
 | --------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dialect specification | `docs/spec/`                                   | Vocabulary, grammar of the UI dialect on top of LiNo, conformance fixtures shared by every implementation.                                      |
 | Core                  | `@link-foundation/ui/core`                     | Parse LiNo (via `links-notation`), project links into an element tree, validate against the dialect, format back, diff and patch.               |
@@ -84,7 +84,7 @@ flowchart TB
 | Converters            | `@link-foundation/ui/convert`                  | Importers (HTML/DOM, JSX/MUI, Vue SFC, Mermaid, Vega-Lite, Lottie, DTCG) and exporters.                                                         |
 | Assets                | `assets/` + `assets.lino`                      | Own CC0 assets and third-party asset records with SPDX licences.                                                                                |
 
-Package names are working names; the monorepo issue decides the final ones.
+All JavaScript entry points share [one npm package](monorepo.md).
 
 ## The UI dialect (sketch)
 

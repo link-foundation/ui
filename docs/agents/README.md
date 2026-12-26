@@ -97,13 +97,13 @@ and libraries, References). The sections below follow that template.
 
 ## Changesets
 
-- A change to a published package under `packages/` needs a changeset:
+- A change to the published `@link-foundation/ui` package needs a changeset:
 
   ```bash
   npx changeset
   ```
 
-  Pick the package (for example `@link-foundation/ui/core`) and the bump
+  Select `@link-foundation/ui` and the bump
   type. Commit the generated file in `.changeset/`.
 
 - Documentation-only changes do not need one. See
