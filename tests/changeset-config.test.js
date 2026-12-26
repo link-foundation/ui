@@ -163,13 +163,7 @@ describe('Changesets release formatter', () => {
   itUnless(sandboxed)(
     'versions and formats the real package with Deno absent from PATH',
     async () => {
-      const {
-        cwd,
-        links,
-        env,
-        pkg,
-        fixtureTmp,
-      } = prepareReleaseFixture();
+      const { cwd, links, env, pkg, fixtureTmp } = prepareReleaseFixture();
       let failure;
       try {
         const budgetMs = HANG_GUARD_MS;
@@ -234,15 +228,14 @@ describe('Changesets release formatter', () => {
         const versionParts = pkg.version.split('.').map(Number);
         versionParts[2] += 1;
         expect(
-          JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'))
-            .version
+          JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')).version
         ).toBe(versionParts.join('.'));
         expect(existsSync(join(cwd, '.changeset/release-check.md'))).toBe(
           false
         );
-        expect(
-          readFileSync(join(cwd, 'CHANGELOG.md'), 'utf8')
-        ).toContain('Check release versioning.');
+        expect(readFileSync(join(cwd, 'CHANGELOG.md'), 'utf8')).toContain(
+          'Check release versioning.'
+        );
         // npm enables Node's compile cache in os.tmpdir(); a cold run writes
         // hundreds of files there while the formatter's npx process exits.
         expect(readdirSync(fixtureTmp)).toEqual([]);

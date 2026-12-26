@@ -1,16 +1,9 @@
 #!/usr/bin/env node
 
 /**
- * npm workspaces discovery shared by the release scripts.
- *
- * The repository root is an npm workspaces monorepo (`"workspaces":
- * ["packages/*"]`). Every release script asks this module which packages it
- * must check, version, publish or smoke test, so the knowledge of the layout
- * lives in one place (R23: no per-package copies).
- *
- * A root package.json without `workspaces` keeps the old single-package
- * behaviour: the root package itself is the only release package. That keeps
- * template synchronisation with single-package repositories possible.
+ * Release discovery shared by the release scripts. This repository publishes
+ * only the root. check-single-package.mjs rejects workspace declarations here.
+ * The shared template also supports repositories with workspaces.
  *
  * Only `<dir>/*` and literal directory patterns are supported, which is all
  * npm workspaces need here; no glob dependency is added.

@@ -2,7 +2,7 @@ import { URL, fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 // The same helper as `import { isUiCustomElement } from
-// '@link-foundation/ui/vue'`, read from the workspace source.
+// '@link-foundation/ui/vue'`, read from the repository source.
 import { isUiCustomElement } from '../../packages/ui-vue/src/custom-elements.js';
 
 const packages = fileURLToPath(new URL('../../packages/', import.meta.url));
@@ -18,8 +18,8 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    // The workspace packages are used from their src/ folders, as the
-    // published packages would be from node_modules.
+    // The framework modules are used from their src/ folders, as the
+    // published modules would be from node_modules.
     alias: [
       {
         find: '@link-foundation/ui/tokens/themes',

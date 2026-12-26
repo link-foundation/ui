@@ -23,7 +23,10 @@ const SELF = `${pkg.name}/`;
  * package's own entries and their relative modules.
  */
 function declared(path) {
-  const text = readFileSync(new URL(`../../../../${path}`, import.meta.url), 'utf8');
+  const text = readFileSync(
+    new URL(`../../../../${path}`, import.meta.url),
+    'utf8'
+  );
   const names = new Set(
     [
       ...text.matchAll(

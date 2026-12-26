@@ -11,7 +11,6 @@ import {
   symlink,
   writeFile,
 } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,7 +58,7 @@ export function checkArchive(manifest, paths) {
   }
   target(manifest.exports);
   for (const file of Object.values(manifest.bin ?? {})) {
-    target(file.startsWith('./') ? file : './' + file);
+    target(file.startsWith('./') ? file : `./${file}`);
   }
   target(manifest.browser);
   target(manifest.types);
@@ -136,7 +135,9 @@ async function packRelease(root, packages) {
         'network-layout-d3-timer-LICENSE.txt',
       ]) {
         assert.ok(
-          archive.files.some((f) => f.path === `packages/ui-components/dist/${asset}`),
+          archive.files.some(
+            (f) => f.path === `packages/ui-components/dist/${asset}`
+          ),
           `Missing generated asset ${asset}`
         );
       }
@@ -171,15 +172,17 @@ export async function prepareConsumer() {
           ])
     );
     const locked = await json(join(repo, 'package-lock.json'));
-    for (const name of ['react', 'react-dom', 'vue', 'vite']) {
+    for (const name of ['react', 'react-dom', 'vue', 'vite', 'esbuild']) {
       dependencies[name] = locked.packages[`node_modules/${name}`].version;
     }
     const allowScripts = {
-      'esbuild@0.25.12': true,
+      'esbuild@0.27.0': true,
       'fsevents@2.3.3': true,
     };
     const name = '@link-foundation/ui';
-    allowScripts[registry ? `${name}@${dependencies[name]}` : dependencies[name]] = false;
+    allowScripts[
+      registry ? `${name}@${dependencies[name]}` : dependencies[name]
+    ] = false;
     await writeFile(
       join(app, 'package.json'),
       JSON.stringify(

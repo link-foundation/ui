@@ -33,14 +33,14 @@ describe('licences', () => {
   const json = read(new URL('package.json', ROOT));
 
   it('ships no EPL package in the framework dependencies', () => {
-      for (const dependency of Object.keys(json.dependencies ?? {})) {
-        expect(EPL_PACKAGES.some((re) => re.test(dependency))).toBe(false);
-        const licence = installedLicence(dependency);
-        if (licence !== null) {
-          expect(isEpl(licence)).toBe(false);
-        }
+    for (const dependency of Object.keys(json.dependencies ?? {})) {
+      expect(EPL_PACKAGES.some((re) => re.test(dependency))).toBe(false);
+      const licence = installedLicence(dependency);
+      if (licence !== null) {
+        expect(isEpl(licence)).toBe(false);
       }
-    });
+    }
+  });
 
   it('recognises EPL licences', () => {
     expect(isEpl('EPL-2.0')).toBe(true);

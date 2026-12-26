@@ -75,6 +75,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # Check every PR, even if it only adds a manifest under examples/ or experiments/.
+      - name: Enforce the single npm package
+        run: node scripts/check-single-package.mjs
+
       - name: Detect changes
         id: changes
         env:
@@ -254,7 +258,8 @@ jobs:
       - name: Install dependencies
         run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci
 
-      - name: Enforce the single npm package
+      - name: Check the package before a manual release
+        if: github.event_name == 'workflow_dispatch'
         run: npm run check:package
 
       - name: Check for pending changesets (PR only)

@@ -44,14 +44,18 @@ after(() => remove(archives));
 function collectModules(roots) {
   const modules = new Map();
   function collect(name, parent, parentLocation) {
+    // Bun treats ws as built in. Look up a package file to get npm search paths.
     const search = createRequire(
       join(parent ?? resolve('.'), 'package.json')
-    ).resolve.paths(name);
-    const path = name === '@link-foundation/ui' ? resolve('.') : realpathSync(
-      search
-        .map((dir) => join(dir, name))
-        .find((dir) => existsSync(join(dir, 'package.json')))
-    );
+    ).resolve.paths(`${name}/package.json`);
+    const path =
+      name === '@link-foundation/ui'
+        ? resolve('.')
+        : realpathSync(
+            search
+              .map((dir) => join(dir, name))
+              .find((dir) => existsSync(join(dir, 'package.json')))
+          );
     const { version, dependencies, bin } = read(join(path, 'package.json'));
     // Hoist shared versions, but keep conflicting majors under their parent.
     let location = `node_modules/${name}`;
@@ -77,7 +81,12 @@ function consumer(verify) {
   function trace(phase) {
     const now = performance.now();
     if (process.env.UI_INSTALL_TRACE === '1') {
-      console.error('@link-foundation/ui', phase, Math.round(now - start), 'ms');
+      console.error(
+        '@link-foundation/ui',
+        phase,
+        Math.round(now - start),
+        'ms'
+      );
     }
     start = now;
   }
@@ -119,16 +128,22 @@ function consumer(verify) {
       recordArchive(id, filename);
     }
     trace('third-party archives');
-    const output = runNpm(['pack', '--json', '--offline', '--pack-destination', archives], {
-      encoding: 'utf8',
-      env: { ...process.env, HUSKY: '0' },
-      maxBuffer: 8 * 1024 * 1024,
-    });
+    const output = runNpm(
+      ['pack', '--json', '--offline', '--pack-destination', archives],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, HUSKY: '0' },
+        maxBuffer: 8 * 1024 * 1024,
+      }
+    );
     const [archive] = JSON.parse(output.slice(output.indexOf('[\n')));
     const paths = archive.files.map((file) => file.path);
     checkArchive(read('package.json'), paths);
     for (const path of paths) {
-      assert.doesNotMatch(path, /^(?:tests|scripts|examples|packages\/site)\/|\/(?:tests|node_modules)\//u);
+      assert.doesNotMatch(
+        path,
+        /^(?:tests|scripts|examples|packages\/site)\/|\/(?:tests|node_modules)\//u
+      );
     }
     recordArchive(`${archive.name}@${archive.version}`, archive.filename);
     trace('framework archive');
@@ -152,7 +167,10 @@ function consumer(verify) {
     npm('ci', '--omit=dev', '--no-audit', '--no-fund');
     trace('install');
     const tree = npm('ls', '--omit=dev', '--all', '--json');
-    assert.doesNotMatch(tree, /"(@link-foundation\/ui-|lino-i18n"|simple-icons"|mermaid"|monaco-editor"|react"|vue")/u);
+    assert.doesNotMatch(
+      tree,
+      /"(@link-foundation\/ui-|lino-i18n"|simple-icons"|mermaid"|monaco-editor"|react"|vue")/u
+    );
     trace('ls');
     const run = (source) =>
       execFileSync(
@@ -211,7 +229,10 @@ function checkSiteBundle(cwd, run) {
   });
   const [{ inputs }] = Object.values(metafile.outputs);
   for (const path of Object.keys(inputs)) {
-    assert.doesNotMatch(path, /node_modules\/(?:@codemirror|@lezer|d3-scale|d3-shape|@vue|estree-walker)\//u);
+    assert.doesNotMatch(
+      path,
+      /node_modules\/(?:@codemirror|@lezer|d3-scale|d3-shape|@vue|estree-walker)\//u
+    );
   }
   const marks = Object.keys(inputs).filter(
     (path) => path.includes('/icons/brand') && inputs[path].bytesInOutput > 0
@@ -333,4 +354,3 @@ function checkChart(run) {
     assert.match(renderChartSvg(parseChart(${JSON.stringify(chart)})), /<svg/);
   `);
 }
-

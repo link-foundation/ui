@@ -14,7 +14,9 @@ describe('framework metadata', () => {
     expect(lockJson.packages[''].name).toBe(packageJson.name);
     expect(lockJson.packages[''].workspaces).toBeUndefined();
     expect(lockJson.packages[''].bin).toEqual(packageJson.bin);
-    expect(Object.values(lockJson.packages).some((entry) => entry.link)).toBe(false);
+    expect(Object.values(lockJson.packages).some((entry) => entry.link)).toBe(
+      false
+    );
   });
 
   it('points repository, homepage and bugs at link-foundation/ui', () => {
@@ -31,11 +33,33 @@ describe('framework metadata', () => {
   });
 
   it('keeps all feature entries public and integration peers optional', () => {
-    const entries = Object.keys(packageJson.exports).filter((key) => key !== '.' && key.split('/').length === 2);
+    const entries = Object.keys(packageJson.exports).filter(
+      (key) => key !== '.' && key.split('/').length === 2
+    );
     expect(entries).toEqual([
-      './animation', './charts', './components', './config', './controls', './convert', './core',
-      './designer', './devmode', './dom', './editor', './i18n', './import-dom', './links',
-      './react', './react-native', './settings', './sound', './store', './style', './themes', './tokens', './vue',
+      './animation',
+      './charts',
+      './components',
+      './config',
+      './controls',
+      './convert',
+      './core',
+      './designer',
+      './devmode',
+      './dom',
+      './editor',
+      './i18n',
+      './import-dom',
+      './links',
+      './react',
+      './react-native',
+      './settings',
+      './sound',
+      './store',
+      './style',
+      './themes',
+      './tokens',
+      './vue',
     ]);
     for (const name of Object.keys(packageJson.peerDependencies)) {
       expect(packageJson.peerDependenciesMeta[name].optional).toBe(true);

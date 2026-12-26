@@ -6,9 +6,7 @@ import { URL } from 'node:url';
 import { chromium } from '@playwright/test';
 import { exportLottie } from '../packages/ui-convert/src/index.js';
 
-const req = createRequire(
-  new URL('../package.json', import.meta.url)
-);
+const req = createRequire(new URL('../package.json', import.meta.url));
 const lib = readFileSync(
   req.resolve('lottie-web/build/player/lottie_light.min.js'),
   'utf8'

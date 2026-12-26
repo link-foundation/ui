@@ -50,9 +50,7 @@ describe('release naming in the npm workspaces root', () => {
       packageName: '@scope/store',
     };
     expect(getDefaultTagPrefix(options)).toBe('@scope/store@');
-    expect(buildReleaseTag('1.2.3', options)).toBe(
-      '@scope/store@1.2.3'
-    );
+    expect(buildReleaseTag('1.2.3', options)).toBe('@scope/store@1.2.3');
   });
 
   it('uses an explicitly named package and does not double-prefix', () => {

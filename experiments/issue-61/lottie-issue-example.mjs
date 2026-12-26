@@ -14,10 +14,8 @@ console.log('parse diagnostics', JSON.stringify(doc.diagnostics));
 const { json, diagnostics } = exportLottie(doc, 'dot-pulse');
 console.log(JSON.stringify(json, null, 1));
 console.log('export diagnostics', JSON.stringify(diagnostics));
-const require = createRequire(
-  new URL('../../package.json', import.meta.url)
-);
-const { Ajv2020 } = require('ajv/dist/2020');
+const require = createRequire(new URL('../../package.json', import.meta.url));
+const { Ajv2020 } = require('ajv2020/dist/2020');
 const {
   LottieValidator,
   get_schema_path,

@@ -69,9 +69,10 @@ describe('Deno lock and npm install script policies', () => {
       ...pkg.dependencies,
       ...pkg.devDependencies,
     })
-      .map(
-        ([name, range]) =>
-          range.startsWith('npm:') ? range : `npm:${name}@${range.replace(/^\^(0\.[1-9]\d*\.\d+)/, '~$1')}`
+      .map(([name, range]) =>
+        range.startsWith('npm:')
+          ? range
+          : `npm:${name}@${range.replace(/^\^(0\.[1-9]\d*\.\d+)/, '~$1')}`
       )
       .sort();
     expect([...lock.workspace.packageJson.dependencies].sort()).toEqual(

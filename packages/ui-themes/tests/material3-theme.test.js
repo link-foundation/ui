@@ -78,19 +78,10 @@ it('retains the emphasized path endpoint and normalized segment controls', async
 });
 it('does not install Material Web, MUI, Roboto or Material Symbols font packages', () => {
   const tree = JSON.parse(
-    runNpm(
-      [
-        'ls',
-        '--omit=dev',
-        '--all',
-        '--json',
-        '--package-lock-only',
-      ],
-      {
-        encoding: 'utf8',
-        maxBuffer: 8 * 1024 * 1024,
-      }
-    )
+    runNpm(['ls', '--omit=dev', '--all', '--json', '--package-lock-only'], {
+      encoding: 'utf8',
+      maxBuffer: 8 * 1024 * 1024,
+    })
   );
   const visit = (node) => {
     for (const [name, dep] of Object.entries(node.dependencies ?? {})) {

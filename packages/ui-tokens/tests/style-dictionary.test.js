@@ -74,7 +74,9 @@ describe('buildWithStyleDictionary', () => {
   });
 
   it('is an optional peer dependency only', () => {
-    const pkg = JSON.parse(readFileSync(join(PACKAGE, '../../package.json'), 'utf8'));
+    const pkg = JSON.parse(
+      readFileSync(join(PACKAGE, '../../package.json'), 'utf8')
+    );
     expect(pkg.peerDependencies['style-dictionary']).toBe('>=4.0.0');
     expect(pkg.peerDependenciesMeta['style-dictionary']).toEqual({
       optional: true,

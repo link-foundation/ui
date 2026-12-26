@@ -14,9 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const repo = fileURLToPath(new globalThis.URL('../../', import.meta.url));
-const require = createRequire(
-  path.join(repo, 'package.json')
-);
+const require = createRequire(path.join(repo, 'package.json'));
 const { build, preview } = await import(require.resolve('vite'));
 
 /** Build real npm tarballs outside the workspace, without consumer aliases or transforms. */
@@ -28,7 +26,11 @@ export async function buildConsumer({
   const modules = path.join(root, 'node_modules');
   await mkdir(path.join(modules, '@link-foundation'), { recursive: true });
   const result = JSON.parse(
-    execFileSync('npm', ['pack', repo, '--ignore-scripts', '--json', '--pack-destination', root], { encoding: 'utf8' })
+    execFileSync(
+      'npm',
+      ['pack', repo, '--ignore-scripts', '--json', '--pack-destination', root],
+      { encoding: 'utf8' }
+    )
   );
   const target = path.join(modules, '@link-foundation/ui');
   await mkdir(target, { recursive: true });

@@ -32,7 +32,9 @@ function checkConsumer(imports) {
     );
     const tree = npm('ls', '--omit=dev', '--all', '--json');
     console.log(npm('ls', '--omit=dev', '--depth=0'));
-    assert.deepEqual(Object.keys(JSON.parse(tree).dependencies), ['@link-foundation/ui']);
+    assert.deepEqual(Object.keys(JSON.parse(tree).dependencies), [
+      '@link-foundation/ui',
+    ]);
     execFileSync(process.execPath, ['--input-type=module', '-e', imports], {
       cwd,
     });

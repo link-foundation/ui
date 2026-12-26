@@ -19,7 +19,9 @@ const privateTools = new Set([
 
 export function checkManifest(path, manifest) {
   const fail = (reason) => {
-    throw new Error(`${path}: ${reason}. Add a subpath to @link-foundation/ui instead.`);
+    throw new Error(
+      `${path}: ${reason}. Add a subpath to @link-foundation/ui instead.`
+    );
   };
   if (path === 'package.json') {
     if (manifest.name !== '@link-foundation/ui' || manifest.private) {
@@ -31,7 +33,12 @@ export function checkManifest(path, manifest) {
   if (Object.hasOwn(manifest, 'workspaces')) {
     fail('npm workspaces are disabled');
   }
-  for (const field of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+  for (const field of [
+    'dependencies',
+    'devDependencies',
+    'peerDependencies',
+    'optionalDependencies',
+  ]) {
     for (const name of Object.keys(manifest[field] ?? {})) {
       if (name.startsWith('@link-foundation/ui-')) {
         fail(`obsolete dependency ${name}`);
@@ -43,9 +50,22 @@ export function checkManifest(path, manifest) {
 export function checkSinglePackage(cwd = '.') {
   // Check new local files as well as tracked files, including tracked files
   // under ignored paths. Git supplies slash-separated paths on Windows too.
-  const files = execFileSync('git', [
-    'ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', ':(icase)package.json', ':(icase)**/package.json',
-  ], { cwd, encoding: 'utf8' }).split('\0').filter(Boolean);
+  const files = execFileSync(
+    'git',
+    [
+      'ls-files',
+      '--cached',
+      '--others',
+      '--exclude-standard',
+      '-z',
+      '--',
+      ':(icase)package.json',
+      ':(icase)**/package.json',
+    ],
+    { cwd, encoding: 'utf8' }
+  )
+    .split('\0')
+    .filter(Boolean);
   if (!files.includes('package.json')) {
     throw new Error('Missing root package.json');
   }
@@ -54,6 +74,9 @@ export function checkSinglePackage(cwd = '.') {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
   checkSinglePackage();
 }
