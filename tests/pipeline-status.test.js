@@ -189,6 +189,26 @@ describe('pipeline status gate', () => {
   );
 
   itUnless(sandboxed, noPosixShell)(
+    'reports a skipped release alongside the actual preflight failure',
+    () => {
+      const result = runGate(
+        {
+          preflight: { result: 'failure' },
+          release: { result: 'skipped' },
+        },
+        { REQUIRED_SUCCESS_JOBS: 'preflight release', GH_TOKEN: '' }
+      );
+      expect(result.status).toBe(1);
+      expect(result.stdout).toContain(
+        '::error title=Pipeline failed::Failing jobs: preflight'
+      );
+      expect(result.stdout).toContain(
+        '::notice title=Required checks did not run::release'
+      );
+    }
+  );
+
+  itUnless(sandboxed, noPosixShell)(
     'fails for a failed job on every ref',
     () => {
       const result = runGate({ lint: { result: 'failure' } });
@@ -477,3 +497,17 @@ describe('effective job cancellation policy reader', () => {
     }
   );
 });
+
+itUnless(sandboxed, noPosixShell)(
+  'rejects empty or malformed job evidence',
+  () => {
+    for (const needs of [
+      {},
+      [],
+      [{ result: 'success' }],
+      { 'bad name': { result: 'success' } },
+    ]) {
+      expect(runGate(needs).status).toBe(1);
+    }
+  }
+);

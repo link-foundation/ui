@@ -439,10 +439,13 @@ The release workflow uses [Changesets](https://github.com/changesets/changesets)
 > create a package that does not exist yet (the first publish fails with
 > `E404`, because a trusted publisher can only be configured for an existing
 > package). To bootstrap, add a repository secret named `NPM_TOKEN` (a
-> granular/automation token with publish access). The release workflow passes
+> short-lived granular token with read/write access to the package scope
+> and Bypass 2FA enabled). The release workflow passes
 > it as `NODE_AUTH_TOKEN` automatically. Once the package exists and OIDC
-> trusted publishing is configured on npmjs.com, the token becomes optional and
-> can be removed.
+> trusted publishing is configured for `link-foundation/ui` and `release.yml`
+> on npmjs.com, enable **Allowed actions → npm publish** and delete the secret.
+> Only pushes and instant releases on `main` probe these credentials. Pull
+> requests use offline fixtures and check the compressed package size.
 
 #### Manual Releases
 

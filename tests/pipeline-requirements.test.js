@@ -140,3 +140,45 @@ describe('complete pipeline requirements', () => {
     expect(manifest.devDependencies.eslint).toMatch(/^\^10\./);
   });
 });
+
+describe('required workflow results', () => {
+  for (const [file, jobs] of Object.entries({
+    licensing: 'licensing',
+    links: 'link-checker',
+    site: 'site-build site-deploy',
+    security: 'dependency-graph dependency-review codeql npm-audit',
+    workflows: 'actionlint status-gate-coverage zizmor shellcheck',
+    'example-app':
+      'native-scope web-build react-example desktop-package android-build ios-build preview-regen',
+    swift: 'native-scope root parser ui-swift-macos',
+    'kotlin-quality': 'plan',
+    release: 'docker-publish-config docker-publish-build docker-publish',
+  })) {
+    it(`rejects unexpected skips in ${file}`, () => {
+      const required =
+        read(`.github/workflows/${file}.yml`)
+          .split('REQUIRED_SUCCESS_JOBS:')[1]
+          ?.split('NEEDS_JSON:')[0]
+          .split('GH_TOKEN:')[0] ?? '';
+      for (const id of jobs.split(' ')) {
+        expect(required.split(/[\s']+/)).toContain(id);
+      }
+    });
+  }
+});
+
+it('retries incomplete Bun setup once and checks the executable in both jobs', () => {
+  const action = read('.github/actions/setup-bun/action.yml');
+  const pins = action.match(/oven-sh\/setup-bun@[a-f0-9]{40}/g);
+  expect(pins.length).toBe(2);
+  expect(pins[1]).toBe(pins[0]);
+  expect(action).toContain(
+    "steps.first.outcome == 'failure' || steps.first.outputs.bun-path == ''"
+  );
+  expect(action).toContain('"$BUN_PATH" --version');
+  expect(
+    read('.github/workflows/release.yml').split(
+      'uses: ./.github/actions/setup-bun'
+    ).length
+  ).toBe(3);
+});

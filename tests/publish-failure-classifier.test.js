@@ -72,9 +72,26 @@ describe('publish failure classifier', () => {
     const guidance = buildAuthFailureGuidance('@scope/pkg');
 
     expect(guidance).toContain('@scope/pkg');
+    expect(guidance).not.toContain('classic');
+    expect(guidance).toContain('Allowed actions → npm publish');
     expect(guidance).toContain('NPM_TOKEN');
     expect(guidance).toContain('NODE_AUTH_TOKEN');
     expect(guidance.toLowerCase()).toContain('trusted publish');
     expect(guidance).toContain('https://docs.npmjs.com/trusted-publishers');
   });
+});
+
+it('classifies payload size refusals separately from authentication', async () => {
+  for (const message of [
+    'npm error code E413',
+    'npm error 413',
+    'Payload Too Large',
+  ]) {
+    expect(isNonRetryableFailure(message)).toBe(true);
+    const { buildPublishFailureGuidance } =
+      await import('../scripts/publish-failure-classifier.mjs');
+    const guidance = buildPublishFailureGuidance('pkg', message);
+    expect(guidance).toContain('tarball');
+    expect(guidance).not.toContain('NPM_TOKEN');
+  }
 });

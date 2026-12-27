@@ -34,6 +34,7 @@ function runCheck({ pagesStatus, buildType = 'workflow', mode }) {
         PAGES_FIXTURE_DIR: dir,
         REPOSITORY: 'owner/repo',
         PAGES_MODE: mode,
+        PAGES_RETRY_SECONDS: '0',
         GITHUB_OUTPUT: output,
       },
     });
@@ -114,6 +115,7 @@ describe('check-pages.sh', () => {
       const result = runCheck({ pagesStatus: 500, mode });
 
       expect(result.status).toBe(1);
+      expect(result.requests.trim().split('\n').length).toBe(3);
       expect(result.output).toBe('');
       expect(result.stdout).toContain('::error::Could not query GitHub Pages');
     }

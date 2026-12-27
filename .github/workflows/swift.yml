@@ -149,6 +149,9 @@ jobs:
 
       - name: Fail the run when a required job was cancelled or failed
         env:
+          REQUIRED_SUCCESS_JOBS: >-
+            native-scope root parser
+            ${{ github.event_name != 'schedule' && needs.root.outputs.swift == 'true' && 'ui-swift-macos' || '' }}
           NEEDS_JSON: ${{ toJSON(needs) }}
           GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

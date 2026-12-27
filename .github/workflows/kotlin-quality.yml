@@ -358,6 +358,7 @@ jobs:
       - name: Fail the run when a required job was cancelled or failed
         if: ${{ !cancelled() }}
         env:
+          REQUIRED_SUCCESS_JOBS: plan
           NEEDS_JSON: ${{ toJSON(needs) }}
           WORKFLOW_FILE: .github/workflows/kotlin-quality.yml
           GH_TOKEN: ${{ github.token }}

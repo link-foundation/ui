@@ -9,13 +9,15 @@
 # answers an anonymous pull,push request with 200 and silently narrows the
 # grant to pull. The only form of the check that is not a guess is an
 # attempted write: POST /v2/<repo>/blobs/uploads/ -> 202 opens an upload
-# session, DELETE cancels it, nothing is stored and no tag moves.
+# session; nothing is stored and no tag moves. The verdict rests on that 202
+# alone. Cancelling the empty session (DELETE) is best-effort cleanup with its
+# own observed status: Docker Hub may answer it 401 with a delete-scope
+# challenge, which says nothing about push access.
 #
 # PREFLIGHT_MODE:
 #   release -- push to main / manual instant release. A refused credential
 #              fails the run here, before the matrix spends a minute.
-#   report  -- pull requests, where a fork legitimately has no publishing
-#              secrets. The same probes run and annotate, but never block.
+#   report  -- advisory diagnostics for local use. PRs only run offline fixtures.
 #
 # Rules each caller depends on (each is a defect if dropped):
 #   1. Report every failure, not the first -- no probe aborts the script.
@@ -28,13 +30,18 @@
 
 set -u
 
-MODE="${PREFLIGHT_MODE:-report}"
+MODE="${PREFLIGHT_MODE-report}"
+case "$MODE" in
+  release|report) ;;
+  *) echo 'PREFLIGHT_MODE must be release or report' >&2; exit 2 ;;
+esac
 NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmjs.org}"
 DOCKER_REGISTRY="${DOCKER_REGISTRY:-https://registry-1.docker.io}"
 DOCKER_AUTH="${DOCKER_AUTH:-https://auth.docker.io}"
 CURL_TIMEOUT="${PREFLIGHT_CURL_TIMEOUT:-15}"
 NEWLINE=$'\n'
 
+bootstrap=false
 verified=0
 n_fail=0
 n_unknown=0
@@ -59,12 +66,17 @@ unknown() {
 }
 
 # curl that separates the HTTP status from the body without temp files.
-# Prints "body\nstatus"; a network failure yields an empty status, which the
+# Prints "body\nstatus"; a network failure yields status 000, which the
 # callers treat as unknown.
 http() {
-  local body
-  body=$(curl -sS --max-time "$CURL_TIMEOUT" -o - -w "${NEWLINE}%{http_code}" "$@" 2>/dev/null)
-  printf '%s\n%s' "${body%"${NEWLINE}"*}" "${body##*"$NEWLINE"}"
+  local body status
+  body=$(curl --globoff -sS --max-time "$CURL_TIMEOUT" -o - -w "${NEWLINE}%{http_code}" "$@" 2>/dev/null) || body=''
+  status="${body##*"$NEWLINE"}"
+  [[ "$status" =~ ^[0-9]{3}$ ]] || status=000
+  if [ "${PREFLIGHT_VERBOSE:-0}" = 1 ]; then
+    printf '[preflight] HTTP status %s\n' "$status" >&2
+  fi
+  printf '%s\n%s' "${body%"${NEWLINE}"*}" "$status"
 }
 
 # Run package.json-relative JSON reads through node: the runtime is the one
@@ -91,7 +103,7 @@ explain_npm_exchange_404() {
   status="${status##*"$NEWLINE"}"
   case "$status" in
     404)
-      bad "npm has no package ${name} yet, and npm configures trusted publishing only for published packages. Add an NPM_TOKEN repository secret (a granular token allowed to publish ${name}) at ${secrets} for the first release, then add a trusted publisher for ${repo}, workflow release.yml, at ${access} and delete the secret"
+      bad "npm has no package ${name} yet, and npm configures trusted publishing only for published packages. Add an NPM_TOKEN repository secret (a short-lived granular token with read/write access to the package scope and Bypass 2FA enabled) at ${secrets} for the first release, then add a trusted publisher for ${repo}, workflow release.yml, at ${access}, enable Allowed actions → npm publish and delete the secret"
       ;;
     200)
       bad "npm rejected the OIDC exchange for ${name} (404): add a trusted publisher for ${repo}, workflow release.yml, at ${access}"
@@ -144,12 +156,14 @@ check_npm_oidc_package() {
     200 | 201)
       if printf '%s' "$payload" | json_string token >/dev/null; then
         ok 'npm OIDC package exchange verified (returned token discarded)'
+        printf '::notice::Confirm Allowed actions → npm publish in the trusted publisher settings. The exchange alone only verifies the package mapping.\n'
       else
         bad 'npm OIDC package exchange response is malformed'
       fi
       ;;
     404)
       if [ -n "${NPM_TOKEN:-}" ]; then
+        bootstrap=true
         printf '  SKIP: npm package exchange returned 404; checking the documented NPM_TOKEN bootstrap fallback\n'
       else
         explain_npm_exchange_404 "$package"
@@ -171,16 +185,13 @@ check_npm() {
   printf 'npm:\n'
   if [ -n "$oidc_url" ]; then
     check_npm_oidc "$oidc_url"
-  elif [ -z "$token" ]; then
-    unknown 'npm OIDC trusted publishing is not available (the job needs id-token: write)'
-  fi
-
-  if [ -z "$token" ]; then
-    if [ -n "$oidc_url" ]; then
-      printf '  SKIP: NPM_TOKEN is not set; OIDC trusted publishing is the publish path (NPM_TOKEN is the bootstrap fallback for a package npm does not have yet)\n'
-    else
-      bad 'npm has no publish path: ACTIONS_ID_TOKEN_REQUEST_URL is not set and NPM_TOKEN is not set'
-    fi
+    # A mapped package uses OIDC even if a stale secret still exists.
+    # Only an exchange 404 can select the bootstrap token.
+    [ "$bootstrap" = true ] || return 0
+  elif [ -n "$token" ]; then
+    bootstrap=true
+  else
+    bad 'npm has no publish path: ACTIONS_ID_TOKEN_REQUEST_URL is not set and NPM_TOKEN is not set'
     return 0
   fi
 
@@ -191,7 +202,7 @@ check_npm() {
 
   case "$status" in
     200)
-      login=$(printf '%s' "$payload" | node_read 'let d="";process.stdin.on("data",(c)=>{d+=c});process.stdin.on("end",()=>{try{process.stdout.write(String(JSON.parse(d).username||""))}catch{process.stdout.write("")}})')
+      login=$(printf '%s' "$payload" | json_string username)
       if [ -z "$login" ]; then
         unknown 'npm whoami response is malformed; token remains unverified'
         return 0
@@ -228,6 +239,61 @@ check_npm() {
   return 0
 }
 
+# Resolve the Location of an opened upload session to an absolute URL, but
+# only when it is a safe same-origin upload URL for this image: same scheme,
+# host and port as DOCKER_REGISTRY, no userinfo, and a path under
+# /v2/<image>/blobs/uploads/. Anything else is never sent the bearer token.
+safe_upload_url() {
+  node -e '
+    const [registry, image, location] = process.argv.slice(1);
+    try {
+      if (!location || /[\s\x00-\x1f\x7f]/.test(location)) process.exit(1);
+      const base = new URL(registry);
+      const prefix = "/v2/" + image + "/blobs/uploads/";
+      const url = new URL(location, new URL(prefix, base));
+      const rest = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "";
+      if (
+        url.origin !== base.origin ||
+        url.username || url.password || url.hash ||
+        !/^[A-Za-z0-9._~%-]+$/.test(rest) ||
+        /%2[fF]|%5[cC]|^\.\.?$/.test(rest)
+      ) process.exit(1);
+      process.stdout.write(url.href);
+    } catch {
+      process.exit(1);
+    }
+  ' "$DOCKER_REGISTRY" "$1" "$2" 2>/dev/null
+}
+
+# Best-effort cancellation of the empty upload session. Its outcome is
+# reported on its own line and never changes the write verdict; neither the
+# token nor the Location (which carries upload state) is ever printed.
+cancel_docker_upload() {
+  local image="$1" location="$2" registry_token="$3" upload_url cancel_status
+  if [ -z "$location" ]; then
+    printf '  CLEANUP: not attempted -- the write probe returned no upload Location; the empty session expires on the registry\n'
+    return 0
+  fi
+  if ! upload_url=$(safe_upload_url "$image" "$location") || [ -z "$upload_url" ]; then
+    printf '  CLEANUP: not attempted -- the upload Location is not a same-origin upload URL for %s; the empty session expires on the registry\n' "$image"
+    return 0
+  fi
+  cancel_status=$(curl -sS --max-time "$CURL_TIMEOUT" -o /dev/null -w '%{http_code}' \
+    -X DELETE -H "Authorization: Bearer $registry_token" "$upload_url" 2>/dev/null)
+  case "$cancel_status" in
+    2??)
+      printf '  CLEANUP: upload session cancelled (%s)\n' "$cancel_status"
+      ;;
+    '' | 000)
+      printf '  CLEANUP: cancellation got no answer; the empty session was not confirmed cancelled and expires on the registry (no verdict on the credential)\n'
+      ;;
+    *)
+      printf '  CLEANUP: registry answered %s to the cancellation; the empty session was not cancelled and expires on the registry (no blob was stored; push access is decided by the 202 above)\n' "$cancel_status"
+      ;;
+  esac
+  return 0
+}
+
 check_docker_hub() {
   local image="${DOCKERHUB_IMAGE:-}"
   local username="${DOCKERHUB_USERNAME:-}"
@@ -237,6 +303,14 @@ check_docker_hub() {
 
   if [ -z "$image" ]; then
     printf '  SKIP: DOCKERHUB_IMAGE is not set -- Docker publishing is disabled (scripts/check-docker-publish.mjs)\n'
+    return 0
+  fi
+
+  # The image is interpolated into the token scope and the registry path, so
+  # only an OCI repository name keeps the grant scoped to this one image.
+  local name_component='[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*'
+  if ! [[ "$image" =~ ^${name_component}(/${name_component})*$ ]]; then
+    bad "DOCKERHUB_IMAGE is not a repository name (lowercase path components, no tag or digest) -- docker-publish would fail"
     return 0
   fi
 
@@ -251,8 +325,17 @@ check_docker_hub() {
   local auth_body payload registry_token
   auth_body=$(http -u "$username:$token" \
     "$DOCKER_AUTH/token?service=registry.docker.io&scope=repository:${image}:pull,push")
+  case "${auth_body##*"$NEWLINE"}" in
+    401 | 403)
+      bad "Docker Hub rejected credentials for ${image} (${auth_body##*"$NEWLINE"}). Check DOCKERHUB_USERNAME and DOCKERHUB_TOKEN"
+      return 0 ;;
+    200) ;;
+    *)
+      unknown "Docker Hub token endpoint unavailable for ${image}"
+      return 0 ;;
+  esac
   payload="${auth_body%"${NEWLINE}"*}"
-  registry_token=$(printf '%s' "$payload" | node_read 'let d="";process.stdin.on("data",(c)=>{d+=c});process.stdin.on("end",()=>{try{process.stdout.write(String(JSON.parse(d).token||""))}catch{process.stdout.write("")}})')
+  registry_token=$(printf '%s' "$payload" | json_string token)
   if [ -z "$registry_token" ]; then
     unknown 'Docker Hub auth endpoint did not return a usable token'
     return 0
@@ -266,17 +349,28 @@ check_docker_hub() {
     unknown 'Docker Hub registry unreachable during the write probe'
     return 0
   fi
-  status=$(printf '%s\n' "$headers" | awk 'NR==1{gsub(/\r/,"");print $2}')
-  location=$(printf '%s\n' "$headers" | awk 'tolower($1)=="location:"{gsub(/\r/,"");print $2; exit}')
+  # Proxies and informational responses can precede the registry headers.
+  status=''
+  location=''
+  local line locations=0
+  while IFS= read -r line; do
+    line=${line%$'\r'}
+    if [[ "$line" =~ ^HTTP/[0-9.]+[[:space:]]+([0-9]{3}) ]]; then
+      status=${BASH_REMATCH[1]}
+      location=''
+      locations=0
+    elif [[ "$line" =~ ^[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]:[[:space:]]*(.*)$ ]]; then
+      locations=$((locations + 1))
+      location=${BASH_REMATCH[1]}
+      location=${location%"${location##*[![:blank:]]}"}
+    fi
+  done <<< "$headers"
+  if [ "$locations" -ne 1 ]; then location=''; fi
 
   case "$status" in
     202)
-      # Cancel the opened upload session so nothing is stored.
-      if [ -n "$location" ]; then
-        curl -sS --max-time "$CURL_TIMEOUT" -o /dev/null -X DELETE \
-          -H "Authorization: Bearer $registry_token" "$location" 2>/dev/null || true
-      fi
-      ok "Docker Hub accepted a blob-upload write for ${image} (202; upload session cancelled)"
+      ok "Docker Hub accepted a blob-upload write for ${image} (202)"
+      cancel_docker_upload "$image" "$location" "$registry_token"
       ;;
     401 | 403)
       bad "Docker Hub refused the write for ${image} (${status}) -- the token cannot push this repository"
@@ -327,6 +421,9 @@ append_summary() {
 }
 
 check_npm
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  printf 'bootstrap=%s\n' "$bootstrap" >> "$GITHUB_OUTPUT" || exit 1
+fi
 check_docker_hub
 
 printf '\nRelease preflight: %d verified, %d failed, %d unknown\n' \
@@ -341,7 +438,7 @@ if [ "$n_fail" -gt 0 ]; then
   fi
   emit_annotations warning "$failures"
   append_summary failed
-  printf 'Report mode: the failures above are advisory -- pull requests may come from forks without publishing secrets.\n'
+  printf 'Report mode: the failures above are advisory.\n'
   exit 0
 fi
 
