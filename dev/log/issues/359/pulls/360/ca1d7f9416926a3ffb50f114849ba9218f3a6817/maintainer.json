@@ -1,0 +1,8 @@
+[
+  {
+    "user": "konard",
+    "html_url": "https://github.com/link-foundation/ui/pull/360#issuecomment-8117175602",
+    "created_at": "2026-12-27T09:41:30Z",
+    "body": "### Maintainer update on the npm bootstrap\n\nI confirmed the [main preflight failure](https://github.com/link-foundation/ui/actions/runs/52038769488/job/160902337816). I prepared `@link-foundation/ui@0.11.31` from main at 46ede9cf023dc6cdf2581d1ef327f48ceb36d264 using PRM 0.31.1. The first public upload is waiting for npm authentication. No repository secret was added.\n\nThe prepared archive includes the icons, both network workers and their license notices. The single-package and lightweight-install suites passed all five tests. PRM installed the same SHA-512-verified tarball in a scratch consumer. The root, components and tokens imports, all three CLI help commands and the npm publish dry run passed. I documented the build and CLI workarounds in link-foundation/package-registry-manager#179 and link-foundation/package-registry-manager#180.\n\nOn PR head ca1d7f9416926a3ffb50f114849ba9218f3a6817, [Windows Bun](https://github.com/link-foundation/ui/actions/runs/52088042087/job/161060620089) and [Windows Deno](https://github.com/link-foundation/ui/actions/runs/52088042087/job/161060620235) both failed the fixture “separates write permission from upload cleanup and uses the final headers”. The [clink check](https://github.com/link-foundation/ui/actions/runs/52088042087/job/161060003067) reported HTTP 503 fetching the core fixture. Windows Node also reported a failure. These checks need separate attention from the npm bootstrap.\n"
+  }
+]

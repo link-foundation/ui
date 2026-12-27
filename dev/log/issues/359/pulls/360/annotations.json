@@ -1,0 +1,74 @@
+[
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/ui/blob/46ede9cf023dc6cdf2581d1ef327f48ceb36d264/.github",
+    "start_line": 23,
+    "start_column": null,
+    "end_line": 23,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "Process completed with exit code 1.",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/ui/blob/46ede9cf023dc6cdf2581d1ef327f48ceb36d264/.github",
+    "start_line": 22,
+    "start_column": null,
+    "end_line": 22,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "release-preflight: refusing to release with 1 refused credential(s)",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/ui/blob/46ede9cf023dc6cdf2581d1ef327f48ceb36d264/.github",
+    "start_line": 21,
+    "start_column": null,
+    "end_line": 21,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "release-preflight: npm has no package @link-foundation/ui yet, and npm configures trusted publishing only for published packages. Add an NPM_TOKEN repository secret (a granular token allowed to publish @link-foundation/ui) at https://github.com/link-foundation/ui/settings/secrets/actions for the first release, then add a trusted publisher for link-foundation/ui, workflow release.yml, at https://www.npmjs.com/package/@link-foundation/ui/access and delete the secret",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/ui/blob/46ede9cf023dc6cdf2581d1ef327f48ceb36d264/.github",
+    "start_line": 95,
+    "start_column": null,
+    "end_line": 95,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "",
+    "message": "Process completed with exit code 1.",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/ui/blob/46ede9cf023dc6cdf2581d1ef327f48ceb36d264/.github",
+    "start_line": 94,
+    "start_column": null,
+    "end_line": 94,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "Pipeline failed",
+    "message": "Failing jobs: release-preflight",
+    "raw_details": ""
+  },
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/link-foundation/ui/blob/46ede9cf023dc6cdf2581d1ef327f48ceb36d264/.github",
+    "start_line": 93,
+    "start_column": null,
+    "end_line": 93,
+    "end_column": null,
+    "annotation_level": "failure",
+    "title": "Required checks did not run",
+    "message": "release",
+    "raw_details": ""
+  }
+]

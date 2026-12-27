@@ -80,6 +80,8 @@ async function runPreflight(env, fixtureDir) {
         // (notably node, which the script uses for JSON parsing) stays real.
         PATH: `${STUB_DIR}:${process.env.PATH}`,
         PREFLIGHT_FIXTURE_DIR: fixtureDir,
+        GITHUB_OUTPUT: join(fixtureDir, 'output'),
+        GITHUB_STEP_SUMMARY: join(fixtureDir, 'summary'),
         // Status/error cases need one package, not every real workspace.
         // Exercise workspace enumeration separately with two public packages.
         JS_ROOT: fixtureDir,
@@ -137,16 +139,28 @@ describe('release-preflight workflow wiring', () => {
     }
   });
 
-  it('fails on main and manual instant releases, reports on pull requests', () => {
-    const preflightBlock = getJobBlock(WORKFLOW, 'release-preflight');
-
-    expect(preflightBlock).toContain(
-      "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+  it('only grants publishing credentials to main releases', () => {
+    const probe = getJobBlock(WORKFLOW, 'release-preflight');
+    expect(probe).toContain("github.ref == 'refs/heads/main' &&");
+    expect(probe).toContain("(github.event_name == 'push' ||");
+    expect(probe).toContain(
+      "github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant'"
     );
-    expect(preflightBlock).toContain(
-      "github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'instant'"
+    expect(probe).toContain('PREFLIGHT_MODE: release');
+    expect(probe).not.toContain('report');
+    expect(getJobBlock(WORKFLOW, 'instant-release')).toContain(
+      "github.ref == 'refs/heads/main' &&"
     );
-    expect(preflightBlock).toContain("&& 'release' || 'report'");
+    const required = getJobBlock(WORKFLOW, 'pipeline-status').split(
+      'REQUIRED_SUCCESS_JOBS:'
+    )[1];
+    expect(required).toMatch(
+      /github.event_name == 'push' && '[^']*release-preflight/
+    );
+    expect(required).toMatch(
+      /inputs.release_mode == 'instant' && '[^']*release-preflight/
+    );
+    expect(required).not.toMatch(/clink-client release-preflight/);
   });
 
   it('passes the publishing credentials to the probe', () => {
@@ -252,6 +266,7 @@ describe('release-preflight probe behaviour (offline, curl stub)', () => {
 
       expect(code).toBe(0);
       expect(stdout).toContain('npm OIDC package exchange verified');
+      expect(stdout).toContain('Allowed actions → npm publish');
       expect(readFileSync(join(fixtures, 'requests'), 'utf8')).toContain(
         'audience=npm%3Aregistry.npmjs.org'
       );
@@ -334,7 +349,7 @@ describe('release-preflight probe behaviour (offline, curl stub)', () => {
   );
 
   itUnless(sandboxed)(
-    'never blocks a pull request on a refused credential',
+    'keeps a refused credential advisory in local report mode',
     async () => {
       const fixtures = makeFixtures({ postStatus: 403 });
       const { code, stdout } = await runPreflight(
@@ -377,9 +392,29 @@ describe('release-preflight probe behaviour (offline, curl stub)', () => {
 
 describe('release-preflight npm token diagnostics', () => {
   itUnless(sandboxed)(
-    'fails in release mode when npm rejects the token',
+    'ignores a stale bootstrap secret after a successful OIDC exchange',
     async () => {
       const fixtures = makeFixtures({ whoamiStatus: 401 });
+      const { code, stdout } = await runPreflight(
+        {
+          PREFLIGHT_MODE: 'release',
+          ACTIONS_ID_TOKEN_REQUEST_URL: OIDC_URL,
+          NPM_TOKEN: 'stub-expired',
+        },
+        fixtures
+      );
+      expect(code).toBe(0);
+      expect(stdout).not.toContain('rejected NPM_TOKEN');
+      expect(readFileSync(join(fixtures, 'output'), 'utf8').trim()).toBe(
+        'bootstrap=false'
+      );
+    }
+  );
+
+  itUnless(sandboxed)(
+    'fails in release mode when npm rejects the bootstrap token',
+    async () => {
+      const fixtures = makeFixtures({ whoamiStatus: 401, exchangeStatus: 404 });
       const { code, stdout } = await runPreflight(
         {
           PREFLIGHT_MODE: 'release',
@@ -496,6 +531,9 @@ describe('npm OIDC package exchange regression', () => {
       );
       expect(code).toBe(0);
       expect(stdout).toContain('bootstrap');
+      expect(readFileSync(join(fixtures, 'output'), 'utf8').trim()).toBe(
+        'bootstrap=true'
+      );
       expect(stdout).not.toContain('npm OIDC package exchange verified');
     }
   );
@@ -541,4 +579,69 @@ describe('npm OIDC package exchange regression', () => {
       }
     );
   }
+});
+
+describe('release preflight verdicts', () => {
+  const release = {
+    PREFLIGHT_MODE: 'release',
+    ACTIONS_ID_TOKEN_REQUEST_URL: OIDC_URL,
+  };
+  const docker = {
+    ...release,
+    DOCKERHUB_IMAGE: 'acme/widget',
+    DOCKERHUB_USERNAME: 'acme',
+    DOCKERHUB_TOKEN: 'stub',
+  };
+  itUnless(sandboxed)(
+    'rejects a misspelled or empty mode before probing',
+    async () => {
+      for (const mode of ['', 'relase']) {
+        expect(
+          (await runPreflight({ PREFLIGHT_MODE: mode }, makeFixtures())).code
+        ).toBe(2);
+      }
+    }
+  );
+  itUnless(sandboxed)(
+    'separates write permission from upload cleanup and uses the final headers',
+    async () => {
+      const dir = makeFixtures();
+      writeFileSync(join(dir, 'delete_status'), '401');
+      const { code, stdout } = await runPreflight(docker, dir);
+      expect(code).toBe(0);
+      expect(stdout).toContain('cancellation');
+      expect(stdout).toContain('401');
+      expect(stdout).not.toContain('session cancelled');
+      expect(readFileSync(join(dir, 'requests'), 'utf8')).toContain(
+        'DELETE https://registry-1.docker.io/v2/acme/widget/blobs/uploads/stub-session'
+      );
+    }
+  );
+  itUnless(sandboxed)(
+    'never forwards the upload credential to another registry',
+    async () => {
+      const dir = makeFixtures();
+      writeFileSync(
+        join(dir, 'location'),
+        'https://other.example/v2/acme/widget/blobs/uploads/session'
+      );
+      const { code, stdout } = await runPreflight(docker, dir);
+      expect(code).toBe(0);
+      expect(stdout).toContain('not attempted');
+      expect(readFileSync(join(dir, 'requests'), 'utf8')).not.toContain(
+        'DELETE'
+      );
+    }
+  );
+  itUnless(sandboxed)(
+    'rejects refused Docker authentication even with a token-shaped body',
+    async () => {
+      const { code, stdout } = await runPreflight(
+        { ...docker, TOKEN_STATUS: '401' },
+        makeFixtures()
+      );
+      expect(code).toBe(1);
+      expect(stdout).toContain('rejected credentials');
+    }
+  );
 });

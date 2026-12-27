@@ -1,0 +1,76 @@
+primary  25559 bytes, Git blob 005f6c7a415f5dfe47389243c9e940b9d8b2007c
+backup  25559 bytes, Git blob 005f6c7a415f5dfe47389243c9e940b9d8b2007c
+✖ recovers a Deepcase core fixture after HTTP 503 with a bounded read (12.089416ms)
+✖ uses the pinned mirror on the last transient failure and stops after three reads (0.476292ms)
+✔ refuses permanent download failures and wrong content without retry (1.09875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.761917
+
+✖ failing tests:
+
+test at node_modules/test-anywhere/src/index.js:174:12
+✖ recovers a Deepcase core fixture after HTTP 503 with a bounded read (12.089416ms)
+  Error: Download failed: fixture: 503
+      at download (examples/deepcase/upstream.mjs:73:11)
+      at async TestContext.<anonymous> (tests/deepcase-download.test.js:32:17)
+      at async Test.run (node:internal/test_runner/test:1453:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:363:3)
+
+test at node_modules/test-anywhere/src/index.js:174:12
+✖ uses the pinned mirror on the last transient failure and stops after three reads (0.476292ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /503/. Input:
+
+  'TypeError: fetch failed'
+
+      at async TestContext.<anonymous> (tests/deepcase-download.test.js:39:3)
+      at async Test.run (node:internal/test_runner/test:1453:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: fetch failed
+        at TestContext.<anonymous> (tests/deepcase-download.test.js:38:26)
+        at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+        at Test.run (node:internal/test_runner/test:1446:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+        at Test.postRun (node:internal/test_runner/test:1588:19)
+        at Test.run (node:internal/test_runner/test:1511:12)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:363:3),
+    expected: /503/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+✔ recovers a Deepcase core fixture after HTTP 503 with a bounded read (11.946458ms)
+✔ uses the pinned mirror on the last transient failure and stops after three reads (0.456583ms)
+✔ refuses permanent download failures and wrong content without retry (0.410708ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45.35425
+bun test v1.5.0 (9749a871a)
+
+tests/deepcase-download.test.js:
+(pass) recovers a Deepcase core fixture after HTTP 503 with a bounded read [5.24ms]
+(pass) uses the pinned mirror on the last transient failure and stops after three reads [1.05ms]
+(pass) refuses permanent download failures and wrong content without retry [0.22ms]
+
+ 3 pass
+ 0 fail
+Ran 3 tests across 1 file. [47.00ms]
+running 3 tests from ./tests/deepcase-download.test.js
+recovers a Deepcase core fixture after HTTP 503 with a bounded read ... ok (6ms)
+uses the pinned mirror on the last transient failure and stops after three reads ... ok (2ms)
+refuses permanent download failures and wrong content without retry ... ok (1ms)
+
+ok | 3 passed | 0 failed (16ms)
+
+Both responses returned HTTP 200 on the verification reads.

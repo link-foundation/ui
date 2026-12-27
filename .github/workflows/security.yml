@@ -243,6 +243,10 @@ jobs:
 
       - name: Fail the run when a required job was cancelled or failed
         env:
+          REQUIRED_SUCCESS_JOBS: >-
+            codeql dependency-graph
+            ${{ github.event_name != 'push' && 'npm-audit' || '' }}
+            ${{ github.event_name == 'pull_request' && needs.dependency-graph.outputs.enabled == 'true' && 'dependency-review' || '' }}
           NEEDS_JSON: ${{ toJSON(needs) }}
           GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

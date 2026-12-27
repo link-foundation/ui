@@ -459,6 +459,12 @@ jobs:
 
       - name: Fail the run when a required job was cancelled or failed
         env:
+          REQUIRED_SUCCESS_JOBS: >-
+            native-scope web-build react-example
+            ${{ needs.native-scope.outputs.tested-base == '' && 'desktop-package' || '' }}
+            ${{ github.event_name == 'workflow_dispatch' && vars.EXAMPLE_APP_ENABLE_ANDROID_BUILD == 'true' && 'android-build' || '' }}
+            ${{ github.event_name == 'workflow_dispatch' && vars.EXAMPLE_APP_ENABLE_IOS_BUILD == 'true' && 'ios-build' || '' }}
+            ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && 'preview-regen' || '' }}
           NEEDS_JSON: ${{ toJSON(needs) }}
           GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { HttpError, retryRead } from '../../scripts/github-api.mjs';
 
 // Unlicense npm source releases. Install only the browser dependencies in our
 // lockfile: the upstream application also declares unused server/editor plugins.
@@ -43,14 +44,7 @@ export async function prepareUpstream() {
       continue;
     }
     const url = `https://registry.npmjs.org/@deep-foundation/${name}/-/${name}-${version}.tgz`;
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Download failed: ${url}: ${response.status}`);
-    }
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (createHash('sha512').update(bytes).digest('base64') !== integrity) {
-      throw new Error(`Integrity mismatch: ${name}@${version}`);
-    }
+    const bytes = await download(url, integrity);
     await mkdir(target, { recursive: true });
     const archive = `${target}.tgz`;
     await writeFile(archive, bytes);
@@ -65,4 +59,33 @@ export async function prepareUpstream() {
     await writeFile(marker, integrity);
   }
   return directory;
+}
+
+// Keep retries inside the download. Never retry extraction or an integrity failure.
+export async function download(
+  url,
+  integrity,
+  { mirror = url, timeoutMs = 30000, fetchImpl = fetch, sleepFn } = {}
+) {
+  let attempt = 0;
+  const bytes = await retryRead(
+    async () => {
+      const source = ++attempt === 3 ? mirror : url;
+      const response = await fetchImpl(source, {
+        signal: AbortSignal.timeout(timeoutMs),
+        headers:
+          source === url ? {} : { accept: 'application/vnd.github.raw+json' },
+      });
+      if (!response.ok) {
+        await response.body?.cancel();
+        throw new HttpError(response.status, `downloading ${source}`);
+      }
+      return Buffer.from(await response.arrayBuffer());
+    },
+    { attempts: 3, sleepFn }
+  );
+  if (createHash('sha512').update(bytes).digest('base64') !== integrity) {
+    throw new Error(`Integrity mismatch: ${url}`);
+  }
+  return bytes;
 }

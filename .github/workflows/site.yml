@@ -108,6 +108,9 @@ jobs:
           package-manager-cache: false
       - name: Fail the run when a required job was cancelled or failed
         env:
+          REQUIRED_SUCCESS_JOBS: >-
+            site-build
+            ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'site-deploy' || '' }}
           NEEDS_JSON: ${{ toJSON(needs) }}
           GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

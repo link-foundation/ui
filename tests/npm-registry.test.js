@@ -32,7 +32,10 @@ describe('npm registry package version checks', () => {
       {
         fetchFn: async (url, options) => {
           request = { url, options };
-          return jsonResponse(200, { version: '1.2.3' });
+          return jsonResponse(200, {
+            name: '@scope/real-package',
+            version: '1.2.3',
+          });
         },
       }
     );
@@ -42,16 +45,22 @@ describe('npm registry package version checks', () => {
     expect(request.options.headers['cache-control']).toBe('no-cache');
   });
 
-  it('returns false for missing versions without throwing', async () => {
-    const isPublished = await isPackageVersionPublished(
-      '@scope/real-package',
-      '9.9.9',
-      {
-        fetchFn: async () => jsonResponse(200, { version: '1.2.3' }),
+  it('rejects incomplete and mismatched version documents', async () => {
+    for (const body of [
+      {},
+      { name: 'other', version: '1.2.3' },
+      { name: 'fixture', version: '1.2.4' },
+    ]) {
+      let error;
+      try {
+        await isPackageVersionPublished('fixture', '1.2.3', {
+          fetchFn: async () => jsonResponse(200, body),
+        });
+      } catch (cause) {
+        error = cause;
       }
-    );
-
-    expect(isPublished).toBe(false);
+      expect(error?.message).toContain('Invalid npm version document');
+    }
   });
 
   it('treats package 404 as an expected unpublished result', async () => {

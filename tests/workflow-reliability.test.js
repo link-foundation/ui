@@ -103,6 +103,7 @@ function evaluateWorkflowIf(expression, context) {
       "Object.values(context.needs).some((job) => job.result === '$1')"
     )
     .replaceAll('!cancelled()', '!context.cancelled')
+    .replaceAll('github.ref', 'context.github.ref')
     .replaceAll('github.event_name', 'context.github.event_name')
     .replaceAll(
       'github.event.inputs.release_mode',
@@ -551,6 +552,7 @@ describe('manual release quality gates', () => {
       result: 'skipped',
     });
 
+    context.github.ref = 'refs/heads/main';
     context.cancelled = cancelled;
     context.needs.lint.result = lintResult;
     context.needs.test = { result: testResult };
@@ -578,7 +580,19 @@ describe('manual release quality gates', () => {
     ).toBe(true);
   });
 
-  for (const id of ['npm-audit', 'clink-client']) {
+  it('blocks manual publication from a feature branch', () => {
+    const job = getJobBlock(
+      readWorkflow('.github/workflows/release.yml'),
+      'instant-release'
+    );
+    const context = getManualReleaseContext({ releaseMode: 'instant' });
+    context.github.ref = 'refs/heads/feature';
+    expect(evaluateWorkflowIf(getMultilineIfExpression(job), context)).toBe(
+      false
+    );
+  });
+
+  for (const id of ['npm-audit', 'clink-client', 'release-preflight']) {
     it(`blocks an instant release when ${id} is skipped`, () => {
       const job = getJobBlock(
         readWorkflow('.github/workflows/release.yml'),
@@ -681,7 +695,9 @@ describe('npm publish token bootstrap', () => {
       const job = getJobBlock(workflow, jobName);
 
       expect(job).toContain('node scripts/publish-to-npm.mjs');
-      expect(job).toContain('NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}');
+      expect(job).toContain(
+        "NODE_AUTH_TOKEN: ${{ needs.release-preflight.outputs.bootstrap == 'true' && secrets.NPM_TOKEN || '' }}"
+      );
     });
   }
 });

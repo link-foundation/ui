@@ -5,10 +5,10 @@ set -euo pipefail
 : "${NEEDS_JSON:?NEEDS_JSON is required (pass toJSON(needs))}"
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-branch_name="${BRANCH_NAME:-main}"
 git_remote="${GIT_REMOTE:-origin}"
 # The base repository advertises refs/pull/N/head even for fork branches.
-head_ref="${HEAD_REF:-refs/heads/${branch_name}}"
+head_ref="${HEAD_REF:-refs/heads/${BRANCH_NAME:-main}}"
+branch_name="${head_ref#refs/heads/}"
 verbose="${PIPELINE_STATUS_VERBOSE:-0}"
 
 trace() { [ "${verbose}" = "1" ] && echo "[pipeline-status] $*" >&2 || true; }
@@ -35,6 +35,11 @@ run_is_superseded() {
 select_by_result() {
   NEEDS_JSON="${NEEDS_JSON}" WANT_RESULT="$1" node --input-type=module -e '
     const needs = JSON.parse(process.env.NEEDS_JSON);
+    if (!needs || typeof needs !== "object" || Array.isArray(needs) ||
+        !Object.keys(needs).length ||
+        Object.keys(needs).some(name => !/^[A-Za-z_][A-Za-z0-9_-]*$/.test(name))) {
+      throw new Error("Expected a nonempty needs object with valid job IDs");
+    }
     const want = process.env.WANT_RESULT;
     const matches = (result) => want === "cancelled"
       ? result === "cancelled"
@@ -172,7 +177,9 @@ status=0
 skipped_lines="$(required_skips)"
 skipped="$(join_names "${skipped_lines}")"
 if [ -n "${skipped}" ]; then
-  echo "::error title=Required checks did not run::${skipped}"
+  level=error
+  [ -z "${failed}" ] || level=notice
+  echo "::${level} title=Required checks did not run::${skipped}"
   status=1
 fi
 

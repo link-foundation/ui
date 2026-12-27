@@ -23,7 +23,12 @@ env:
 
 jobs:
   ui-tests:
-    name: UI tests (Playwright + axe)
+    name: UI tests (Playwright + axe, shard ${{ matrix.shard }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Baseline updates need one checkout with every updated screenshot.
+        shard: ${{ fromJSON(inputs.update-snapshots && '[1]' || '[1,2]') }}
     runs-on: ubuntu-24.04
     container:
       # Same image digest as preview-regen in example-app.yml. Keep the tag
@@ -32,7 +37,7 @@ jobs:
       image: mcr.microsoft.com/playwright@sha256:b0ab6f3cb99aa7803adbc14d9027ec1785fc6e433b97e134e0f8fe61683b6b53 # v1.59.1-noble
     timeout-minutes: 20
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-ui-tests
+      group: check-${{ github.workflow }}-${{ github.ref }}-ui-tests-${{ matrix.shard }}
       cancel-in-progress: true
     env:
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -44,8 +49,17 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        env:
+          GIT_TRACE_PERFORMANCE: ${{ vars.UI_CHECKOUT_VERBOSE == '1' && '1' || '0' }}
         with:
           persist-credentials: false
+          # Keep native PNG fixtures under dev/log. Skip only archived logs.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/dev/log/**/*.zip
+            !/dev/log/**/*.jsonl
+            !/dev/log/**/*.log
 
       # The Playwright image ships Node 24.14.1. jsdom requires >=24.15.
       - uses: actions/setup-node@v7
@@ -85,16 +99,19 @@ jobs:
         run: npm run build:extension
 
       - name: Install Expo example dependencies
+        if: matrix.shard == 1
         run: bash scripts/run-with-budget-warning.sh 180 "Dependency install" npm ci --prefix examples/react-native --no-audit --no-fund
 
       - name: Export Expo example through React Native Web
+        if: matrix.shard == 1
         run: npm --prefix examples/react-native run build
 
       - name: Test native web keyboard actions and accessibility
+        if: matrix.shard == 1
         run: npm run test:ui -- --config examples/react-native/playwright.config.mjs
 
       - name: Repeat WebKit overlay theme matrix without retries
-        if: env.UPDATE_SNAPSHOTS != 'true'
+        if: matrix.shard == 1 && env.UPDATE_SNAPSHOTS != 'true'
         env:
           PLAYWRIGHT_HTML_REPORT: playwright-overlay-report
         run: >-
@@ -103,7 +120,7 @@ jobs:
           --repeat-each 3 --workers 1 --retries 0 --output test-results-overlay
 
       - name: Retain repeated overlay matrix report
-        if: always() && env.UPDATE_SNAPSHOTS != 'true'
+        if: always() && matrix.shard == 1 && env.UPDATE_SNAPSHOTS != 'true'
         uses: ./.github/actions/artifact-transport
         with:
           name: overlay-webkit-${{ github.run_id }}-${{ github.run_attempt }}
@@ -116,7 +133,9 @@ jobs:
 
       - name: Run Playwright tests
         if: env.UPDATE_SNAPSHOTS != 'true'
-        run: npm run test:ui
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: npm run test:ui -- --shard="$SHARD/2"
 
       - name: Update screenshot baselines
         if: env.UPDATE_SNAPSHOTS == 'true'
@@ -126,7 +145,7 @@ jobs:
         if: always()
         uses: ./.github/actions/artifact-transport
         with:
-          name: network-performance-${{ github.run_id }}-${{ github.run_attempt }}
+          name: network-performance-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           path: |
             test-results/**/trace.zip
             test-results/**/attachments/canvas-pan-performance*
@@ -137,7 +156,7 @@ jobs:
         if: always()
         uses: ./.github/actions/artifact-transport
         with:
-          name: ui-tests-report-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ui-tests-report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/

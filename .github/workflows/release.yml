@@ -7,8 +7,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
   # Manual release support - consolidated here to work with npm trusted publishing
-  # npm only allows ONE workflow file as trusted publisher, so all publishing
-  # must go through this workflow (release.yml)
+  # Configure release.yml as the trusted publisher for both release modes.
   workflow_dispatch:
     inputs:
       release_mode:
@@ -267,7 +266,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: node scripts/check-changesets.mjs
 
-      # Exercise versioning without credentials, even if release-preflight fails.
+      # Exercise versioning on the merge result without credentials.
       # Restore consumed changesets and metadata on success or failure so lint
       # checks the fresh merge rather than generated release files.
       - name: Dry-run release versioning (PR only)
@@ -279,6 +278,9 @@ jobs:
           trap 'git restore --source=HEAD --staged --worktree -- .' EXIT
           npm run changeset:version
           git status --short
+
+      - name: Check npm tarball size
+        run: node scripts/check-npm-tarball-size.mjs
 
       - name: Run ESLint
         env:
@@ -404,7 +406,7 @@ jobs:
 
       - name: Setup Bun
         if: matrix.runtime == 'bun'
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        uses: ./.github/actions/setup-bun
         with:
           bun-version: '1.x'
 
@@ -594,15 +596,16 @@ jobs:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant')
     uses: ./.github/workflows/npm-lock-audit.yml
 
-  # Principle 16 of the shared CI/CD best practices: prove the release
-  # credentials can write before the expensive jobs spend their minutes
-  # (issues #176, #181). A non-empty secret proves nothing -- an expired
-  # token is non-empty -- and a login proves authentication, not
-  # authorisation, so scripts/preflight-credentials.sh probes with an
-  # attempted write: a refused credential fails the run seconds in instead
-  # of surfacing as a registry error after the matrix.
+  # Only trusted releases need credentials. PRs exercise the same script
+  # with offline fixtures, including the first-publication failure path.
   release-preflight:
     name: Release Preflight
+    outputs:
+      bootstrap: ${{ steps.probe.outputs.bootstrap }}
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'instant'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -618,18 +621,10 @@ jobs:
           persist-credentials: false
 
       - name: Probe every release credential
+        id: probe
         env:
-          # Release mode (push to main, manual instant release) fails the run
-          # on a refused credential. Report mode (pull requests -- a fork has
-          # no publishing secrets) runs the same probes and annotates without
-          # blocking.
-          PREFLIGHT_MODE: >-
-            ${{
-              (
-                (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-                (github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'instant')
-              ) && 'release' || 'report'
-            }}
+          PREFLIGHT_MODE: release
+          PREFLIGHT_VERBOSE: ${{ vars.PREFLIGHT_VERBOSE }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_IMAGE }}
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
@@ -768,7 +763,7 @@ jobs:
         # publisher is configured, OIDC takes over and the token can be removed.
         # See issue #77.
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ needs.release-preflight.outputs.bootstrap == 'true' && secrets.NPM_TOKEN || '' }}
         run: bash scripts/run-with-budget-warning.sh 1800 "npm publish and registry verification" node scripts/publish-to-npm.mjs
 
       - name: Smoke-test published npm package
@@ -812,8 +807,6 @@ jobs:
           done
 
   # Manual Instant Release - triggered via workflow_dispatch with instant mode
-  # This job is in release.yml because npm trusted publishing
-  # only allows one workflow file to be registered as a trusted publisher
   instant-release:
     name: Instant Release
     # Publishing must wait for both quality gates and require explicit success.
@@ -836,6 +829,7 @@ jobs:
       !cancelled() &&
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.release_mode == 'instant' &&
+      github.ref == 'refs/heads/main' &&
       needs.release-preflight.result == 'success' &&
       needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
@@ -906,9 +900,9 @@ jobs:
         if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'
         id: publish
         # Optional NPM_TOKEN bootstrap fallback; OIDC trusted publishing is used
-        # when the secret is unset. See the release job above for details (#77).
+        # after successful exchange. See the release job above for details (#77).
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ needs.release-preflight.outputs.bootstrap == 'true' && secrets.NPM_TOKEN || '' }}
         run: bash scripts/run-with-budget-warning.sh 1800 "npm publish and registry verification" node scripts/publish-to-npm.mjs
 
       - name: Smoke-test published npm package
@@ -1217,7 +1211,7 @@ jobs:
         with:
           node-version: '24.x'
           package-manager-cache: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: ./.github/actions/setup-bun
         with:
           bun-version: '1.x'
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
@@ -1301,15 +1295,17 @@ jobs:
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
           REQUIRED_SUCCESS_JOBS: >-
-            clink-client release-preflight
+            clink-client
+            ${{ (needs.release.outputs.published == 'true' || needs.instant-release.outputs.published == 'true') && 'docker-publish-config' || '' }}
+            ${{ needs.docker-publish-config.outputs.enabled == 'true' && 'docker-publish-build docker-publish' || '' }}
             ${{ github.event_name != 'workflow_dispatch' && 'detect-changes' || '' }}
             ${{ github.event_name == 'pull_request' && 'version-check' || '' }}
             ${{ needs.detect-changes.outputs.js-changed == 'true' && 'test-compilation' || '' }}
             ${{ needs.detect-changes.outputs.docs-changed == 'true' && 'validate-docs' || '' }}
             ${{ (needs.detect-changes.outputs.docs-changed == 'true' || needs.detect-changes.outputs.any-code-changed == 'true') && 'check-file-line-limits lint' || '' }}
             ${{ github.event_name == 'pull_request' && needs.detect-changes.outputs.any-code-changed == 'true' && 'changeset-check test docker-build' || '' }}
-            ${{ github.event_name == 'push' && 'test-compilation check-file-line-limits lint test validate-docs npm-audit release' || '' }}
-            ${{ inputs.release_mode == 'instant' && 'lint test npm-audit instant-release' || '' }}
+            ${{ github.event_name == 'push' && 'test-compilation check-file-line-limits lint test validate-docs npm-audit release-preflight release' || '' }}
+            ${{ inputs.release_mode == 'instant' && 'lint test npm-audit release-preflight instant-release' || '' }}
             ${{ inputs.release_mode == 'changeset-pr' && 'lint changeset-pr' || '' }}
           GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

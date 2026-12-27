@@ -24,6 +24,9 @@ setup downloads a pinned, recorded core export from
 (Unlicense), then creates ordinary demo package/type/name links for the
 viewer's `Opened` and `OpenedHandler` lookups. These are schema data;
 clink does not run Deep handlers or Deepcase's Next server routes.
+Downloads retry transient failures up to twice. For the core export, the
+last attempt uses the GitHub contents API at the same commit. Both paths
+verify the same pinned SHA-512 digest before caching the export.
 The example shows 22 core types, using clink's guest token, native linked
 values and a live WebSocket query.
 

@@ -282,10 +282,43 @@ it('builds the same locked clink in CI and both reproduction guides', () => {
   }
 });
 
+it('splits browser checks without cancelling sibling shards or duplicating snapshots', () => {
+  const ui = workflow('ui-tests');
+  const job = parse(ui).jobs['ui-tests'];
+  const step = (name) => job.steps.find((item) => item.name === name);
+  assert.equal(job['timeout-minutes'], 20);
+  assert.equal(job.strategy['fail-fast'], false);
+  assert.equal(
+    job.strategy.matrix.shard,
+    "${{ fromJSON(inputs.update-snapshots && '[1]' || '[1,2]') }}"
+  );
+  assert.ok(job.concurrency.group.includes('${{ matrix.shard }}'));
+  const tests = step('Run Playwright tests');
+  assert.equal(tests.if, "env.UPDATE_SNAPSHOTS != 'true'");
+  assert.equal(tests.env.SHARD, '${{ matrix.shard }}');
+  assert.equal(tests.run, 'npm run test:ui -- --shard="$SHARD/2"');
+  const update = step('Update screenshot baselines');
+  assert.equal(update.if, "env.UPDATE_SNAPSHOTS == 'true'");
+  assert.equal(update.run, 'npm run test:ui:update');
+  for (const name of [
+    'Retain network performance traces',
+    'Upload test report and diffs',
+  ]) {
+    assert.ok(step(name).with.name.includes('${{ matrix.shard }}'));
+    assert.equal(step(name).with['if-no-files-found'], 'error');
+  }
+  assert.equal(
+    step('Test native web keyboard actions and accessibility').if,
+    'matrix.shard == 1'
+  );
+  assert.match(
+    step('Repeat WebKit overlay theme matrix without retries').if,
+    /matrix.shard == 1/
+  );
+});
+
 it('runs the pinned Playwright CLI without forcing npm consumers offline', () => {
   const ui = workflow('ui-tests');
-  assert.match(ui, /run: npm run test:ui\s*$/m);
-  assert.match(ui, /run: npm run test:ui:update\s*$/m);
   for (const source of [ui, release]) {
     assert.doesNotMatch(source, /npx --offline playwright test/);
   }

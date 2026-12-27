@@ -18,13 +18,14 @@
  * configurable package root.
  */
 
+import { checkNpmTarballSize } from './check-npm-tarball-size.mjs';
 import { appendFileSync } from 'fs';
 
 import { getJsRoot, needsCd, parseJsRootConfig } from './js-paths.mjs';
 import { isPackageVersionPublished } from './npm-registry.mjs';
 import { readPackageInfo, readReleasePackages } from './package-info.mjs';
 import {
-  buildAuthFailureGuidance,
+  buildPublishFailureGuidance,
   isNonRetryableFailure,
 } from './publish-failure-classifier.mjs';
 import {
@@ -207,6 +208,8 @@ async function runPublishCommand(shell, jsRoot, originalCwd) {
   const analysisError = analyzePublishResult(result, error);
   const output = [
     analysisError?.message || '',
+    error?.stdout || '',
+    error?.stderr || '',
     result?.stdout || '',
     result?.stderr || '',
   ].join('\n');
@@ -217,6 +220,7 @@ async function runPublishCommand(shell, jsRoot, originalCwd) {
     // through MAX_RETRIES.
     if (!isAlreadyPublishedError(output) && isNonRetryableFailure(output)) {
       analysisError.nonRetryable = true;
+      analysisError.publishOutput = output;
     }
     return { success: false, error: analysisError, output };
   }
@@ -299,6 +303,9 @@ async function main() {
       return;
     }
 
+    // Check the versioned tree as well as the PR merge result.
+    checkNpmTarballSize({ cwd: jsRoot });
+
     // Version not found on npm (E404), proceed with publish
     console.log(
       `Not on npm yet, proceeding with publish: ${pending.map((pkg) => `${pkg.name}@${pkg.version}`).join(', ')}`
@@ -334,7 +341,10 @@ async function main() {
     // retrying, so print actionable guidance for the operator.
     if (error?.nonRetryable && !error?.verificationFailed) {
       console.error(
-        buildAuthFailureGuidance(pending.map((pkg) => pkg.name).join(', '))
+        buildPublishFailureGuidance(
+          pending.map((pkg) => pkg.name).join(', '),
+          error.publishOutput
+        )
       );
     }
     process.exit(1);

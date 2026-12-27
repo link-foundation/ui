@@ -132,12 +132,17 @@ describe('pipeline status gate', () => {
         };
         const current = runGate({ codeql: { result: 'cancelled' } }, context);
         expect(current.status).toBe(1);
+        expect(current.stdout).toContain(`refs/pull/7/head is at ${fork}`);
+        expect(current.stdout).toContain('still the head of refs/pull/7/head');
         git('update-ref', 'refs/pull/7/head', base);
         const superseded = runGate(
           { codeql: { result: 'cancelled' } },
           context
         );
         expect(superseded.status).toBe(0);
+        expect(superseded.stdout).toContain(
+          'no longer the head of refs/pull/7/head'
+        );
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
@@ -185,6 +190,26 @@ describe('pipeline status gate', () => {
       expect(result.status).toBe(0);
       expect(result.stdout).toContain('Failed jobs:    <none>');
       expect(result.stdout).toContain('Cancelled jobs: <none>');
+    }
+  );
+
+  itUnless(sandboxed, noPosixShell)(
+    'reports a skipped release alongside the actual preflight failure',
+    () => {
+      const result = runGate(
+        {
+          preflight: { result: 'failure' },
+          release: { result: 'skipped' },
+        },
+        { REQUIRED_SUCCESS_JOBS: 'preflight release', GH_TOKEN: '' }
+      );
+      expect(result.status).toBe(1);
+      expect(result.stdout).toContain(
+        '::error title=Pipeline failed::Failing jobs: preflight'
+      );
+      expect(result.stdout).toContain(
+        '::notice title=Required checks did not run::release'
+      );
     }
   );
 
@@ -477,3 +502,17 @@ describe('effective job cancellation policy reader', () => {
     }
   );
 });
+
+itUnless(sandboxed, noPosixShell)(
+  'rejects empty or malformed job evidence',
+  () => {
+    for (const needs of [
+      {},
+      [],
+      [{ result: 'success' }],
+      { 'bad name': { result: 'success' } },
+    ]) {
+      expect(runGate(needs).status).toBe(1);
+    }
+  }
+);

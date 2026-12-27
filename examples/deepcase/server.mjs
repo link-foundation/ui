@@ -4,12 +4,18 @@ import {
   createDeepClient,
   createSyncedDeepLinks,
 } from '../../packages/ui-links/src/index.js';
+import { download } from './upstream.mjs';
 import { startDeepClink } from '../lib/deep-clink.mjs';
 import { startStaticServer } from '../../scripts/lib/static-server.mjs';
 
 // A recorded core package exported by clink's permissively licensed fixtures.
-const fixture =
-  'https://raw.githubusercontent.com/link-foundation/link-cli/e183f0dbb891c0252c7aad53b47a454a8d848eaa/docs/protocol/graphql/deep-core.json';
+const revision = 'e183f0dbb891c0252c7aad53b47a454a8d848eaa';
+const path = 'docs/protocol/graphql/deep-core.json';
+const fixture = `https://raw.githubusercontent.com/link-foundation/link-cli/${revision}/${path}`;
+const mirror = `https://api.github.com/repos/link-foundation/link-cli/contents/${path}?ref=${revision}`;
+const integrity =
+  'VOcjIWvpN0CG0l6kWr3T7/Hh5XDLa7UPQmp/mW33LnvnLfHeVHC+MDAM5+dtPuvAc/U8D08LMnmXUEuHnRRTGQ==';
+
 export async function startDeepcase() {
   const file = resolve('examples/deepcase/dist/core.json');
   await mkdir(resolve('examples/deepcase/dist'), { recursive: true });
@@ -17,11 +23,12 @@ export async function startDeepcase() {
   try {
     rows = JSON.parse(await readFile(file, 'utf8'));
   } catch {
-    const response = await fetch(fixture);
-    if (!response.ok) {
-      throw new Error(`Cannot fetch core fixture: ${response.status}`);
-    }
-    rows = await response.json();
+    // Leave time in the 30s browser test for clink startup and graph checks.
+    const bytes = await download(fixture, integrity, {
+      mirror,
+      timeoutMs: 4000,
+    });
+    rows = JSON.parse(bytes.toString());
     await writeFile(file, JSON.stringify(rows));
   }
   const server = await startDeepClink({ rows });
