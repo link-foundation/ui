@@ -132,12 +132,17 @@ describe('pipeline status gate', () => {
         };
         const current = runGate({ codeql: { result: 'cancelled' } }, context);
         expect(current.status).toBe(1);
+        expect(current.stdout).toContain(`refs/pull/7/head is at ${fork}`);
+        expect(current.stdout).toContain('still the head of refs/pull/7/head');
         git('update-ref', 'refs/pull/7/head', base);
         const superseded = runGate(
           { codeql: { result: 'cancelled' } },
           context
         );
         expect(superseded.status).toBe(0);
+        expect(superseded.stdout).toContain(
+          'no longer the head of refs/pull/7/head'
+        );
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
