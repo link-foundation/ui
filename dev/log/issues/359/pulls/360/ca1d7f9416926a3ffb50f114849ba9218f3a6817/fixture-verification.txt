@@ -73,3 +73,4 @@ refuses permanent download failures and wrong content without retry ... ok (1ms)
 
 ok | 3 passed | 0 failed (16ms)
 
+Both responses returned HTTP 200 on the verification reads.
