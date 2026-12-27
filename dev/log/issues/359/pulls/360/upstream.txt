@@ -5,3 +5,4 @@ https://github.com/link-foundation/js-ai-driven-development-pipeline-template/is
 https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/399
 https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/230
 https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/400
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/402
