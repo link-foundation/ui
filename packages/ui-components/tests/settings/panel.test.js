@@ -219,3 +219,32 @@ test('panel randomize uses the injected random function', () => {
     b.close();
   }
 });
+
+test('compact drawer actions follow catalog changes and preserve custom reset slots', () => {
+  const view = setup({
+    mode: 'drawer',
+    compactActions: true,
+    slots: { reset: ({ resetLabel }) => `Custom: ${resetLabel}` },
+  });
+  try {
+    const close = view.doc.querySelector('[aria-label="Close settings"]');
+    const section = view.doc.querySelector('[aria-label="Reset Appearance"]');
+    const row = view.doc.querySelector('[aria-label="Reset Blur"]');
+    view.panel.setMessages({
+      close: 'Schließen',
+      reset: ({ label }) => `${label} zurücksetzen`,
+    });
+    for (const [button, label] of [
+      [close, 'Schließen'],
+      [section, 'Appearance zurücksetzen'],
+    ]) {
+      assert.equal(button.title, label);
+      assert.equal(button.getAttribute('aria-label'), label);
+      assert.ok(button.querySelector('[aria-hidden=true]'));
+    }
+    assert.equal(row.textContent, 'Custom: Blur zurücksetzen');
+    assert.equal(row.getAttribute('aria-label'), 'Blur zurücksetzen');
+  } finally {
+    view.close();
+  }
+});

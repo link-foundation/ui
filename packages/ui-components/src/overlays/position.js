@@ -51,9 +51,18 @@ export function createPositioner(
                       return;
                     }
                     const bounds = options.size();
+                    const minimum = Math.max(
+                      rects.reference.width,
+                      bounds.minWidth ?? 0
+                    );
+                    const width = Math.max(
+                      0,
+                      Math.min(availableWidth, minimum)
+                    );
                     Object.assign(floating.style, {
                       boxSizing: 'border-box',
-                      width: `${Math.max(0, Math.min(availableWidth, Math.max(rects.reference.width, bounds.minWidth ?? 0)))}px`,
+                      minWidth: `${width}px`,
+                      width: `var(--ui-menu-width, ${width}px)`,
                       maxWidth: `${Math.max(0, availableWidth)}px`,
                       maxHeight: `${Math.max(0, Math.min(availableHeight, bounds.maxHeight ?? Infinity))}px`,
                       overflowY: 'auto',

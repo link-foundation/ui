@@ -18,6 +18,14 @@ keyboard-operable tab buttons around the rendered content.
 The [rich settings example](../../examples/rich-settings.html) mounts an
 artwork picker and a keyboard-operable play button in a preview.
 
+## Compact actions
+
+Pass `compactActions: true` to `createSettingsPanel` to show 44px icon buttons
+for drawer close, section reset and field reset. The default keeps the button
+text visible. The `close` and `reset` messages supply each icon's title and
+accessible name, including after `setMessages`. A custom `slots.reset` still
+controls the contents of the field reset button.
+
 ## Host measurements
 
 Use `placeSections` when the host owns visibility and sizing. Pass the visible

@@ -215,6 +215,8 @@ export interface SettingsPanelOptions
   values?: SettingsValues;
   target?: SettingsTarget;
   mode?: 'page' | 'drawer';
+  /** Use localized icon buttons for drawer close, section and row resets. */
+  compactActions?: boolean;
   label?: string;
   messages?: SettingsMessages;
   previewRoot?: HTMLElement;

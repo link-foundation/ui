@@ -3,6 +3,7 @@ import { buildPanelModel } from './panel-model.js';
 import { planSectionColumns, columnCount } from './section-layout.js';
 import { presetCards } from './preset-cards.js';
 import { sectionChrome } from './section-tabs.js';
+import { bindAction } from './messages.js';
 import { createFieldRow } from './field-row.js';
 
 export function panelNodes(doc, element, messages) {
@@ -49,7 +50,13 @@ export function createPanelHeader({
   const actions = options.mode === 'drawer' ? node('div') : element;
   if (options.mode === 'drawer') {
     actions.className = 'settings-toolbar';
-    button(messages.message('close'), close, actions);
+    bindAction(
+      button(undefined, close, actions),
+      messages,
+      'close',
+      undefined,
+      options.compactActions
+    );
   }
   const search = node('input', undefined, actions);
   search.type = 'search';
@@ -99,10 +106,13 @@ export function createRows(context) {
     const summary = node('summary', section.label ?? section.id, group);
     // Reset includes filtered-out fields too.
     const keys = section.fields.map((f) => f.key);
-    button(
-      messages.message('reset', { label: section.label ?? section.id }),
-      () => commit(reset(schema, getValues(), keys)),
-      group
+    const resetSection = () => commit(reset(schema, getValues(), keys));
+    bindAction(
+      button(undefined, resetSection, group),
+      messages,
+      'reset',
+      { label: section.label ?? section.id },
+      options.compactActions
     );
     if (section.description) {
       node('p', section.description, group);
@@ -142,6 +152,7 @@ function mountRow(context, { field, chrome, groups, rows }) {
     {
       id: `${id}-${rows.size}`,
       messages,
+      compactActions: options.compactActions,
       slots: options.slots,
       layout: options.layout,
       mountControl: options.mountControl,
