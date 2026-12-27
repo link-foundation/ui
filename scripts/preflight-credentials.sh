@@ -244,9 +244,12 @@ check_npm() {
 # host and port as DOCKER_REGISTRY, no userinfo, and a path under
 # /v2/<image>/blobs/uploads/. Anything else is never sent the bearer token.
 safe_upload_url() {
-  node -e '
-    const [registry, image, location] = process.argv.slice(1);
+  # Git Bash rewrites /v2/... arguments as Windows paths for native Node.
+  # Pass the header verbatim on stdin, outside argument and env conversion.
+  printf '%s' "$2" | node -e '
+    const [registry, image] = process.argv.slice(1);
     try {
+      const location = require("node:fs").readFileSync(0, "utf8");
       if (!location || /[\s\x00-\x1f\x7f]/.test(location)) process.exit(1);
       const base = new URL(registry);
       const prefix = "/v2/" + image + "/blobs/uploads/";
@@ -262,7 +265,7 @@ safe_upload_url() {
     } catch {
       process.exit(1);
     }
-  ' "$DOCKER_REGISTRY" "$1" "$2" 2>/dev/null
+  ' "$DOCKER_REGISTRY" "$1" 2>/dev/null
 }
 
 # Best-effort cancellation of the empty upload session. Its outcome is
