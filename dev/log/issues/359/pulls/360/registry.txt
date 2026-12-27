@@ -1,0 +1,3 @@
+https://registry.npmjs.org/%40link-foundation%2Fui 404
+https://registry.npmjs.org/@link-foundation%2fui 404
+https://registry.npmjs.org/@link-foundation/ui/latest 404
