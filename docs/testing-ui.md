@@ -97,7 +97,15 @@ anti-aliasing differ on macOS, Windows and other Linux images.
 
 ## Reading failures
 
-Every run uploads `ui-tests-report-<run id>-<attempt>` with
+CI splits the normal suite across two independent jobs. Reproduce one with
+`npm run test:ui -- --shard=1/2` or `--shard=2/2`. The first job also runs
+the native web and repeated overlay checks. Snapshot updates use a single
+job and run the full suite. The browser checkout skips archived logs under
+`dev/log` and keeps the native PNG fixtures. Set repository variable
+`UI_CHECKOUT_VERBOSE=1` to log Git performance timings.
+
+Each job uploads `network-performance-<run id>-<attempt>-<shard>` and
+`ui-tests-report-<run id>-<attempt>-<shard>` with
 `playwright-report/` and `test-results/`. For a screenshot mismatch,
 `test-results/<test>/` holds `*-expected.png`, `*-actual.png` and
 `*-diff.png`. Open `playwright-report/index.html` (or
@@ -151,4 +159,4 @@ motion enabled (WebKit overlay matrix, #153).
 The pinned UI workflow repeats the overlay matrix and its controlled-animation
 regression three times with one WebKit worker and zero retries. It retains
 `overlay-webkit-<run>-<attempt>` separately from the full suite's
-`ui-tests-report-<run>-<attempt>` so both reports survive successful runs.
+`ui-tests-report-<run>-<attempt>-1` so both reports survive successful runs.
